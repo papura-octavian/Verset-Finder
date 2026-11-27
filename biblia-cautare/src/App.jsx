@@ -10,7 +10,7 @@ import SermonsView from './components/SermonsView.jsx';
 import PeopleView from './components/PeopleView.jsx';
 import PlacesView from './components/PlacesView.jsx';
 import TimelineView from './components/TimelineView.jsx';
-import { ExploreTabs } from './components/Explore.jsx';
+import { ExploreTabs, PageHeading } from './components/Explore.jsx';
 import VerseOfDay from './components/VerseOfDay.jsx';
 import { buildIndex, chapterCounts } from './lib/buildIndex.js';
 import { search, norm, parseChapterSpec } from './lib/search.js';
@@ -20,7 +20,6 @@ import { parseHash, formatReader, formatRead, formatPage } from './lib/hash.js';
 import { loadJSON, saveJSON } from './lib/storage.js';
 import { TRANSLATIONS, TRANSLATION_LIST, DEFAULT_TRANSLATION } from './lib/translations.js';
 import { bookList as toBookList } from './data/books.js';
-import logo from './assets/logo.png';
 
 const HISTORY_KEY = 'biblia:history';
 const DARK_KEY = 'biblia:dark';
@@ -135,7 +134,7 @@ export default function App() {
       link.rel = 'icon';
       document.head.appendChild(link);
     }
-    link.href = logo;
+    link.href = FAVICON;
   }, []);
 
   // Scurtături de tastatură: „/" focus pe căutare, „Esc" golește / iese din câmp.
@@ -467,50 +466,42 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
-      {/* Pagina Predici folosește toată lățimea ecranului (layout tip Obsidian);
-          restul paginilor rămân pe coloana îngustă de citit/căutat. */}
-      <div className={'mx-auto px-4 pb-24 pt-6 sm:py-8 ' + (view === 'sermons' ? 'max-w-none sm:px-6' : view === 'places' ? 'max-w-6xl' : 'max-w-3xl')}>
-        <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          <div className="flex items-center gap-2 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              title="Deschide meniul"
-              aria-label="Deschide meniul de navigație"
-              aria-expanded={drawerOpen}
-              className="shrink-0 rounded-lg border border-slate-200 bg-white p-2 text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
-            >
-              <MenuIcon />
-            </button>
-            <img
-              src={logo}
-              alt="Verset Finder"
-              className="h-12 w-12 shrink-0 rounded-xl bg-white object-contain p-1 ring-1 ring-slate-200 sm:h-14 sm:w-14 dark:ring-slate-700"
-            />
-            <h1 className="text-2xl font-bold tracking-tight">
-              {view === 'read'
-                ? 'Citește'
-                : view === 'saved'
-                  ? 'Salvate'
-                  : view === 'sermons'
-                    ? 'Predici'
-                    : view === 'people'
-                      ? 'Personaje'
-                      : view === 'places'
-                        ? 'Locuri'
-                        : view === 'timeline'
-                          ? 'Cronologie'
-                          : 'Verset Finder'}
-            </h1>
-          </div>
+      {/* Antetul: semnul + numele, paginile (de la tabletă în sus), traducerea și
+          tema. Lipit sus și subțire, ca să lase conținutul în prim-plan. */}
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-slate-50/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/90">
+        <div className={'mx-auto flex h-14 items-center gap-2 px-3 sm:gap-4 sm:px-5 ' + (view === 'sermons' ? 'max-w-none' : 'max-w-6xl')}>
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            title="Deschide meniul"
+            aria-label="Deschide meniul de navigație"
+            aria-expanded={drawerOpen}
+            className="-ml-1 shrink-0 rounded-md p-2 text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+          >
+            <MenuIcon />
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('search')}
+            title="Verset Finder — căutare"
+            className="flex shrink-0 items-center gap-2 rounded-md pr-1 text-slate-900 dark:text-slate-50"
+          >
+            <BrandMark className="h-7 w-7" />
+            <span className="hidden font-serif text-[1.15rem] font-semibold tracking-tight min-[400px]:inline">
+              Verset Finder
+            </span>
+          </button>
+          <h1 className="sr-only">{PAGE_TITLES[view] || 'Verset Finder'}</h1>
 
-          <div className="flex items-center gap-2">
+          <PageTabs view={view} onNavigate={navigate} className="mx-auto hidden self-stretch md:flex" />
+
+          <div className="ml-auto flex min-w-0 items-center gap-0.5 md:ml-0">
             <select
               value={translation}
               onChange={(e) => setTranslation(e.target.value)}
               title="Alege traducerea"
               aria-label="Alege traducerea"
-              className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition hover:bg-slate-100 focus:border-slate-900 sm:flex-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:focus:border-slate-300"
+              className="min-w-0 max-w-[10rem] cursor-pointer truncate rounded-md border border-transparent bg-transparent py-1.5 pl-2 pr-1 text-sm text-slate-600 outline-none transition hover:border-slate-200 hover:bg-paper focus:border-slate-300 lg:max-w-[15rem] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-900"
             >
               {TRANSLATION_LIST.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -524,15 +515,17 @@ export default function App() {
               onClick={() => setDark((d) => !d)}
               title={dark ? 'Mod luminos' : 'Mod întunecat'}
               aria-label={dark ? 'Comută pe mod luminos' : 'Comută pe mod întunecat'}
-              className="shrink-0 rounded-lg border border-slate-200 bg-white p-2 text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="shrink-0 rounded-md p-2 text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
             >
               {dark ? <SunIcon /> : <MoonIcon />}
             </button>
           </div>
-        </header>
+        </div>
+      </header>
 
-        {/* Paginile, mereu vizibile de la tabletă în sus (pe telefon: bara de jos). */}
-        <PageTabs view={view} onNavigate={navigate} className="-mt-2 mb-6 hidden w-fit sm:flex" />
+      {/* Pagina Predici folosește toată lățimea ecranului (layout tip Obsidian);
+          restul paginilor rămân pe coloana îngustă de citit/căutat. */}
+      <div className={'mx-auto px-4 pb-28 pt-6 sm:pb-16 sm:pt-10 ' + (view === 'sermons' ? 'max-w-none sm:px-6 sm:pt-6' : view === 'places' ? 'max-w-6xl' : 'max-w-3xl')}>
 
         {view === 'read' ? (
           /* Pagina Citește: același renderer de capitol ca overlay-ul, în pagină. */
@@ -549,6 +542,7 @@ export default function App() {
         ) : view === 'saved' ? (
           /* Pagina Salvate: semne de carte, evidențieri și note personale. */
           <div className="mx-auto max-w-2xl">
+            <PageHeading title="Salvate">Semnele de carte, evidențierile și notițele tale.</PageHeading>
             <SavedView translation={TRANSLATIONS[translation]} onOpen={openReader} />
           </div>
         ) : view === 'sermons' ? (
@@ -615,7 +609,7 @@ export default function App() {
 
             <SearchHistory history={history} onSelect={setQuery} onClear={clearHistory} />
 
-            <div className="mt-6" role="region" aria-label="Rezultatele căutării">
+            <div className="mt-8" role="region" aria-label="Rezultatele căutării">
               {!index ? (
                 <p className="py-12 text-center text-slate-400 dark:text-slate-500">Se încarcă Biblia…</p>
               ) : results === null ? (
@@ -645,7 +639,7 @@ export default function App() {
                         placeholder="Caută în rezultate…"
                         aria-label="Caută în rezultate"
                         spellCheck={false}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300"
+                        className="w-full rounded-lg border border-slate-200 bg-transparent px-3 py-1.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-slate-400 focus:bg-paper dark:border-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-700 dark:focus:border-slate-600"
                       />
                     </div>
                   )}
@@ -670,7 +664,7 @@ export default function App() {
       {/* Bara de pagini de pe telefon, la îndemâna degetului mare (ChapterView își ridică subsolul deasupra ei). */}
       <nav
         aria-label="Pagini"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden dark:border-slate-800 dark:bg-slate-950/95"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-slate-50/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden dark:border-slate-800 dark:bg-slate-950/95"
       >
         <PageTabs view={view} onNavigate={navigate} bottom />
       </nav>
@@ -714,10 +708,23 @@ const PAGE_TABS = [
   { id: 'sermons', label: 'Predici', icon: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z' },
 ];
 
-/** Comutatorul de pagini: rând de file în antet, sau bara de jos pe telefon (`bottom`). */
+const PAGE_TITLES = {
+  search: 'Verset Finder — caută în Biblie',
+  read: 'Citește',
+  saved: 'Salvate',
+  sermons: 'Predici',
+  people: 'Personaje',
+  places: 'Locuri',
+  timeline: 'Cronologie',
+};
+
+/**
+ * Comutatorul de pagini: file text în antet (activa subliniată cu roșul
+ * rubricii), sau bara de jos pe telefon (`bottom`), cu iconițe.
+ */
 function PageTabs({ view, onNavigate, bottom = false, className = '' }) {
   return (
-    <div className={(bottom ? 'mx-auto grid max-w-md grid-cols-5' : 'items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900') + ' ' + className}>
+    <div className={(bottom ? 'mx-auto grid max-w-md grid-cols-5' : 'items-stretch gap-6 lg:gap-8') + ' ' + className}>
       {PAGE_TABS.map((p) => {
         const active = view === p.id || (p.id === 'explore' && EXPLORE.includes(view));
         return (
@@ -728,17 +735,19 @@ function PageTabs({ view, onNavigate, bottom = false, className = '' }) {
             aria-current={active ? 'page' : undefined}
             className={
               bottom
-                ? 'flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium transition ' +
-                  (active ? 'text-slate-900 dark:text-white' : 'text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200')
-                : 'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition ' +
+                ? 'flex flex-col items-center gap-1 pb-1.5 pt-2 text-[11px] font-medium transition ' +
+                  (active ? 'text-rubric' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200')
+                : 'relative inline-flex items-center text-[0.94rem] transition ' +
                   (active
-                    ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800')
+                    ? 'font-semibold text-slate-900 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-rubric dark:text-slate-50'
+                    : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100')
             }
           >
-            <svg width={bottom ? 22 : 16} height={bottom ? 22 : 16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active && bottom ? 2.4 : 2} strokeLinecap="round" strokeLinejoin="round">
-              <path d={p.icon} />
-            </svg>
+            {bottom && (
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.2 : 1.8} strokeLinecap="round" strokeLinejoin="round">
+                <path d={p.icon} />
+              </svg>
+            )}
             {p.label}
           </button>
         );
@@ -746,6 +755,31 @@ function PageTabs({ view, onNavigate, bottom = false, className = '' }) {
     </div>
   );
 }
+
+/** Semnul aplicației: o carte deschisă cu semn de carte roșu (rubrica). */
+function BrandMark({ className = '' }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+      <path
+        d="M16 9.2C12.2 6.9 8.3 6.4 4 7.6v16.6c4.3-1.2 8.2-.7 12 1.6 3.8-2.3 7.7-2.8 12-1.6V7.6c-4.3-1.2-8.2-.7-12 1.6Zm0 0v16.6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <path d="M20.2 8.1v8.6l1.9-1.5 1.9 1.5V7.6c-1.3 0-2.5.2-3.8.5Z" fill="var(--rubric)" />
+    </svg>
+  );
+}
+
+// Același semn pentru favicon (culori fixe, pe fundal de hârtie).
+const FAVICON =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#f8f5ef"/>' +
+      '<path d="M16 9.2C12.2 6.9 8.3 6.4 4 7.6v16.6c4.3-1.2 8.2-.7 12 1.6 3.8-2.3 7.7-2.8 12-1.6V7.6c-4.3-1.2-8.2-.7-12 1.6Zm0 0v16.6" fill="none" stroke="#1f1c18" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M20.2 8.1v8.6l1.9-1.5 1.9 1.5V7.6c-1.3 0-2.5.2-3.8.5Z" fill="#9a2f23"/></svg>'
+  );
 
 function MenuIcon() {
   return (

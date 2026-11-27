@@ -52,7 +52,7 @@ export default function CollectionPicker({ verseKey: k, refLabel, onDone }) {
             autoFocus
             placeholder="Numele colecției…"
             aria-label="Numele colecției noi"
-            className="w-44 rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300"
+            className="w-44 rounded-md border border-slate-300 bg-paper px-2 py-1 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300"
           />
           <button
             type="button"
@@ -74,7 +74,7 @@ export default function CollectionPicker({ verseKey: k, refLabel, onDone }) {
           value={bm.collection ?? ''}
           onChange={(e) => choose(e.target.value)}
           aria-label={`Colecția pentru ${refLabel}`}
-          className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-600 outline-none transition focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:focus:border-slate-300"
+          className="rounded-md border border-slate-300 bg-paper px-2 py-1 text-xs text-slate-600 outline-none transition focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:focus:border-slate-300"
         >
           <option value="">Fără colecție</option>
           {collections.map((c) => (

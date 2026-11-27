@@ -85,7 +85,7 @@ export default function SermonsView({ translation }) {
       <aside
         className={
           (active ? 'hidden sm:flex' : 'flex') +
-          ' w-full shrink-0 flex-col gap-2 sm:sticky sm:top-6 sm:max-h-[calc(100vh-6rem)] sm:w-64 sm:overflow-y-auto lg:w-72'
+          ' w-full shrink-0 flex-col gap-2 sm:sticky sm:top-20 sm:max-h-[calc(100vh-6.5rem)] sm:w-64 sm:overflow-y-auto lg:w-72'
         }
       >
         <div className="flex items-center justify-between gap-2">
@@ -108,7 +108,7 @@ export default function SermonsView({ translation }) {
             onChange={(e) => setFilter(e.target.value)}
             placeholder="Caută în predici…"
             aria-label="Caută în predici"
-            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300"
+            className="w-full rounded-lg border border-slate-200 bg-paper px-3 py-1.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300"
           />
         )}
 
@@ -119,7 +119,7 @@ export default function SermonsView({ translation }) {
         ) : shown.length === 0 ? (
           <p className="px-1 py-3 text-center text-sm text-slate-400 dark:text-slate-500">Nicio predică nu conține „{filter}”.</p>
         ) : (
-          <ul className="space-y-1.5">
+          <ul className="space-y-0.5">
             {shown.map((s, i) => {
               const isActive = s.id === activeId;
               return (
@@ -128,14 +128,14 @@ export default function SermonsView({ translation }) {
                     type="button"
                     onClick={() => setActiveId(s.id)}
                     className={
-                      'min-w-0 flex-1 rounded-xl border px-3 py-2 text-left transition ' +
+                      'relative min-w-0 flex-1 rounded-lg px-3 py-2 text-left transition ' +
                       (isActive
-                        ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800')
+                        ? 'bg-paper text-slate-900 shadow-[0_1px_3px_rgb(31_28_24/0.08)] ring-1 ring-slate-200 before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-rubric dark:text-slate-50 dark:ring-slate-800'
+                        : 'text-slate-600 hover:bg-slate-200/50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-slate-100')
                     }
                   >
-                    <span className="block truncate text-sm font-semibold">{sermonTitle(s)}</span>
-                    <span className={'block text-xs ' + (isActive ? 'text-slate-300 dark:text-slate-600' : 'text-slate-400 dark:text-slate-500')}>
+                    <span className="block truncate font-serif text-[0.95rem] font-semibold">{sermonTitle(s)}</span>
+                    <span className="block text-xs text-slate-400 dark:text-slate-500">
                       {fmtDate(s.updatedAt)}
                     </span>
                   </button>
@@ -540,14 +540,14 @@ function SermonEditor({ sermon, translation, isNew = false, onBack, onDelete, on
   return (
     /* Editorul umple tot spațiul rămas după sidebar — lat, cât chenarul
        punctat al stării goale, pe orice ecran. */
-    <div className="flex min-w-0 flex-1 flex-col gap-2">
+    <div className="mx-auto flex w-full min-w-0 max-w-4xl flex-1 flex-col gap-3">
       <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={onBack}
           title="Înapoi la listă"
           aria-label="Înapoi la lista de predici"
-          className="shrink-0 rounded-lg border border-slate-200 bg-white p-2 text-slate-600 transition hover:bg-slate-100 sm:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="shrink-0 rounded-lg border border-slate-200 bg-paper p-2 text-slate-600 transition hover:bg-slate-100 sm:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
         >
           <ChevronLeft />
         </button>
@@ -565,12 +565,12 @@ function SermonEditor({ sermon, translation, isNew = false, onBack, onDelete, on
           }}
           placeholder="Titlul predicii…"
           aria-label="Titlul predicii"
-          className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-lg font-bold text-slate-900 outline-none transition hover:border-slate-200 focus:border-slate-900 dark:text-slate-100 dark:hover:border-slate-700 dark:focus:border-slate-300"
+          className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-1 py-1 font-serif text-2xl font-semibold tracking-tight text-slate-900 outline-none transition placeholder:text-slate-300 focus-visible:outline-none sm:text-[2rem] dark:text-slate-50 dark:placeholder:text-slate-600"
         />
       </div>
 
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white p-1.5 dark:border-slate-700 dark:bg-slate-900">
+      <div className="flex flex-wrap items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-100/70 p-1 dark:border-slate-800 dark:bg-slate-900">
         <TbBtn label="Subtitlu" onClick={() => linePrefix('## ')} disabled={preview}>H2</TbBtn>
         <TbBtn label="Subtitlu mic" onClick={() => linePrefix('### ')} disabled={preview}>H3</TbBtn>
         <TbBtn label="Îngroșat" onClick={() => wrap('**')} disabled={preview}>
@@ -622,7 +622,7 @@ function SermonEditor({ sermon, translation, isNew = false, onBack, onDelete, on
           {exportOpen && (
             <>
               <div className="fixed inset-0 z-10" onClick={() => setExportOpen(false)} />
-              <div className="absolute left-0 top-full z-20 mt-1 w-44 rounded-lg border border-slate-200 bg-white p-1 shadow-lg sm:left-auto sm:right-0 dark:border-slate-700 dark:bg-slate-900">
+              <div className="absolute left-0 top-full z-20 mt-1 w-44 rounded-lg border border-slate-200 bg-paper p-1 shadow-lg sm:left-auto sm:right-0 dark:border-slate-700 dark:bg-slate-900">
                 <ExportItem onClick={() => { downloadMd(); setExportOpen(false); }}>
                   Fișier markdown (.md)
                 </ExportItem>
@@ -667,7 +667,7 @@ function SermonEditor({ sermon, translation, isNew = false, onBack, onDelete, on
 
       {/* Cuprinsul: titlurile documentului, click = salt la secțiune */}
       {outlineOpen && sections.length > 0 && (
-        <nav aria-label="Cuprinsul predicii" className="rounded-xl border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-900">
+        <nav aria-label="Cuprinsul predicii" className="rounded-xl border border-slate-200 bg-paper p-2 dark:border-slate-700 dark:bg-slate-900">
           <ul className="max-h-56 space-y-0.5 overflow-y-auto">
             {sections.map((s, i) => (
               <li key={i}>
@@ -689,7 +689,7 @@ function SermonEditor({ sermon, translation, isNew = false, onBack, onDelete, on
 
       {/* Alegerea versetului de inserat: după referință sau din materialul personal */}
       {versePick && !preview && (
-        <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-900">
+        <div className="space-y-2 rounded-xl border border-slate-200 bg-paper p-2 dark:border-slate-700 dark:bg-slate-900">
           <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Sursa versetului de inserat">
             {PICK_TABS.map((t) => {
               const n = t.id === 'ref' ? null : savedRows[t.id].length;
@@ -732,7 +732,7 @@ function SermonEditor({ sermon, translation, isNew = false, onBack, onDelete, on
                   autoFocus
                   placeholder="ex: ioan 3:16 · isaia 1:1-10 · psalmii 23"
                   aria-label="Referința versetului de inserat"
-                  className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300"
+                  className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-paper px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300"
                 />
                 <button
                   type="button"
@@ -829,7 +829,7 @@ function SermonEditor({ sermon, translation, isNew = false, onBack, onDelete, on
 
       {/* Corpul: scriere sau previzualizare */}
       {preview ? (
-        <div ref={previewRef} className="min-h-[55vh] rounded-xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-800 sm:min-h-[68vh] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+        <div ref={previewRef} className="scripture min-h-[55vh] rounded-lg border border-slate-200 bg-paper px-5 py-6 text-[1.06rem] leading-[1.75] text-slate-800 shadow-[0_1px_3px_rgb(31_28_24/0.05)] sm:min-h-[68vh] sm:px-12 sm:py-10 dark:border-slate-800 dark:text-slate-200">
           <Markdown text={sermon.body} />
         </div>
       ) : (
@@ -843,7 +843,7 @@ function SermonEditor({ sermon, translation, isNew = false, onBack, onDelete, on
           onKeyDown={handleKeyDown}
           placeholder="Scrie predica aici… Folosește toolbar-ul pentru titluri, liste și versete."
           aria-label="Conținutul predicii"
-          className="min-h-[55vh] w-full flex-1 resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-base leading-relaxed text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 sm:min-h-[68vh] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300"
+          className="min-h-[55vh] w-full flex-1 resize-y rounded-lg border border-slate-200 bg-paper px-5 py-6 font-serif text-[1.06rem] leading-[1.8] text-slate-900 shadow-[0_1px_3px_rgb(31_28_24/0.05)] outline-none transition placeholder:font-sans placeholder:text-slate-400 focus:border-slate-300 focus-visible:outline-none sm:min-h-[68vh] sm:px-12 sm:py-10 dark:border-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-700"
         />
       )}
 
@@ -969,7 +969,7 @@ function PresentationOverlay({ sermon, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col bg-white dark:bg-slate-950"
+      className="fixed inset-0 z-50 flex flex-col bg-paper dark:bg-slate-950"
       role="dialog"
       aria-modal="true"
       aria-label={`Prezentare: ${sermonTitle(sermon)}`}
@@ -1094,8 +1094,8 @@ function TbBtn({ label, onClick, active = false, disabled = false, children }) {
       className={
         'rounded-md px-2 py-1.5 text-sm leading-none transition disabled:cursor-not-allowed disabled:opacity-40 ' +
         (active
-          ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-          : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800')
+          ? 'bg-paper text-slate-900 shadow-sm ring-1 ring-slate-200 dark:text-slate-50 dark:ring-slate-700'
+          : 'text-slate-600 hover:bg-paper hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-50')
       }
     >
       {children}

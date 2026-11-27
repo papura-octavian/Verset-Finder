@@ -48,7 +48,7 @@ export default function TimelineView({ translation, eventId, onOpenPerson, onOpe
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Caută un eveniment: potop, Exodul, Cincizecimea…"
           aria-label="Caută un eveniment"
-          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300"
+          className="w-full rounded-xl border border-slate-300 bg-paper px-4 py-2.5 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300"
         />
         <div className="flex flex-wrap items-center gap-1.5">
           {groups.map((g) => (
@@ -70,8 +70,8 @@ export default function TimelineView({ translation, eventId, onOpenPerson, onOpe
       {total === 0 && <p className="py-10 text-center text-slate-500 dark:text-slate-400">Niciun eveniment nu se potrivește cu „{query}”.</p>}
 
       {groups.map((g) => (
-        <section key={g.era.id} id={`era-${g.era.id}`} className="scroll-mt-24">
-          <h2 className="sticky top-0 z-10 -mx-1 mb-2 bg-slate-50/95 px-1 py-2 text-lg font-bold text-slate-900 backdrop-blur dark:bg-slate-950/95 dark:text-slate-100">
+        <section key={g.era.id} id={`era-${g.era.id}`} className="scroll-mt-32">
+          <h2 className="sticky top-14 z-10 -mx-1 mb-2 bg-slate-50/95 px-1 py-2 text-lg font-bold text-slate-900 backdrop-blur dark:bg-slate-950/95 dark:text-slate-100">
             {g.era.label}
             <span className="ml-2 text-sm font-normal text-slate-400 dark:text-slate-500">
               {fmtSpan({ y: Math.min(...g.events.map((e) => e.y)), ye: Math.max(...g.events.map((e) => e.ye ?? e.y)) })}
@@ -107,7 +107,7 @@ function EventItem({ event: e, active, translation, onOpenPerson, onOpenPlace, o
   const first = verses[0] ? parseVerseKey(verses[0]) : null;
 
   return (
-    <li id={`ev-${e.id}`} className="relative scroll-mt-24">
+    <li id={`ev-${e.id}`} className="relative scroll-mt-32">
       <span
         className={
           'absolute -left-[1.4rem] top-4 h-3 w-3 rounded-full border-2 border-slate-50 dark:border-slate-950 ' +

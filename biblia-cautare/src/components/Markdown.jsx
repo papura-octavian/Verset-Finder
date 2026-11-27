@@ -32,7 +32,7 @@ function renderBlocks(text) {
       return (
         <blockquote
           key={key}
-          className="my-3 space-y-1 rounded-r-md border-l-4 border-amber-300 bg-amber-50 px-3 py-2 dark:border-amber-500/60 dark:bg-amber-400/10"
+          className="my-4 space-y-1 border-l-2 border-rubric py-0.5 pl-4"
         >
           {b.paras.map((q, qi) => (
             <p key={qi} className="leading-relaxed">

@@ -67,7 +67,7 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
     const size = p && Number.isInteger(p.size) ? Math.min(SIZES.length - 1, Math.max(0, p.size)) : DEFAULT_SIZE;
     return {
       size,
-      serif: !!(p && p.serif),
+      serif: !(p && p.sans),
       compare: !!(p && p.compare),
       rate: p && RATES.includes(p.rate) ? p.rate : 1,
       autoNext: p ? p.autoNext !== false : true,
@@ -75,7 +75,8 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
     };
   });
   useEffect(() => {
-    saveJSON(READER_PREFS_KEY, prefs);
+    const { serif, ...rest } = prefs;
+    saveJSON(READER_PREFS_KEY, { ...rest, sans: !serif });
   }, [prefs]);
 
   const decFont = () => setPrefs((p) => ({ ...p, size: Math.max(0, p.size - 1) }));
@@ -101,10 +102,10 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
     const isSpoken = listen?.current === n;
     const hl = highlightBg(ann.highlights[verseKey(abbrev, chapter, n)]);
     return (
-      (pageMode ? 'scroll-mt-28 ' : 'scroll-mt-4 ') +
+      (pageMode ? 'scroll-mt-52 ' : 'scroll-mt-4 ') +
       'cursor-pointer rounded-md px-1.5 py-0.5 transition-colors ' +
-      (hl ? hl + ' ' : isTarget ? 'bg-yellow-200/70 dark:bg-yellow-400/20 ' : '') +
-      (isTarget ? 'ring-1 ring-yellow-300 dark:ring-yellow-400/40 ' : '') +
+      (hl ? hl + ' ' : isTarget ? 'bg-amber-100 dark:bg-amber-400/15 ' : '') +
+      (isTarget ? 'ring-1 ring-amber-300 dark:ring-amber-400/40 ' : '') +
       (selected === n ? 'outline-2 outline-slate-400/80 dark:outline-slate-500/80 ' : '') +
       (isSpoken ? 'ring-2 ring-sky-400/70 dark:ring-sky-400/50' : '')
     );
@@ -214,9 +215,9 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
     );
   };
   const textCls =
-    'leading-relaxed text-slate-700 dark:text-slate-300 ' +
+    'text-slate-800 dark:text-slate-200 ' +
     SIZES[prefs.size] +
-    (prefs.serif ? ' font-serif' : '');
+    (prefs.serif ? ' scripture leading-[1.8]' : ' leading-relaxed');
 
   useEffect(() => () => clearTimeout(copyTimer.current), []);
 
@@ -247,13 +248,13 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
     ? 'flex w-full flex-col'
     : 'flex w-full max-w-2xl flex-col bg-slate-50 shadow-2xl sm:max-h-[90vh] sm:rounded-2xl dark:bg-slate-900';
   const headerCls = pageMode
-    ? 'sticky top-0 z-20 flex flex-col gap-3 border-b border-slate-200 bg-slate-50 p-3 sm:p-4 dark:border-slate-800 dark:bg-slate-950'
+    ? 'sticky top-14 z-20 flex flex-col gap-3 border-b border-slate-200 bg-slate-50/95 px-4 py-3 backdrop-blur-md sm:px-6 sm:py-4 dark:border-slate-800 dark:bg-slate-950/95'
     : 'flex flex-col gap-3 border-b border-slate-200 p-3 sm:p-4 dark:border-slate-800';
   const bodyCls = pageMode
     ? 'px-4 py-4 sm:px-6'
     : 'overflow-y-auto px-4 py-4 sm:px-6';
   const footerCls = pageMode
-    ? 'sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-2 border-t sm:bottom-0 border-slate-200 bg-slate-50 px-3 py-2 sm:px-4 dark:border-slate-800 dark:bg-slate-950'
+    ? 'sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-2 border-t sm:bottom-0 border-slate-200 bg-slate-50/95 px-3 py-2 backdrop-blur-md sm:px-4 dark:border-slate-800 dark:bg-slate-950/95'
     : 'flex items-center justify-between gap-2 border-t border-slate-200 px-3 py-2 sm:px-4 dark:border-slate-800';
 
   return (
@@ -261,7 +262,7 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
       {/* Antet */}
       <div className={headerCls}>
         <div className="flex items-center justify-between gap-2">
-          <h2 className="truncate text-lg font-bold text-slate-900 dark:text-slate-100">
+          <h2 className="truncate font-serif text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem] dark:text-slate-50">
             {bookName(translation, abbrev)} {chapter}
           </h2>
           <div className="flex shrink-0 items-center gap-1">
@@ -315,7 +316,7 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
             disabled={!prev}
             title="Capitolul anterior"
             aria-label="Capitolul anterior"
-            className="rounded-lg border border-slate-300 bg-white p-1.5 text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="rounded-md border border-slate-200 bg-paper p-1.5 text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             <ChevronLeft />
           </button>
@@ -324,7 +325,7 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
             value={abbrev}
             onChange={(e) => onNavigate({ abbrev: e.target.value, chapter: 1, verse: null })}
             aria-label="Alege cartea"
-            className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-700 outline-none focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:focus:border-slate-300"
+            className="min-w-0 flex-1 rounded-md border border-slate-200 bg-paper px-2 py-1.5 text-sm text-slate-700 outline-none focus:border-slate-900 dark:border-slate-800 dark:text-slate-300 dark:focus:border-slate-300"
           >
             <optgroup label="Vechiul Testament">
               {books.filter((b) => b.testament === 'VT').map((b) => (
@@ -342,7 +343,7 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
             value={chapter}
             onChange={(e) => onNavigate({ abbrev, chapter: Number(e.target.value), verse: null })}
             aria-label="Alege capitolul"
-            className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-700 outline-none focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:focus:border-slate-300"
+            className="rounded-md border border-slate-200 bg-paper px-2 py-1.5 text-sm text-slate-700 outline-none focus:border-slate-900 dark:border-slate-800 dark:text-slate-300 dark:focus:border-slate-300"
           >
             {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
               <option key={n} value={n}>Cap. {n}</option>
@@ -355,7 +356,7 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
             disabled={!next}
             title="Capitolul următor"
             aria-label="Capitolul următor"
-            className="rounded-lg border border-slate-300 bg-white p-1.5 text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="rounded-md border border-slate-200 bg-paper p-1.5 text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             <ChevronRight />
           </button>
@@ -374,7 +375,7 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
               value={prefs.rate}
               onChange={(e) => setPrefs((p) => ({ ...p, rate: Number(e.target.value) }))}
               aria-label="Viteza de citire"
-              className="ml-auto rounded-md border border-sky-200 bg-white px-1.5 py-0.5 text-xs dark:border-sky-800 dark:bg-slate-900"
+              className="ml-auto rounded-md border border-sky-200 bg-paper px-1.5 py-0.5 text-xs dark:border-sky-800 dark:bg-slate-900"
             >
               {RATES.map((r) => (
                 <option key={r} value={r}>
@@ -481,7 +482,7 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
             disabled={prefs.size === 0}
             title="Micșorează textul"
             aria-label="Micșorează textul"
-            className="rounded-md border border-slate-300 px-2 py-1 text-xs leading-none text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="rounded-md px-2 py-1 text-xs leading-none text-slate-600 transition hover:bg-slate-200/70 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             A−
           </button>
@@ -491,7 +492,7 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
             disabled={prefs.size === SIZES.length - 1}
             title="Mărește textul"
             aria-label="Mărește textul"
-            className="rounded-md border border-slate-300 px-2 py-1 text-sm leading-none text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="rounded-md px-2 py-1 text-sm leading-none text-slate-600 transition hover:bg-slate-200/70 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             A+
           </button>
@@ -504,7 +505,7 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
               'ml-1 rounded-md border px-2 py-1 text-sm leading-none transition ' +
               (prefs.serif
                 ? 'border-slate-900 bg-slate-900 font-serif text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
-                : 'border-slate-300 font-serif text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800')
+                : 'border-transparent font-serif text-slate-600 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800')
             }
           >
             Serif
@@ -520,7 +521,7 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
                 'ml-1 inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs leading-none transition ' +
                 (prefs.compare
                   ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
-                  : 'border-slate-300 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800')
+                  : 'border-transparent text-slate-600 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800')
               }
             >
               <ColumnsIcon />
@@ -533,7 +534,7 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
               onChange={(e) => setPrefs((p) => ({ ...p, compareWith: e.target.value }))}
               aria-label="Compară cu traducerea"
               title="Compară cu traducerea"
-              className="rounded-md border border-slate-300 bg-white px-1.5 py-1 text-xs leading-none text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
+              className="rounded-md border border-slate-200 bg-paper px-1.5 py-1 text-xs leading-none text-slate-700 outline-none dark:border-slate-800 dark:text-slate-300"
             >
               {compareChoices.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -564,7 +565,7 @@ function SpeakerIcon() {
 
 function Vsup({ n }) {
   return (
-    <sup className="me-1 select-none align-baseline text-xs font-semibold text-slate-400 dark:text-slate-500">
+    <sup className="verse-num me-1.5 select-none">
       {n}
     </sup>
   );

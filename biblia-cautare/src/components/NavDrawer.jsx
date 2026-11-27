@@ -74,7 +74,7 @@ export default function NavDrawer({ open, view, onNavigate, onClose }) {
     >
       <nav
         className={
-          'flex h-full w-[80vw] max-w-80 flex-col gap-1 bg-white p-3 shadow-2xl transition-transform duration-300 ease-out dark:bg-slate-900 ' +
+          'flex h-full w-[80vw] max-w-80 flex-col gap-1 bg-paper p-3 shadow-2xl transition-transform duration-300 ease-out dark:bg-slate-900 ' +
           (shown ? 'translate-x-0' : '-translate-x-full')
         }
       >
@@ -106,16 +106,16 @@ export default function NavDrawer({ open, view, onNavigate, onClose }) {
               }}
               aria-current={active ? 'page' : undefined}
               className={
-                'flex items-center gap-3 rounded-xl px-3 py-3 text-left transition ' +
+                'relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-left transition ' +
                 (active
-                  ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                  : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800')
+                  ? 'bg-slate-200/60 text-slate-900 before:absolute before:inset-y-2.5 before:left-0 before:w-0.5 before:rounded-full before:bg-rubric dark:bg-slate-800/70 dark:text-slate-50 [&>svg]:text-rubric'
+                  : 'text-slate-700 hover:bg-slate-200/40 dark:text-slate-300 dark:hover:bg-slate-800/60')
               }
             >
               <Icon />
               <span className="flex min-w-0 flex-col">
-                <span className="font-semibold">{p.label}</span>
-                <span className={'truncate text-xs ' + (active ? 'text-slate-300 dark:text-slate-600' : 'text-slate-400 dark:text-slate-500')}>
+                <span className="font-serif text-[1.02rem] font-semibold">{p.label}</span>
+                <span className="truncate text-xs text-slate-500 dark:text-slate-400">
                   {p.desc}
                 </span>
               </span>

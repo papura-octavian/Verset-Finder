@@ -3,6 +3,171 @@
 /* Dark mode pe bază de clasă (.dark pe <html>), nu pe prefers-color-scheme. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ================= Identitatea vizuală =================
+   Ideea: o carte bine tipărită, nu un panou de aplicație.
+   - Hârtie caldă + cerneală (neutrele „slate" sunt redefinite mai jos, deci
+     toată aplicația le primește fără să schimbăm clasele din componente).
+   - Textul biblic și titlurile în Literata (serif făcut pentru citit pe ecran;
+     are și greaca politonică). Interfața rămâne în fontul sistemului.
+   - Un singur accent: roșul „rubricii" — cerneala roșie din Bibliile vechi,
+     folosită pentru numerele de verset, referințe și elementul activ. */
+
+@font-face {
+  font-family: Literata;
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./assets/fonts/literata-normal-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Literata;
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./assets/fonts/literata-normal-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: Literata;
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./assets/fonts/literata-normal-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: Literata;
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./assets/fonts/literata-normal-greek-ext.woff2') format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+@font-face {
+  font-family: Literata;
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./assets/fonts/literata-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Literata;
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./assets/fonts/literata-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@theme {
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Roboto, Arial,
+    sans-serif;
+  --font-serif: Literata, PrintHebrew, Georgia, Cambria, 'Times New Roman', serif;
+
+  /* Neutrele calde (hârtie → cerneală). Numele rămâne „slate" ca să nu
+     atingem sutele de clase din componente. */
+  --color-slate-50: #f8f5ef;
+  --color-slate-100: #f0ebe1;
+  --color-slate-200: #e3dccf;
+  --color-slate-300: #cfc6b5;
+  --color-slate-400: #a39a88;
+  --color-slate-500: #7b7363;
+  --color-slate-600: #5d564a;
+  --color-slate-700: #463f36;
+  --color-slate-800: #2d2924;
+  --color-slate-900: #1f1c18;
+  --color-slate-950: #151310;
+
+  /* Albastru și roz „de cerneală", mai stinse decât cele implicite, ca să
+     stea bine lângă hârtie (folosite la citirea cu voce, personaje etc.). */
+  --color-sky-50: #eef2f5;
+  --color-sky-100: #dde5ec;
+  --color-sky-200: #bccbd8;
+  --color-sky-300: #93abc0;
+  --color-sky-400: #6b8aa5;
+  --color-sky-500: #4f6f8b;
+  --color-sky-600: #3e5872;
+  --color-sky-700: #33475c;
+  --color-sky-800: #2b3a4a;
+  --color-sky-900: #25313d;
+  --color-sky-950: #171f27;
+  --color-pink-50: #f9f0ee;
+  --color-pink-100: #f2e0dc;
+  --color-pink-200: #e5c1b9;
+  --color-pink-300: #d49b8f;
+  --color-pink-400: #bf7667;
+  --color-pink-500: #a75a4b;
+  --color-pink-600: #8b4739;
+  --color-pink-700: #713a30;
+  --color-pink-800: #5d322a;
+  --color-pink-900: #4e2c26;
+  --color-pink-950: #2b1512;
+}
+
+/* Accentul: rubrica. Variabile ca să se schimbe singur în modul întunecat. */
+:root {
+  --rubric: #9a2f23;
+  --rubric-soft: #f6e7e1;
+  --paper: #fffdf9;
+}
+.dark {
+  --rubric: #e08a78;
+  --rubric-soft: #3a221d;
+  --paper: #1c1916;
+}
+@theme inline {
+  --color-rubric: var(--rubric);
+  --color-rubric-soft: var(--rubric-soft);
+  --color-paper: var(--paper);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--rubric) 22%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--rubric);
+    outline-offset: 2px;
+  }
+  /* Titlurile de pagină și de secțiune: serif, ca într-o carte. Etichetele
+     mici cu majuscule (uppercase) rămân în fontul interfeței. */
+  h1:not(.uppercase),
+  h2:not(.uppercase),
+  h3:not(.uppercase) {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Text biblic (versete): serif, cu cifre vechi și ligaturi. */
+.scripture {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  font-variant-numeric: oldstyle-nums;
+  hanging-punctuation: first;
+}
+/* Numărul versetului, ca în Bibliile tipărite: mic, roșu, fără să rupă rândul. */
+.verse-num {
+  font-family: var(--font-sans);
+  font-size: 0.62em;
+  font-weight: 600;
+  color: var(--rubric);
+  vertical-align: 0.45em;
+  line-height: 0;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
 /* Textul ebraic (Original, VT): vocalele (niqqud) au nevoie de literă mai mare
    și de spațiu între rânduri ca să nu se suprapună. */
 [lang="he"] {

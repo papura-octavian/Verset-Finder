@@ -10,13 +10,17 @@ export const EXPLORE_PAGES = [
   { id: 'timeline', label: 'Cronologie' },
 ];
 
-export const CARD = 'rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900';
-export const SECTION_TITLE = 'text-sm font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500';
+export const CARD =
+  'rounded-lg border border-slate-200 bg-paper p-4 shadow-[0_1px_2px_rgb(31_28_24/0.04)] dark:border-slate-800';
+export const SECTION_TITLE = 'text-xs font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400';
 
-/** Comutatorul dintre cele trei pagini de explorare. */
+/**
+ * Comutatorul dintre cele trei pagini de explorare — servește și ca titlu de
+ * pagină: trei titluri cu serife, cel activ subliniat cu roșul rubricii.
+ */
 export function ExploreTabs({ view, onNavigate }) {
   return (
-    <div className="mb-4 inline-flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900" role="tablist">
+    <div className="mb-6 flex items-end gap-6 border-b border-slate-200 dark:border-slate-800" role="tablist">
       {EXPLORE_PAGES.map((p) => (
         <button
           key={p.id}
@@ -25,15 +29,27 @@ export function ExploreTabs({ view, onNavigate }) {
           aria-selected={view === p.id}
           onClick={() => onNavigate(p.id)}
           className={
-            'rounded-lg px-3 py-1.5 text-sm font-medium transition ' +
+            'relative -mb-px pb-3 font-serif text-[1.5rem] font-semibold leading-none tracking-tight transition sm:text-[1.85rem] ' +
             (view === p.id
-              ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-              : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800')
+              ? 'text-slate-900 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-rubric dark:text-slate-50'
+              : 'text-slate-400 hover:text-slate-700 dark:text-slate-600 dark:hover:text-slate-300')
           }
         >
           {p.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+/** Titlul unei pagini (serif) cu o frază de prezentare dedesubt. */
+export function PageHeading({ title, children }) {
+  return (
+    <div className="mb-8 border-b border-slate-200 pb-5 dark:border-slate-800">
+      <h2 className="font-serif text-[1.85rem] font-semibold leading-tight tracking-tight text-slate-900 dark:text-slate-50">
+        {title}
+      </h2>
+      {children && <p className="mt-1.5 text-slate-500 dark:text-slate-400">{children}</p>}
     </div>
   );
 }
@@ -100,7 +116,7 @@ export function EastonNote({ text }) {
 /** Pastilă-link (persoană, loc, eveniment). */
 export function LinkChip({ onClick, title, tone = 'slate', children }) {
   const tones = {
-    slate: 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800',
+    slate: 'border-slate-200 bg-paper text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800',
     sky: 'border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-200 dark:hover:bg-sky-900/40',
     pink: 'border-pink-200 bg-pink-50 text-pink-800 hover:bg-pink-100 dark:border-pink-900/60 dark:bg-pink-950/40 dark:text-pink-200 dark:hover:bg-pink-900/40',
     amber: 'border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:bg-amber-900/40',

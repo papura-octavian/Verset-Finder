@@ -31,10 +31,10 @@ export default function BackupPanel({ compact = false }) {
   }
 
   const btn =
-    'rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800';
+    'rounded-lg border border-slate-300 bg-paper px-3 py-1.5 text-sm text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800';
 
   return (
-    <div className={compact ? 'space-y-2' : 'space-y-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900'}>
+    <div className={compact ? 'space-y-2' : 'space-y-2 rounded-xl border border-slate-200 bg-paper p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900'}>
       <div>
         <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">Backup</p>
         <p className="text-xs text-slate-500 dark:text-slate-400">

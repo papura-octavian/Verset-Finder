@@ -32,7 +32,7 @@ const PAGES = {
 // Greaca și ebraica au fonturi proprii (vezi @font-face „Print…" în index.css):
 // Georgia, de exemplu, n-are greaca politonică și pune accentele alături.
 const FONTS = {
-  serif: { label: 'Cu serife', stack: "PrintGreekSerif, PrintHebrew, Georgia, Cambria, 'Times New Roman', 'Noto Serif', serif" },
+  serif: { label: 'Cu serife', stack: "Literata, PrintGreekSerif, PrintHebrew, Georgia, Cambria, 'Times New Roman', 'Noto Serif', serif" },
   sans: { label: 'Fără serife', stack: "PrintGreekSans, PrintHebrew, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif" },
 };
 
@@ -196,7 +196,7 @@ export default function PrintDialog({ sermon, onClose }) {
                 value={sermon.printNote || ''}
                 onChange={(e) => updateSermon(sermon.id, { printNote: e.target.value })}
                 placeholder="ex. Biserica Betel · 14 decembrie"
-                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300"
+                className="w-full rounded-lg border border-slate-300 bg-paper px-2.5 py-1.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300"
               />
             </Field>
 
@@ -246,7 +246,7 @@ function Field({ label, children }) {
 
 function Segmented({ value, onChange, options }) {
   return (
-    <div className="flex rounded-lg border border-slate-300 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-950">
+    <div className="flex rounded-lg border border-slate-300 bg-paper p-0.5 dark:border-slate-700 dark:bg-slate-950">
       {options.map(([id, label]) => (
         <button
           key={id}

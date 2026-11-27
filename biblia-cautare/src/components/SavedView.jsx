@@ -18,7 +18,7 @@ const TABS = [
   { id: 'notes', label: 'Note' },
 ];
 
-const CARD = 'rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900';
+const CARD = 'rounded-xl border border-slate-200 bg-paper p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900';
 
 /**
  * Pagina „Salvate": semnele de carte (cu colecții), evidențierile și notele,
@@ -132,7 +132,7 @@ export default function SavedView({ translation, onOpen }) {
                 'rounded-lg border px-3 py-1.5 text-sm transition ' +
                 (active
                   ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800')
+                  : 'border-slate-200 bg-paper text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800')
               }
             >
               {t.label} ({counts[t.id]})
@@ -191,7 +191,7 @@ export default function SavedView({ translation, onOpen }) {
                           autoFocus
                           placeholder="Numele colecției…"
                           aria-label="Numele colecției noi"
-                          className="w-44 rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300"
+                          className="w-44 rounded-md border border-slate-300 bg-paper px-2 py-1 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300"
                         />
                         <button
                           type="button"
@@ -213,7 +213,7 @@ export default function SavedView({ translation, onOpen }) {
                         value={r.collection ?? ''}
                         onChange={(e) => handleCollectionChange(r.key, e.target.value)}
                         aria-label={`Colecția pentru ${r.ref}`}
-                        className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-600 outline-none transition focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:focus:border-slate-300"
+                        className="rounded-md border border-slate-300 bg-paper px-2 py-1 text-xs text-slate-600 outline-none transition focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:focus:border-slate-300"
                       >
                         <option value="">Fără colecție</option>
                         {collections.map((c) => (
@@ -294,7 +294,7 @@ export default function SavedView({ translation, onOpen }) {
                       }}
                       autoFocus
                       aria-label={`Editează nota pentru ${r.ref}`}
-                      className="w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300"
+                      className="w-full resize-y rounded-lg border border-slate-300 bg-paper px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300"
                     />
                     <div className="flex flex-wrap items-center gap-2">
                       <button

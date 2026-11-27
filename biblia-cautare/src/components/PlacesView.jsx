@@ -17,7 +17,7 @@ export default function PlacesView({ translation, slug, onOpenPlace, onOpenVerse
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
       <BibleMap
-        className="h-[45vh] lg:sticky lg:top-4 lg:h-[calc(100vh-7rem)]"
+        className="h-[45vh] lg:sticky lg:top-20 lg:h-[calc(100vh-8rem)]"
         selectedId={place?.id ?? null}
         focus={place}
         onSelect={onOpenPlace}
@@ -62,7 +62,7 @@ function PlacesList({ onOpenPlace }) {
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Caută un loc: Betleem, Efes, Iordan…"
         aria-label="Caută un loc"
-        className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300"
+        className="w-full rounded-xl border border-slate-300 bg-paper px-4 py-2.5 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300"
       />
       <div className="flex flex-wrap gap-1.5">
         {TYPE_FILTERS.map((t) => (
@@ -74,7 +74,7 @@ function PlacesList({ onOpenPlace }) {
       <p className="text-sm text-slate-500 dark:text-slate-400">
         {list.length.toLocaleString('ro-RO')} {list.length === 1 ? 'loc' : 'locuri'}
       </p>
-      <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+      <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-paper dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
         {list.slice(0, limit).map((p) => (
           <li key={p.id}>
             <button
@@ -101,7 +101,7 @@ function PlacesList({ onOpenPlace }) {
           <button
             type="button"
             onClick={() => setLimit((l) => l + PAGE)}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="rounded-lg border border-slate-300 bg-paper px-4 py-2 text-sm text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             Arată încă {Math.min(PAGE, list.length - limit)}
           </button>

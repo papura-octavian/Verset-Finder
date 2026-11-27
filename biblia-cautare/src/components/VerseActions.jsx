@@ -78,7 +78,7 @@ export default function VerseActions({ verseKey: k, bookmarked, collection = nul
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-2 shadow-sm dark:border-slate-700 dark:bg-slate-950">
+    <div className="rounded-xl border border-slate-200 bg-paper p-2 shadow-sm dark:border-slate-700 dark:bg-slate-950">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <button
           type="button"
@@ -243,7 +243,7 @@ export default function VerseActions({ verseKey: k, bookmarked, collection = nul
                 setNoteOpen(false);
               }
             }}
-            className="w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300"
+            className="w-full resize-y rounded-lg border border-slate-300 bg-paper px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300"
           />
           <div className="flex flex-wrap items-center gap-2">
             <button

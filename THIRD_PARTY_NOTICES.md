@@ -89,3 +89,11 @@ variantele convertite din `biblia-cautare/src/data/`.
 Versiuni anterioare ale proiectului foloseau fișiere JSON derivate din
 repository-ul `thiagobodruk/bible` (licență MIT). Acele fișiere au fost
 eliminate și înlocuite cu sursele de mai sus.
+
+## 6. Fontul Literata (textul biblic și titlurile)
+
+- **Font:** Literata (TypeTogether, pentru Google), subseturile latin, latin-ext,
+  greek și greek-ext, în format woff2, incluse în aplicație.
+- **Sursă:** Google Fonts (https://fonts.google.com/specimen/Literata).
+- **Licență:** SIL Open Font License 1.1 (https://openfontlicense.org).
+- **Fișiere în repository:** `biblia-cautare/src/assets/fonts/literata-*.woff2`.

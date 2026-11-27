@@ -53,24 +53,27 @@ function VerseCard({ result, attribution, translation = null, onOpen, index = nu
     <li
       data-result-index={index}
       className={
-        'rounded-xl border bg-white p-4 shadow-sm transition dark:bg-slate-900 ' +
-        (selected
-          ? 'border-slate-900 ring-2 ring-slate-900/20 dark:border-slate-100 dark:ring-slate-100/20'
-          : 'border-slate-200 dark:border-slate-800')
+        'group relative py-4 transition-colors sm:py-5 ' +
+        (selected ? 'before:absolute before:-left-4 before:inset-y-4 before:w-0.5 before:rounded-full before:bg-rubric' : '')
       }
     >
-      <div className="mb-1 flex items-center justify-between gap-3">
+      <div className="mb-1.5 flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={() => onOpen?.(result)}
           title="Deschide capitolul în cititor"
-          className="rounded text-left text-sm font-semibold text-slate-900 underline-offset-2 transition hover:text-slate-600 hover:underline dark:text-slate-100 dark:hover:text-slate-300"
+          className="rounded text-left text-[0.8rem] font-semibold uppercase tracking-[0.06em] text-rubric decoration-1 underline-offset-[3px] transition hover:underline"
         >
           {result.ref}
         </button>
-        <div className="flex items-center gap-1">
+        <div
+          className={
+            'flex items-center gap-0.5 transition-opacity ' +
+            (saved || feedback ? '' : 'sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100 [@media(hover:none)]:opacity-100')
+          }
+        >
           {feedback && (
-            <span className="mr-1 text-xs text-emerald-600 dark:text-emerald-400">{feedback}</span>
+            <span className="mr-1 text-xs text-slate-500 dark:text-slate-400">{feedback}</span>
           )}
           <IconButton
             label={saved ? 'Scoate semnul de carte' : 'Salvează versetul (semn de carte)'}
@@ -98,7 +101,7 @@ function VerseCard({ result, attribution, translation = null, onOpen, index = nu
 
       <p
         className={
-          'leading-relaxed text-slate-700 dark:text-slate-300' +
+          'scripture text-[1.075rem] leading-[1.7] text-slate-800 dark:text-slate-200' +
           (hlBg ? ' rounded-md px-1.5 py-0.5 ' + hlBg : '')
         }
         {...textAttrs(translation, result.abbrev)}
@@ -119,13 +122,13 @@ function VerseCard({ result, attribution, translation = null, onOpen, index = nu
             onClick={() => setRefsOpen((o) => !o)}
             aria-expanded={refsOpen}
             title="Versete înrudite (trimiteri)"
-            className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            className="-ml-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-slate-500 transition hover:bg-slate-200/60 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
           >
             <ChevronIcon open={refsOpen} />
             Trimiteri ({refs.length})
           </button>
           {refsOpen && (
-            <div className="mt-1 border-t border-slate-100 pt-1 dark:border-slate-800">
+            <div className="mt-1 border-l-2 border-slate-200 pl-2 dark:border-slate-800">
               <CrossRefsList translation={translation} refs={refs} onGoTo={(pos) => onOpen?.(pos)} />
             </div>
           )}
@@ -163,8 +166,8 @@ function IconButton({ label, onClick, active = false, children }) {
       className={
         'rounded-md p-1.5 transition ' +
         (active
-          ? 'text-amber-500 hover:bg-amber-50 hover:text-amber-600 dark:text-amber-400 dark:hover:bg-slate-800 dark:hover:text-amber-300'
-          : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200')
+          ? 'text-rubric hover:bg-rubric-soft'
+          : 'text-slate-400 hover:bg-slate-200/60 hover:text-slate-800 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200')
       }
     >
       {children}
@@ -185,7 +188,7 @@ function renderHighlighted(text, matches) {
     parts.push(
       <mark
         key={i}
-        className="rounded bg-yellow-200 px-0.5 text-slate-900 dark:bg-yellow-400/30 dark:text-yellow-100"
+        className="rounded-sm bg-amber-200/80 px-[0.1em] text-slate-900 dark:bg-amber-300/25 dark:text-amber-50"
       >
         {text.slice(m.start, m.end)}
       </mark>

@@ -166,7 +166,7 @@ export default function VerseImage({ text, reference, onClose }) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-full w-full max-w-lg flex-col gap-3 overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl dark:bg-slate-900">
+      <div className="flex max-h-full w-full max-w-lg flex-col gap-3 overflow-y-auto rounded-2xl bg-paper p-4 shadow-2xl dark:bg-slate-900">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold text-slate-900 dark:text-slate-100">Imagine cu versetul</h2>
           <button
