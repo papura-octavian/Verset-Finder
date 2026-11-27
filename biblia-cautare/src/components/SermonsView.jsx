@@ -13,13 +13,13 @@ import {
   sermonFileSlug,
   wordCount,
   speakingMinutes,
-  TEMPLATES,
+  sermonTitle,
 } from '../lib/sermons.js';
 import { outline } from '../lib/mdBlocks.js';
 import { norm } from '../lib/search.js';
 import { loadJSON, saveJSON } from '../lib/storage.js';
 import { downloadDocx } from '../lib/exportDocx.js';
-import { downloadPdf } from '../lib/exportPdf.js';
+import PrintDialog from './PrintDialog.jsx';
 import { parseReference, referenceVerses } from '../lib/reference.js';
 import { useAnnotations, parseVerseKey, collectionNames, HIGHLIGHT_COLORS } from '../lib/annotations.js';
 import { getChapterVerses, bookName } from '../lib/reader.js';
@@ -46,18 +46,13 @@ export default function SermonsView({ translation }) {
   const [activeId, setActiveId] = useState(null);
   const active = sermons.find((s) => s.id === activeId) || null;
 
-  // Panoul de creare (titlu + șablon).
-  const [creating, setCreating] = useState(false);
-  const [newTitle, setNewTitle] = useState('');
-  const [newTemplate, setNewTemplate] = useState('blank');
-
+  // „+ Nouă" creează direct un document gol și îl deschide, cu titlul selectat
+  // (scrii titlul, Enter, și ești în text). Fără șabloane.
+  const [justCreated, setJustCreated] = useState(null);
   function handleCreate() {
-    const tpl = TEMPLATES.find((t) => t.id === newTemplate) || TEMPLATES[0];
-    const s = createSermon(newTitle, tpl.body);
+    const s = createSermon('');
     setActiveId(s.id);
-    setCreating(false);
-    setNewTitle('');
-    setNewTemplate('blank');
+    setJustCreated(s.id);
   }
 
   // Căutare în predici (titlu și conținut, fără diacritice).
@@ -99,49 +94,12 @@ export default function SermonsView({ translation }) {
           </h2>
           <button
             type="button"
-            onClick={() => setCreating((c) => !c)}
+            onClick={handleCreate}
             className="rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
           >
             + Nouă
           </button>
         </div>
-
-        {creating && (
-          <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-            <input
-              type="text"
-              value={newTitle}
-              onChange={(e) => setNewTitle(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleCreate();
-                if (e.key === 'Escape') setCreating(false);
-              }}
-              autoFocus
-              placeholder="Titlul predicii…"
-              aria-label="Titlul predicii noi"
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300"
-            />
-            <select
-              value={newTemplate}
-              onChange={(e) => setNewTemplate(e.target.value)}
-              aria-label="Șablonul predicii noi"
-              className="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm text-slate-700 outline-none focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:focus:border-slate-300"
-            >
-              {TEMPLATES.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={handleCreate}
-              className="w-full rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
-            >
-              Creează
-            </button>
-          </div>
-        )}
 
         {sermons.length > 3 && (
           <input
@@ -154,9 +112,9 @@ export default function SermonsView({ translation }) {
           />
         )}
 
-        {sermons.length === 0 && !creating ? (
+        {sermons.length === 0 ? (
           <p className="rounded-xl border border-dashed border-slate-300 p-4 text-center text-sm text-slate-400 dark:border-slate-700 dark:text-slate-500">
-            Nicio predică încă. Apasă „+ Nouă" ca să începi — poți porni de la un șablon.
+            Nicio predică încă. Apasă „+ Nouă" ca să începi.
           </p>
         ) : shown.length === 0 ? (
           <p className="px-1 py-3 text-center text-sm text-slate-400 dark:text-slate-500">Nicio predică nu conține „{filter}”.</p>
@@ -176,7 +134,7 @@ export default function SermonsView({ translation }) {
                         : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800')
                     }
                   >
-                    <span className="block truncate text-sm font-semibold">{s.title}</span>
+                    <span className="block truncate text-sm font-semibold">{sermonTitle(s)}</span>
                     <span className={'block text-xs ' + (isActive ? 'text-slate-300 dark:text-slate-600' : 'text-slate-400 dark:text-slate-500')}>
                       {fmtDate(s.updatedAt)}
                     </span>
@@ -201,6 +159,7 @@ export default function SermonsView({ translation }) {
           key={active.id}
           sermon={active}
           translation={translation}
+          isNew={justCreated === active.id}
           onBack={() => setActiveId(null)}
           onDuplicate={() => {
             const copy = duplicateSermon(active.id);
@@ -222,7 +181,7 @@ export default function SermonsView({ translation }) {
           role="status"
           className="fixed inset-x-4 bottom-20 z-40 mx-auto flex max-w-sm items-center justify-between gap-3 rounded-xl bg-slate-900 px-4 py-3 text-sm text-white shadow-xl sm:bottom-6 dark:bg-slate-100 dark:text-slate-900"
         >
-          <span className="truncate">„{deleted.title}” a fost ștearsă.</span>
+          <span className="truncate">„{sermonTitle(deleted)}” a fost ștearsă.</span>
           <button
             type="button"
             onClick={() => {
@@ -240,8 +199,14 @@ export default function SermonsView({ translation }) {
   );
 }
 
-function SermonEditor({ sermon, translation, onBack, onDelete, onDuplicate }) {
+function SermonEditor({ sermon, translation, isNew = false, onBack, onDelete, onDuplicate }) {
   const taRef = useRef(null);
+  const titleRef = useRef(null);
+  // Document proaspăt creat: cursorul în titlu, gata de scris.
+  useEffect(() => {
+    if (isNew) titleRef.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [preview, setPreview] = useState(false);
   const [presenting, setPresenting] = useState(false);
   const [versePick, setVersePick] = useState(false);
@@ -251,6 +216,18 @@ function SermonEditor({ sermon, translation, onBack, onDelete, onDuplicate }) {
   const [verseError, setVerseError] = useState('');
   const [confirmDel, setConfirmDel] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [printing, setPrinting] = useState(false);
+  // Ctrl+P în editor deschide tiparul predicii (nu al întregii pagini).
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p' && !printing) {
+        e.preventDefault();
+        setPrinting(true);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [printing]);
   const [outlineOpen, setOutlineOpen] = useState(false);
   const previewRef = useRef(null);
 
@@ -576,8 +553,17 @@ function SermonEditor({ sermon, translation, onBack, onDelete, onDuplicate }) {
         </button>
         <input
           type="text"
+          ref={titleRef}
           value={sermon.title}
           onChange={(e) => updateSermon(sermon.id, { title: e.target.value })}
+          onKeyDown={(e) => {
+            // Enter în titlu → treci la text.
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              taRef.current?.focus();
+            }
+          }}
+          placeholder="Titlul predicii…"
           aria-label="Titlul predicii"
           className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-lg font-bold text-slate-900 outline-none transition hover:border-slate-200 focus:border-slate-900 dark:text-slate-100 dark:hover:border-slate-700 dark:focus:border-slate-300"
         />
@@ -625,9 +611,12 @@ function SermonEditor({ sermon, translation, onBack, onDelete, onDuplicate }) {
         <TbBtn label="Mod prezentare (ecran întreg)" onClick={() => setPresenting(true)}>
           <PlayIcon />
         </TbBtn>
-        {/* Meniul de export: .md brut sau formatat ca Word/PDF. */}
+        <TbBtn label="Tipărește / salvează ca PDF (Ctrl+P)" onClick={() => setPrinting(true)}>
+          <PrinterIcon />
+        </TbBtn>
+        {/* Meniul de export: .md brut, Word sau PDF (prin tipar). */}
         <span className="relative" onKeyDown={(e) => e.key === 'Escape' && setExportOpen(false)}>
-          <TbBtn label="Exportă predica (.md, .docx, .pdf)" onClick={() => setExportOpen((o) => !o)} active={exportOpen}>
+          <TbBtn label="Exportă predica (.md, .docx, PDF)" onClick={() => setExportOpen((o) => !o)} active={exportOpen}>
             <DownloadIcon />
           </TbBtn>
           {exportOpen && (
@@ -640,8 +629,8 @@ function SermonEditor({ sermon, translation, onBack, onDelete, onDuplicate }) {
                 <ExportItem onClick={() => { downloadDocx(sermon); setExportOpen(false); }}>
                   Word (.docx)
                 </ExportItem>
-                <ExportItem onClick={() => { downloadPdf(sermon); setExportOpen(false); }}>
-                  PDF (.pdf)
+                <ExportItem onClick={() => { setPrinting(true); setExportOpen(false); }}>
+                  PDF / tipar…
                 </ExportItem>
               </div>
             </>
@@ -868,6 +857,7 @@ function SermonEditor({ sermon, translation, onBack, onDelete, onDuplicate }) {
       </p>
 
       {presenting && <PresentationOverlay sermon={sermon} onClose={() => setPresenting(false)} />}
+      {printing && <PrintDialog sermon={sermon} onClose={() => setPrinting(false)} />}
     </div>
   );
 }
@@ -982,7 +972,7 @@ function PresentationOverlay({ sermon, onClose }) {
       className="fixed inset-0 z-50 flex flex-col bg-white dark:bg-slate-950"
       role="dialog"
       aria-modal="true"
-      aria-label={`Prezentare: ${sermon.title}`}
+      aria-label={`Prezentare: ${sermonTitle(sermon)}`}
     >
       <div ref={scrollRef} onClick={onSlideClick} className={'flex-1 overflow-y-auto ' + (mode === 'slides' ? 'cursor-pointer select-text' : '')}>
         <div className="mx-auto flex min-h-full max-w-4xl flex-col px-6 py-10 sm:px-10">
@@ -1110,6 +1100,16 @@ function TbBtn({ label, onClick, active = false, disabled = false, children }) {
     >
       {children}
     </button>
+  );
+}
+
+function PrinterIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6 9V2h12v7" />
+      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+      <rect x="6" y="14" width="12" height="8" />
+    </svg>
   );
 }
 

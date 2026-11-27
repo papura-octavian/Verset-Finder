@@ -16,44 +16,18 @@ const LS_KEY = 'biblia:sermons';
 const DB_NAME = 'biblia';
 const DB_STORE = 'sermons';
 
-// Șabloanele oferite la crearea unui document nou.
-export const TEMPLATES = [
-  { id: 'blank', label: 'Document gol', body: '' },
-  {
-    id: 'sermon3',
-    label: 'Predică în 3 puncte',
-    body: [
-      '# Titlul predicii', '',
-      '> Textul de bază: ', '',
-      '## Introducere', '', '- ', '',
-      '## 1. Primul punct', '', '- ', '',
-      '## 2. Al doilea punct', '', '- ', '',
-      '## 3. Al treilea punct', '', '- ', '',
-      '## Aplicare', '', '- ', '',
-      '## Încheiere', '', '- ', '',
-    ].join('\n'),
-  },
-  {
-    id: 'study',
-    label: 'Studiu biblic',
-    body: [
-      '# Tema studiului', '',
-      '> Pasajul: ', '',
-      '## Context', '', '- ', '',
-      '## Observații', '', '- ', '',
-      '## Interpretare', '', '- ', '',
-      '## Aplicare', '', '- ', '',
-    ].join('\n'),
-  },
-];
+// --- Helperi comuni pentru export (.md / .docx) și tipar ---
 
-// --- Helperi comuni pentru export (.md / .docx / .pdf) ---
+/** Titlul afișat: cel scris de utilizator sau „Predică fără titlu". */
+export function sermonTitle(sermon) {
+  return sermon?.title?.trim() || 'Predică fără titlu';
+}
 
 /** Markdown-ul complet al unui document: titlul devine H1 dacă body nu are deja unul. */
 export function sermonMarkdown(sermon) {
   return sermon.body.trimStart().startsWith('# ')
     ? sermon.body
-    : `# ${sermon.title}\n\n${sermon.body}`;
+    : `# ${sermonTitle(sermon)}\n\n${sermon.body}`;
 }
 
 /** Numele de fișier (fără extensie) derivat din titlu: „Predica de duminică” → „predica-de-duminica”. */
@@ -235,7 +209,7 @@ export function createSermon(title, body = '') {
   const minOrder = state.sermons.length ? state.sermons[0].order : 0;
   const sermon = {
     id: genId(),
-    title: (title || '').trim() || 'Predică fără titlu',
+    title: (title || '').trim(),
     body,
     createdAt: now,
     updatedAt: now,
@@ -342,7 +316,7 @@ export function duplicateSermon(id) {
   const copy = {
     ...src,
     id: genId(),
-    title: `${src.title} (copie)`,
+    title: `${sermonTitle(src)} (copie)`,
     createdAt: now,
     updatedAt: now,
     order: next ? (src.order + next.order) / 2 : src.order + 1,
@@ -368,11 +342,12 @@ export async function importSermons(list) {
     if (cur && (cur.updatedAt || 0) >= (s.updatedAt || 0)) continue;
     const doc = {
       id: s.id,
-      title: String(s.title || 'Predică fără titlu'),
+      title: String(s.title ?? ''),
       body: s.body,
       createdAt: Number(s.createdAt) || Date.now(),
       updatedAt: Number(s.updatedAt) || Date.now(),
       order: Number.isFinite(s.order) ? s.order : 0,
+      ...(typeof s.printNote === 'string' && s.printNote ? { printNote: s.printNote } : {}),
     };
     byId.set(doc.id, doc);
     persistPut(doc);

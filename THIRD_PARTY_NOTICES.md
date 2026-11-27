@@ -58,13 +58,7 @@ variantele convertite din `biblia-cautare/src/data/`.
   (convertit cu `biblia-cautare/scripts/buildCrossRefs.mjs`, păstrând cele mai
   relevante ~10 trimiteri per verset).
 
-## 4. Fontul Roboto (exportul PDF al predicilor)
-
-- **Font:** Roboto (Google), inclus prin biblioteca `pdfmake` și înglobat în
-  fișierele PDF exportate din editorul de predici.
-- **Licență:** Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
-
-## 5. Personajele Bibliei (pagina „Personaje")
+## 4. Personajele Bibliei (pagina „Personaje")
 
 - **Sursă:** Theographic Bible Metadata — Robert Rouse / Viz.Bible
   (https://github.com/robertrouse/theographic-bible-metadata): persoanele din
@@ -81,7 +75,7 @@ variantele convertite din `biblia-cautare/src/data/`.
   și `events.json` (evenimentele cronologiei, cu titluri traduse în română),
   convertite cu `biblia-cautare/scripts/buildPeople.mjs` și `buildPlaces.mjs`.
 
-## 6. Harta de fundal (pagina „Locuri")
+## 5. Harta de fundal (pagina „Locuri")
 
 - **Sursă:** Natural Earth (https://www.naturalearthdata.com), straturile 1:10m
   pentru uscat, lacuri și râuri (prin github.com/nvkelso/natural-earth-vector).

@@ -1,5 +1,5 @@
 // Parserul comun pentru subsetul de markdown al predicilor — O SINGURĂ gramatică
-// pentru toate ieșirile: randarea React (Markdown.jsx), exportul .docx și .pdf.
+// pentru toate ieșirile: randarea React (Markdown.jsx), exportul .docx și tiparul (PrintDialog.jsx).
 // Subsetul (exact ce produce toolbar-ul editorului):
 //   # ## ### titluri · **bold** · *italic* / _italic_ · - listă · 1. listă
 //   (indentate cu Tab = sub-puncte) · > citat (folosit pentru versete)

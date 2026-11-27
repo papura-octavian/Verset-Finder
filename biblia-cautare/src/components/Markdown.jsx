@@ -1,6 +1,6 @@
 // Mini-renderer de markdown pentru predici — fără dependențe, fără HTML injectat
 // (construiește direct elemente React, deci nu există risc de injecție).
-// Gramatica (parsarea) stă în lib/mdBlocks.js, comună cu exportul .docx/.pdf —
+// Gramatica (parsarea) stă în lib/mdBlocks.js, comună cu exportul .docx și cu tiparul —
 // aici doar maparea AST → elemente React.
 // Titlurile au mărimi relative (em), ca totul să scaleze cu font-size-ul
 // containerului (previzualizare normală vs. modul prezentare).
