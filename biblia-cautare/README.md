@@ -30,6 +30,7 @@ Sursele brute stau local în `../data-src/` (nu intră în git — vezi
 
 ```bash
 node scripts/convertBibles.mjs    # ron-rccv.usfx.xml + eng-asv.zefania.xml → src/data/{rccv,asv}.json
+node scripts/convertOriginal.mjs  # wlc/*.xml (OSHB) + Nestle1904.csv → src/data/original.json
 node scripts/buildCrossRefs.mjs   # cross_references.txt (openbible.info) → src/data/crossrefs.json
 node scripts/buildPeople.mjs      # theographic/{people,verses}.json → src/data/people.json
 node scripts/buildPlaces.mjs      # theographic + naturalearth → src/data/{places,events,basemap}.json
@@ -38,6 +39,7 @@ node scripts/buildPlaces.mjs      # theographic + naturalearth → src/data/{pla
 ## Structură
 
 - `src/data/rccv.json` / `src/data/asv.json` — textele Bibliei RO / EN (generate).
+- `src/data/original.json` — textul original: VT ebraică/aramaică (WLC), NT greacă (Nestle 1904).
 - `src/data/crossrefs.json` — trimiterile, top ~10 per verset (generate).
 - `src/data/books.js` — mapări `abbrev → { nume, testament, ordine }` RO + EN (66 cărți).
 - `src/lib/translations.js` — registrul traducerilor selectabile.

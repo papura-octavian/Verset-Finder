@@ -176,7 +176,7 @@ export default function SavedView({ translation, onOpen }) {
                       </IconButton>
                     </div>
                   </div>
-                  <p className="line-clamp-2 leading-relaxed text-slate-700 dark:text-slate-300">{r.text}</p>
+                  <p dir="auto" className="line-clamp-2 text-start leading-relaxed text-slate-700 dark:text-slate-300">{r.text}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     {newFor === r.key ? (
                       <>
@@ -255,7 +255,7 @@ export default function SavedView({ translation, onOpen }) {
                       <TrashIcon />
                     </IconButton>
                   </div>
-                  <p className="line-clamp-2 leading-relaxed text-slate-700 dark:text-slate-300">{r.text}</p>
+                  <p dir="auto" className="line-clamp-2 text-start leading-relaxed text-slate-700 dark:text-slate-300">{r.text}</p>
                 </li>
               );
             })}
@@ -282,7 +282,7 @@ export default function SavedView({ translation, onOpen }) {
                     </IconButton>
                   </div>
                 </div>
-                <p className="line-clamp-1 text-sm italic text-slate-400 dark:text-slate-500">{r.text}</p>
+                <p dir="auto" className="line-clamp-1 text-start text-sm italic text-slate-400 dark:text-slate-500">{r.text}</p>
                 {editKey === r.key ? (
                   <div className="mt-2 space-y-2">
                     <textarea

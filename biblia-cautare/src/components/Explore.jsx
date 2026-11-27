@@ -61,7 +61,7 @@ export function VerseMentions({ keys, translation, onOpenVerse, title, action = 
                 <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {bookName(translation, abbrev)} {chapter}:{verse}
                 </span>
-                <span className="mt-0.5 block text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                <span dir="auto" className="mt-0.5 block text-start text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                   {getChapterVerses(translation, abbrev, chapter)?.[verse - 1] ?? ''}
                 </span>
               </button>

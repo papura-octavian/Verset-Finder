@@ -2,3 +2,10 @@
 
 /* Dark mode pe bază de clasă (.dark pe <html>), nu pe prefers-color-scheme. */
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Textul ebraic (Original, VT): vocalele (niqqud) au nevoie de literă mai mare
+   și de spațiu între rânduri ca să nu se suprapună. */
+[lang="he"] {
+  font-size: 1.15em;
+  line-height: 1.9;
+}

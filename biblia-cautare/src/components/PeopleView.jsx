@@ -327,7 +327,7 @@ function PersonPage({ person: p, translation, onOpenPerson, onOpenEvent, onOpenV
                     className="w-full rounded-lg px-2 py-1.5 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800/60"
                   >
                     <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{r.ref}</span>
-                    <span className="mt-0.5 block text-sm leading-relaxed text-slate-600 dark:text-slate-300">{r.text}</span>
+                    <span dir="auto" className="mt-0.5 block text-start text-sm leading-relaxed text-slate-600 dark:text-slate-300">{r.text}</span>
                   </button>
                 </li>
               );

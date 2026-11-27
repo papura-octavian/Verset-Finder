@@ -4,6 +4,7 @@ import CollectionPicker from './CollectionPicker.jsx';
 import { copyText } from '../lib/clipboard.js';
 import { useAnnotations, toggleBookmark, verseKey, highlightBg } from '../lib/annotations.js';
 import { getCrossRefs } from '../lib/crossrefs.js';
+import { textAttrs } from '../lib/translations.js';
 
 function VerseCard({ result, attribution, translation = null, onOpen, index = null, selected = false }) {
   const [feedback, setFeedback] = useState('');
@@ -100,6 +101,7 @@ function VerseCard({ result, attribution, translation = null, onOpen, index = nu
           'leading-relaxed text-slate-700 dark:text-slate-300' +
           (hlBg ? ' rounded-md px-1.5 py-0.5 ' + hlBg : '')
         }
+        {...textAttrs(translation, result.abbrev)}
       >
         {renderHighlighted(result.text, result.matches)}
       </p>

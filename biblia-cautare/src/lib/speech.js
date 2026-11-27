@@ -20,6 +20,14 @@ export function useVoices() {
 }
 
 /** Cea mai bună voce pentru o limbă („ro"/„en"): întâi cele naturale/online, apoi oricare. */
+/** Limba textului → limba vocii (greaca veche se citește cu o voce greacă modernă). */
+export function speechLang(lang) {
+  return lang === 'grc' ? 'el' : lang;
+}
+
+export const LANG_NAMES = { ro: 'românească', en: 'englezească', he: 'ebraică', el: 'grecească' };
+const FALLBACK_LOCALES = { ro: 'ro-RO', en: 'en-US', he: 'he-IL', el: 'el-GR' };
+
 export function pickVoice(voices, lang) {
   const match = voices.filter((v) => v.lang?.toLowerCase().startsWith(lang));
   const rank = (v) => (/natural|online|neural|google/i.test(v.name) ? 0 : 1);
@@ -45,7 +53,7 @@ export function speakParts(parts, { voice, lang, rate = 1, onPart, onEnd }) {
     const part = parts[i++];
     const u = new SpeechSynthesisUtterance(part.text);
     if (voice) u.voice = voice;
-    u.lang = voice?.lang || (lang === 'ro' ? 'ro-RO' : 'en-US');
+    u.lang = voice?.lang || FALLBACK_LOCALES[lang] || 'en-US';
     u.rate = rate;
     u.onstart = () => onPart?.(part.id);
     u.onend = next;

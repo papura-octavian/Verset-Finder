@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import VerseActions from './VerseActions.jsx';
 import { bookList } from '../data/books.js';
-import { TRANSLATION_LIST } from '../lib/translations.js';
+import { TRANSLATIONS, TRANSLATION_LIST, textAttrs, textLang, sourceLabel } from '../lib/translations.js';
 import { copyText } from '../lib/clipboard.js';
 import { loadJSON, saveJSON } from '../lib/storage.js';
 import { useAnnotations, verseKey, highlightBg } from '../lib/annotations.js';
@@ -12,7 +12,7 @@ import {
   prevChapter,
   nextChapter,
 } from '../lib/reader.js';
-import { speechSupported, useVoices, pickVoice, speakParts, pauseSpeech, resumeSpeech } from '../lib/speech.js';
+import { speechSupported, useVoices, pickVoice, speakParts, pauseSpeech, resumeSpeech, speechLang, LANG_NAMES } from '../lib/speech.js';
 
 const RATES = [0.8, 1, 1.2, 1.5];
 
@@ -35,8 +35,8 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
   const { abbrev, chapter, verse } = target;
   const verses = getChapterVerses(translation, abbrev, chapter);
   const total = chapterCount(translation, abbrev);
-  // Cealaltă traducere pentru comparație (abrevierile sunt comune între traduceri).
-  const otherTranslation = TRANSLATION_LIST.find((t) => t.id !== translation.id) || null;
+  // Traducerile cu care se poate compara (abrevierile sunt comune între traduceri).
+  const compareChoices = TRANSLATION_LIST.filter((t) => t.id !== translation.id);
 
   const verseRef = useRef(null);
   const bodyRef = useRef(null);
@@ -71,6 +71,7 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
       compare: !!(p && p.compare),
       rate: p && RATES.includes(p.rate) ? p.rate : 1,
       autoNext: p ? p.autoNext !== false : true,
+      compareWith: p && TRANSLATIONS[p.compareWith] ? p.compareWith : null,
     };
   });
   useEffect(() => {
@@ -81,6 +82,10 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
   const incFont = () => setPrefs((p) => ({ ...p, size: Math.min(SIZES.length - 1, p.size + 1) }));
   const toggleSerif = () => setPrefs((p) => ({ ...p, serif: !p.serif }));
   const toggleCompare = () => setPrefs((p) => ({ ...p, compare: !p.compare }));
+
+  // Traducerea aleasă pentru comparație (sau prima disponibilă).
+  const otherTranslation =
+    compareChoices.find((t) => t.id === prefs.compareWith) || compareChoices[0] || null;
 
   // Comparația e activă doar dacă există o a doua traducere ȘI capitolul există acolo.
   const otherVerses = prefs.compare && otherTranslation
@@ -108,7 +113,8 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
   // --- Ascultă (citire cu voce tare) ---
   // listen: null (oprit) sau { current: nr. versetului citit, paused }.
   const voices = useVoices();
-  const voice = pickVoice(voices, translation.lang);
+  const lang = speechLang(textLang(translation, abbrev));
+  const voice = pickVoice(voices, lang);
   const [listen, setListen] = useState(null);
   const stopRef = useRef(null);
   const autoplayRef = useRef(false); // capitolul următor pornește singur după navigare
@@ -116,12 +122,13 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
   function startListening(from = 1) {
     if (!verses?.length) return;
     stopRef.current?.();
-    const intro = `${bookName(translation, abbrev)}, capitolul ${chapter}. `;
+    // Introducerea e în română — n-o citim cu o voce ebraică/greacă.
+    const intro = lang === 'ro' || lang === 'en' ? `${bookName(translation, abbrev)}, capitolul ${chapter}. ` : '';
     const parts = verses.slice(from - 1).map((t, i) => ({ id: from + i, text: (i === 0 && from === 1 ? intro : '') + t }));
     setListen({ current: from, paused: false });
     stopRef.current = speakParts(parts, {
       voice,
-      lang: translation.lang,
+      lang,
       rate: prefs.rate,
       onPart: (n) => setListen((l) => (l ? { ...l, current: n } : l)),
       onEnd: () => {
@@ -385,7 +392,7 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
             </label>
             {!voice && (
               <p className="w-full text-xs text-amber-700 dark:text-amber-300">
-                Nu e instalată o voce {translation.lang === 'ro' ? 'românească' : 'englezească'} pe acest dispozitiv, așa că
+                Nu e instalată o voce {LANG_NAMES[lang] || lang} pe acest dispozitiv, așa că
                 se citește cu vocea implicită. Pe Android și în Edge există voci românești; pe Windows le adaugi din
                 Setări › Oră și limbă › Vorbire.
               </p>
@@ -405,10 +412,10 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
             {/* Antet de coloane (traducerile comparate) */}
             <div className="mb-2 grid grid-cols-2 gap-x-3 sm:gap-x-6">
               <div className="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
-                {translation.attribution}
+                {sourceLabel(translation, abbrev)}
               </div>
               <div className="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
-                {otherTranslation.attribution}
+                {sourceLabel(otherTranslation, abbrev)}
               </div>
             </div>
             {/* Versete aliniate: stânga = traducerea curentă, dreapta = cealaltă */}
@@ -423,12 +430,13 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
                       id={`v${n}`}
                       onClick={() => toggleSelected(n)}
                       className={cellCls(n)}
+                      {...textAttrs(translation, abbrev)}
                     >
                       <Vsup n={n} />
                       {marksFor(n)}
                       {verses[i] ?? ''}
                     </p>
-                    <p onClick={() => toggleSelected(n)} className={cellCls(n)}>
+                    <p onClick={() => toggleSelected(n)} className={cellCls(n)} {...textAttrs(otherTranslation, abbrev)}>
                       <Vsup n={n} />
                       {otherVerses[i] ?? ''}
                     </p>
@@ -450,6 +458,7 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
                     id={`v${n}`}
                     onClick={() => toggleSelected(n)}
                     className={cellCls(n)}
+                    {...textAttrs(translation, abbrev)}
                   >
                     <Vsup n={n} />
                     {marksFor(n)}
@@ -515,12 +524,29 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
               }
             >
               <ColumnsIcon />
-              {otherTranslation.attribution}
+              {compareOn && compareChoices.length > 1 ? 'Compară' : otherTranslation.attribution}
             </button>
+          )}
+          {compareOn && compareChoices.length > 1 && (
+            <select
+              value={otherTranslation.id}
+              onChange={(e) => setPrefs((p) => ({ ...p, compareWith: e.target.value }))}
+              aria-label="Compară cu traducerea"
+              title="Compară cu traducerea"
+              className="rounded-md border border-slate-300 bg-white px-1.5 py-1 text-xs leading-none text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
+            >
+              {compareChoices.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.attribution}
+                </option>
+              ))}
+            </select>
           )}
         </div>
         {!compareOn && (
-          <span className="truncate text-xs text-slate-400 dark:text-slate-500">{translation.label}</span>
+          <span className="truncate text-xs text-slate-400 dark:text-slate-500">
+            {translation.sourceFor ? `${translation.label} · ${sourceLabel(translation, abbrev)}` : translation.label}
+          </span>
         )}
       </div>
     </div>
@@ -538,7 +564,7 @@ function SpeakerIcon() {
 
 function Vsup({ n }) {
   return (
-    <sup className="mr-1 select-none align-baseline text-xs font-semibold text-slate-400 dark:text-slate-500">
+    <sup className="me-1 select-none align-baseline text-xs font-semibold text-slate-400 dark:text-slate-500">
       {n}
     </sup>
   );

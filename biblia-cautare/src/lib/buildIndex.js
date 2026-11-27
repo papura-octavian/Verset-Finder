@@ -1,4 +1,4 @@
-import { norm } from './search.js';
+import { norm, normMap } from './search.js';
 
 /**
  * Aplatizează o traducere într-un index plat, cu `norm` precalculat per verset.
@@ -16,6 +16,7 @@ export function buildIndex(translation) {
       const verses = chapters[c];
       for (let v = 0; v < verses.length; v++) {
         const text = verses[v];
+        const n = norm(text);
         index.push({
           abbrev: book.abbrev,
           testament: meta ? meta.testament : undefined,
@@ -24,7 +25,9 @@ export function buildIndex(translation) {
           verse: v + 1,
           ref: `${name} ${c + 1}:${v + 1}`,
           text,
-          norm: norm(text),
+          norm: n,
+          // Doar unde norm() scurtează textul (ebraica cu vocale): offset-uri → original.
+          map: normMap(text, n),
         });
       }
     }

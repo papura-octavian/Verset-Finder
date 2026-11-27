@@ -26,7 +26,7 @@ export default function VerseOfDay({ verse, attribution }) {
       <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
         Versetul zilei
       </p>
-      <p className="text-lg leading-relaxed text-slate-800 dark:text-slate-200">
+      <p dir="auto" className="text-lg leading-relaxed text-slate-800 dark:text-slate-200">
         „{verse.text}”
       </p>
       <div className="mt-4 flex items-center justify-center gap-3">

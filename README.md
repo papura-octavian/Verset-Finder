@@ -106,6 +106,8 @@ npm run build   # => dist/index.html (un singur fișier, offline-ready)
 Datele biblice se generează din surse brute (locale, în `data-src/`, nu intră
 în git) cu scripturile din `biblia-cautare/scripts/`:
 - `convertBibles.mjs` — RCCV (USFX) + ASV (Zefania XML) → JSON-ul aplicației.
+- `convertOriginal.mjs` — textul original: VT ebraică/aramaică (WLC) + NT
+  greacă (Nestle 1904) → `original.json`.
 - `buildCrossRefs.mjs` — trimiterile openbible.info → top 10 per verset.
 - `buildPeople.mjs` — personajele din Theographic → `people.json`, cu numele
   românești deduse din RCCV.

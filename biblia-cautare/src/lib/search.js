@@ -16,12 +16,49 @@ export function norm(s) {
   return s
     .toLowerCase()
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '') // semne diacritice combinate
+    .replace(/[̀-ͯ]/g, '') // semne diacritice combinate (inclusiv accentele grecești)
     .replace(/ă/g, 'a')
     .replace(/â/g, 'a')
     .replace(/î/g, 'i')
     .replace(/[șş]/g, 's')
-    .replace(/[țţ]/g, 't');
+    .replace(/[țţ]/g, 't')
+    // Greacă: sigma finală = sigma.
+    .replace(/ς/g, 'σ')
+    // Ebraică: vocalele/accentele (niqqud, te'amim) dispar, maqaf-ul separă
+    // cuvinte, literele finale = formele obișnuite.
+    .replace(/[֑-ֽֿ-ׇׂׅׄ]/g, '')
+    .replace(/־/g, ' ')
+    .replace(/[ךםןףץ]/g, (c) => HEB_FINALS[c]);
+}
+
+const HEB_FINALS = { ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' };
+
+/**
+ * Pentru textele unde `norm` scurtează șirul (ebraica: vocalele sunt caractere
+ * separate), întoarce harta pozițiilor: map[i] = indexul din original al
+ * caracterului normalizat i (map[n] = lungimea originalului). Altfel null —
+ * offset-urile sunt deja 1:1.
+ */
+const charNormLen = new Map(); // caracter → lungimea lui după norm() (cache)
+
+export function normMap(text, normalized = norm(text)) {
+  if (normalized.length === text.length) return null;
+  const map = new Int32Array(normalized.length + 1);
+  let j = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    let n = charNormLen.get(ch);
+    if (n === undefined) charNormLen.set(ch, (n = norm(ch).length));
+    for (let k = 0; k < n && j < normalized.length; k++) map[j++] = i;
+  }
+  map[normalized.length] = text.length;
+  return map;
+}
+
+/** Convertește offset-urile găsite în textul normalizat în offset-uri pe original. */
+function toOriginal(matches, map) {
+  if (!map) return matches;
+  return matches.map(({ start, end }) => ({ start: map[start], end: map[end] }));
 }
 
 function escapeRegex(str) {
@@ -61,8 +98,8 @@ function findMatches(hay, needle, wholeWord) {
   if (!needle) return matches;
 
   if (wholeWord) {
-    // \b funcționează corect fiindcă textul normalizat e ASCII (fără diacritice).
-    const re = new RegExp('\\b' + escapeRegex(needle) + '\\b', 'g');
+    // Granițe de cuvânt Unicode (\b e doar ASCII — n-ar merge pe greacă/ebraică).
+    const re = new RegExp('(?<![\\p{L}\\p{N}])' + escapeRegex(needle) + '(?![\\p{L}\\p{N}])', 'gu');
     let m;
     while ((m = re.exec(hay)) !== null) {
       matches.push({ start: m.index, end: m.index + m[0].length });
@@ -122,7 +159,7 @@ export function search(index, query, { wholeWord = false, exactPhrase = false, b
       if (onlyTestament && v.testament !== onlyTestament) continue;
       if (chapterSet && !chapterSet.has(v.chapter)) continue;
       const matches = findMatches(v.norm, needle, wholeWord);
-      if (matches.length) results.push({ ...v, matches });
+      if (matches.length) results.push({ ...v, matches: toOriginal(matches, v.map) });
     }
   } else {
     // Împarte în token-uri pe spații; cere ca FIECARE token să apară (AND, orice ordine).
@@ -142,7 +179,7 @@ export function search(index, query, { wholeWord = false, exactPhrase = false, b
         all.push(...m);
       }
       if (allFound) {
-        results.push({ ...v, matches: mergeMatches(all) });
+        results.push({ ...v, matches: mergeMatches(toOriginal(all, v.map)) });
       }
     }
   }

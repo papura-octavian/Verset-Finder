@@ -23,7 +23,7 @@ export default function CrossRefsList({ translation, refs, onGoTo }) {
             <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               {crossRefLabel(translation, r)}
             </span>
-            <span className="block line-clamp-2 text-sm leading-snug text-slate-500 dark:text-slate-400">
+            <span dir="auto" className="block line-clamp-2 text-start text-sm leading-snug text-slate-500 dark:text-slate-400">
               {text ?? 'Indisponibil în această traducere.'}
             </span>
           </button>

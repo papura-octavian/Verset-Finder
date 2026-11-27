@@ -26,6 +26,27 @@ variantele convertite din `biblia-cautare/src/data/`.
 - **Fișier în repository:** `biblia-cautare/src/data/asv.json`
   (convertit cu `biblia-cautare/scripts/convertBibles.mjs`).
 
+## 2b. Textul în limbile originale — „Original" (RAW)
+
+- **Vechiul Testament (ebraică + aramaică):** Westminster Leningrad Codex (WLC
+  4.20), prin Open Scriptures Hebrew Bible
+  (https://github.com/openscriptures/morphhb, folderul `wlc/`), inclusiv
+  `VerseMap.xml` pentru maparea versificării WLC → KJV.
+- **Statut VT:** textul WLC este în domeniul public. Din OSHB (CC BY 4.0) se
+  folosesc doar textul și harta de versificare, nu morfologia.
+- **Modificări VT:** accentele de cantilație și meteg-ul eliminate (vocalele
+  păstrate), la ketiv/qere se afișează qere, versetele renumerotate după KJV
+  (ca RCCV/ASV).
+- **Noul Testament (greacă koine):** Eberhard Nestle, *Novum Testamentum Graece*
+  (1904), textul de bază realizat de Diego Renato dos Santos, prin
+  https://github.com/biblicalhumanities/Nestle1904 (`morph/Nestle1904.csv`,
+  CC0 pentru adnotări; textul Nestle 1904 este în domeniul public).
+- **Modificări NT:** câteva versete realiniate la versificarea KJV/RCCV (Fapte
+  19:40–41, 2 Corinteni 13:12–14, 3 Ioan 14–15, Apocalipsa 12:18/13:1); finalul
+  scurt al lui Marcu nu este inclus.
+- **Fișier în repository:** `biblia-cautare/src/data/original.json`
+  (convertit cu `biblia-cautare/scripts/convertOriginal.mjs`).
+
 ## 3. Trimiterile biblice (cross-references)
 
 - **Sursă:** OpenBible.info — „Bible Cross References"
