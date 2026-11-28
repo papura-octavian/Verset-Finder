@@ -12,6 +12,7 @@ import PlacesView from './components/PlacesView.jsx';
 import TimelineView from './components/TimelineView.jsx';
 import { ExploreTabs, PageHeading } from './components/Explore.jsx';
 import VerseOfDay from './components/VerseOfDay.jsx';
+import DexView from './components/DexView.jsx';
 import { buildIndex, chapterCounts } from './lib/buildIndex.js';
 import { search, norm, parseChapterSpec } from './lib/search.js';
 import { parseReference, referenceVerses, detectReference } from './lib/reference.js';
@@ -62,7 +63,7 @@ export default function App() {
       : { abbrev: 'gn', chapter: 1, verse: null };
   });
   // Elementul deschis pe paginile de explorare: personajul / locul (slug) / evenimentul (id).
-  const [sub, setSub] = useState({ people: null, places: null, timeline: null });
+  const [sub, setSub] = useState({ people: null, places: null, timeline: null, dex: null });
   const personSlug = sub.people;
   // Ultima pagină de explorare vizitată (fila „Explorează" duce înapoi la ea).
   const lastExploreRef = useRef('people');
@@ -213,7 +214,7 @@ export default function App() {
       if (wanted !== translationRef.current) setTranslation(wanted);
       if (readerRef.current) setReader(null);
       setView(parsed.page);
-      if (EXPLORE.includes(parsed.page)) {
+      if (SUB_PAGES.includes(parsed.page)) {
         const val = parsed.page === 'timeline' ? (parsed.sub ? Number(parsed.sub) : null) : parsed.sub;
         setSub((s) => ({ ...s, [parsed.page]: val }));
       }
@@ -300,7 +301,7 @@ export default function App() {
     if (view === 'read') {
       const h = formatRead(translation, readPos.abbrev, readPos.chapter, readPos.verse);
       if (window.location.hash !== h) window.history.replaceState(null, '', h);
-    } else if (view === 'saved' || view === 'sermons' || EXPLORE.includes(view)) {
+    } else if (PAGE_VIEWS.includes(view)) {
       // Cât e deschis cititorul-overlay, URL-ul e al lui.
       if (readerRef.current) return;
       const h = formatPage(translation, view, sub[view] ?? null);
@@ -402,7 +403,7 @@ export default function App() {
   pageHashRef.current = () =>
     view === 'read'
       ? formatRead(translation, readPos.abbrev, readPos.chapter, readPos.verse)
-      : view === 'saved' || view === 'sermons' || EXPLORE.includes(view)
+      : PAGE_VIEWS.includes(view)
         ? formatPage(translation, view, sub[view] ?? null)
         : '';
 
@@ -416,13 +417,13 @@ export default function App() {
     const h =
       next === 'read'
         ? formatRead(t, readPosRef.current.abbrev, readPosRef.current.chapter, readPosRef.current.verse)
-        : next === 'saved' || next === 'sermons' || EXPLORE.includes(next)
+        : PAGE_VIEWS.includes(next)
           ? formatPage(t, next, item)
           : window.location.pathname + window.location.search;
     const cur = window.location.hash ? window.location.hash : window.location.pathname + window.location.search;
     if (cur !== h) window.history.pushState(null, '', h);
     setReader(null);
-    if (EXPLORE.includes(next)) setSub((s) => ({ ...s, [next]: item }));
+    if (SUB_PAGES.includes(next)) setSub((s) => ({ ...s, [next]: item }));
     setView(next);
     // Pe hartă, alegerea unui loc nu derulează pagina (harta rămâne unde e).
     if (next !== 'places' || item == null) window.scrollTo(0, 0);
@@ -431,6 +432,8 @@ export default function App() {
   const openPerson = useCallback((slug) => navigate('people', slug), [navigate]);
   const openPlace = useCallback((slug) => navigate('places', slug), [navigate]);
   const openEvent = useCallback((id) => navigate('timeline', id), [navigate]);
+  // DEX: pagina unui cuvânt din textul original (cheia Strong, ex. „G3056"), sau lista (null).
+  const openLemma = useCallback((key) => navigate('dex', key), [navigate]);
 
   // Din pagina unui personaj: „caută numele în toată Biblia".
   const searchFor = useCallback(
@@ -536,8 +539,14 @@ export default function App() {
               onNavigate={setReadPos}
               onOpenPerson={openPerson}
               onOpenPlace={openPlace}
+              onOpenLemma={openLemma}
               pageMode
             />
+          </div>
+        ) : view === 'dex' ? (
+          /* Pagina DEX: dicționarul cuvintelor din textul original. */
+          <div className="mx-auto max-w-2xl">
+            <DexView entryKey={sub.dex} onOpenEntry={openLemma} onOpenVerse={openReader} />
           </div>
         ) : view === 'saved' ? (
           /* Pagina Salvate: semne de carte, evidențieri și note personale. */
@@ -683,6 +692,7 @@ export default function App() {
           onNavigate={setReader}
           onOpenPerson={openPerson}
           onOpenPlace={openPlace}
+          onOpenLemma={openLemma}
           onClose={() => setReader(null)}
         />
       )}
@@ -699,10 +709,15 @@ function refLabel(results) {
 
 // Paginile grupate sub fila „Explorează".
 const EXPLORE = ['people', 'places', 'timeline'];
+// Paginile cu un element deschis în URL (#<trad>/p/<pagină>/<element>).
+const SUB_PAGES = [...EXPLORE, 'dex'];
+// Paginile adresabile ca #<trad>/p/<pagină>.
+const PAGE_VIEWS = ['saved', 'sermons', 'dex', ...EXPLORE];
 
 const PAGE_TABS = [
   { id: 'search', label: 'Caută', icon: 'M21 21l-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z' },
   { id: 'read', label: 'Citește', icon: 'M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2ZM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7Z' },
+  { id: 'dex', label: 'DEX', icon: 'M4 19.5V5a2 2 0 0 1 2-2h14v18H6.5A2.5 2.5 0 0 1 4 18.5ZM8 15l2.5-7L13 15M8.8 12.8h3.4M16 8v7' },
   { id: 'saved', label: 'Salvate', icon: 'm19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z' },
   { id: 'explore', label: 'Explorează', icon: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12Z' },
   { id: 'sermons', label: 'Predici', icon: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z' },
@@ -712,6 +727,7 @@ const PAGE_TITLES = {
   search: 'Verset Finder — caută în Biblie',
   read: 'Citește',
   saved: 'Salvate',
+  dex: 'DEX — dicționarul cuvintelor din original',
   sermons: 'Predici',
   people: 'Personaje',
   places: 'Locuri',
@@ -724,7 +740,7 @@ const PAGE_TITLES = {
  */
 function PageTabs({ view, onNavigate, bottom = false, className = '' }) {
   return (
-    <div className={(bottom ? 'mx-auto grid max-w-md grid-cols-5' : 'items-stretch gap-6 lg:gap-8') + ' ' + className}>
+    <div className={(bottom ? 'mx-auto grid max-w-lg grid-cols-6' : 'items-stretch gap-6 lg:gap-8') + ' ' + className}>
       {PAGE_TABS.map((p) => {
         const active = view === p.id || (p.id === 'explore' && EXPLORE.includes(view));
         return (

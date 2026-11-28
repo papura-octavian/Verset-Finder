@@ -33,7 +33,7 @@ const DEFAULT_SIZE = 2; // text-lg, confortabil pentru citit
  * Controlat: primește `target` { abbrev, chapter, verse|null } și raportează prin
  * `onNavigate`, ca App să sincronizeze URL-ul.
  */
-export default function ChapterView({ translation, target, onNavigate, onOpenPerson = null, onOpenPlace = null, onClose = null, pageMode = false }) {
+export default function ChapterView({ translation, target, onNavigate, onOpenPerson = null, onOpenPlace = null, onOpenLemma = null, onClose = null, pageMode = false }) {
   const { abbrev, chapter, verse } = target;
   const verses = getChapterVerses(translation, abbrev, chapter);
   const total = chapterCount(translation, abbrev);
@@ -264,7 +264,7 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
 
   return (
     <div className={panelCls}>
-      {word && <WordPanel word={word} onClose={() => setWord(null)} />}
+      {word && <WordPanel word={word} onClose={() => setWord(null)} onOpenLemma={onOpenLemma} />}
       {/* Antet */}
       <div className={headerCls}>
         <div className="flex items-center justify-between gap-2">

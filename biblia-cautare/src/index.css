@@ -170,9 +170,12 @@
 
 /* Textul ebraic (Original, VT): vocalele (niqqud) au nevoie de literă mai mare
    și de spațiu între rânduri ca să nu se suprapună. */
-[lang="he"] {
-  font-size: 1.15em;
-  line-height: 1.9;
+/* În stratul „base", ca o mărime pusă explicit (ex. titlul din DEX) să câștige. */
+@layer base {
+  [lang='he'] {
+    font-size: 1.15em;
+    line-height: 1.9;
+  }
 }
 
 /* ---------- Tipar (PrintDialog.jsx) ----------

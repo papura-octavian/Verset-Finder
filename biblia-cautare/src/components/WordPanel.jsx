@@ -7,7 +7,7 @@ import { describeWord, lemmaCount, verseWords } from '../lib/lexicon.js';
  * analiza gramaticală și definiția din lexicon.
  * `word`: { abbrev, chapter, verse, index, text } — cuvântul apăsat în cititor.
  */
-export default function WordPanel({ word, onClose }) {
+export default function WordPanel({ word, onClose, onOpenLemma = null }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -123,6 +123,22 @@ export default function WordPanel({ word, onClose }) {
                 {e.def}
               </p>
             </details>
+          )}
+
+          {e && onOpenLemma && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenLemma(d.key);
+              }}
+              className="inline-flex items-center gap-1 rounded-full border border-slate-300 px-3 py-1 text-sm font-medium text-slate-700 transition hover:border-rubric hover:text-rubric dark:border-slate-700 dark:text-slate-200"
+            >
+              Deschide în DEX: forme și toate aparițiile
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </button>
           )}
 
           <p className="border-t border-slate-200 pt-3 text-[11px] leading-snug text-slate-400 dark:border-slate-800 dark:text-slate-500">

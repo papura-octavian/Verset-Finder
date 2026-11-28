@@ -6,6 +6,7 @@ import BackupPanel from './BackupPanel.jsx';
 const PAGES = [
   { id: 'search', label: 'Caută', icon: SearchIcon, desc: 'Caută cuvinte sau referințe' },
   { id: 'read', label: 'Citește', icon: BookIcon, desc: 'Citește Biblia capitol cu capitol' },
+  { id: 'dex', label: 'DEX', icon: DexIcon, desc: 'Dicționarul cuvintelor din original' },
   { id: 'saved', label: 'Salvate', icon: BookmarkIcon, desc: 'Semne de carte, evidențieri și note' },
   { id: 'people', label: 'Personaje', icon: PeopleIcon, desc: 'Genealogie și wiki pentru fiecare persoană' },
   { id: 'places', label: 'Locuri', icon: MapIcon, desc: 'Harta lumii biblice' },
@@ -145,6 +146,14 @@ function BookIcon() {
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
       <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+    </svg>
+  );
+}
+
+function DexIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 19.5V5a2 2 0 0 1 2-2h14v18H6.5A2.5 2.5 0 0 1 4 18.5ZM8 15l2.5-7L13 15M8.8 12.8h3.4M16 8v7" />
     </svg>
   );
 }

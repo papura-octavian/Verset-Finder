@@ -12,6 +12,7 @@
 
 import wordsData from '../data/original-words.json';
 import lexicon from '../data/lexicon.json';
+import { norm } from './search.js';
 
 const byBook = new Map(wordsData.books.map((b) => [b.abbrev, b.chapters]));
 
@@ -64,6 +65,123 @@ export function lemmaCount(key) {
             }
   }
   return freqCache.get(key) ?? 0;
+}
+
+// ------------------------------------------------------------------------
+// DEX: căutare în tot lexiconul + aparițiile unei leme
+// ------------------------------------------------------------------------
+
+// Cuvintele unui text normalizat (pentru potrivirea pe cuvinte întregi).
+const tokensOf = (s) => s.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+let dexIndex = null;
+function buildDexIndex() {
+  dexIndex = Object.keys(lexicon).map((key) => {
+    const e = lexEntry(key);
+    const ro = norm(e.ro || '');
+    const en = norm(e.en || '');
+    return {
+      ...e,
+      count: lemmaCount(key),
+      greek: key[0] === 'G',
+      n: {
+        lemma: norm(e.lemma).replace(/[^\p{L}]/gu, ''),
+        translit: norm(e.translit).replace(/[^a-z]/g, ''),
+        ro,
+        en,
+        roWords: tokensOf(ro),
+        enWords: tokensOf(en),
+      },
+    };
+  });
+  return dexIndex;
+}
+
+/** Toate intrările lexiconului, cu frecvența în text (calculat o dată). */
+export function dexEntries() {
+  return dexIndex ?? buildDexIndex();
+}
+
+// „G26" / „g0026" / „H1254" → prefixul cheii, ca să găsească și variantele (H1254a, H1254b).
+function strongQuery(q) {
+  const m = q.trim().match(/^([gh])\s*0*(\d{1,4})([a-z])?$/i);
+  return m ? m[1].toUpperCase() + m[2].padStart(4, '0') + (m[3] ?? '').toLowerCase() : null;
+}
+
+/**
+ * Caută în DEX după: sensul în română / engleză, cuvântul grecesc sau ebraic
+ * (fără accente / vocale), transliterare sau numărul Strong.
+ * @param {string} query
+ * @param {{ lang?: 'all'|'greek'|'hebrew', names?: boolean }} opts
+ * @returns intrările potrivite, cele mai relevante primele (apoi cele mai frecvente).
+ */
+export function searchDex(query, { lang = 'all', names = true } = {}) {
+  const all = dexEntries().filter(
+    (e) => (lang === 'all' || (lang === 'greek') === e.greek) && (names || !e.name)
+  );
+  const q = norm(query || '').trim();
+  if (!q) return [...all].sort((a, b) => b.count - a.count);
+
+  const strong = strongQuery(q);
+  if (strong) return all.filter((e) => e.key.startsWith(strong)).sort((a, b) => b.count - a.count);
+
+  const ql = q.replace(/[^\p{L}\s]/gu, '').trim();
+  const qLetters = ql.replace(/\s+/g, '');
+  const qWords = tokensOf(ql);
+  const scored = [];
+  for (const e of all) {
+    const n = e.n;
+    let s = 0;
+    // Cuvântul original (greacă / ebraică) și transliterarea.
+    if (qLetters && n.lemma === qLetters) s = 100;
+    else if (qLetters && n.translit === qLetters) s = 95;
+    else if (qLetters.length >= 2 && n.lemma.startsWith(qLetters)) s = 70;
+    else if (qLetters.length >= 3 && n.translit.startsWith(qLetters)) s = 65;
+    // Sensul în română (prioritar) și în engleză: cuvinte întregi, apoi început de cuvânt.
+    const wordScore = (words, full, base) => {
+      if (!qWords.length) return 0;
+      if (full === ql) return base + 10;
+      if (qWords.every((w) => words.includes(w))) return base;
+      if (qWords.every((w) => words.some((x) => x.startsWith(w)))) return base - 25;
+      if (ql.length >= 3 && full.includes(ql)) return base - 40;
+      return 0;
+    };
+    s = Math.max(s, wordScore(n.roWords, n.ro, 90), wordScore(n.enWords, n.en, 80));
+    if (s > 0) scored.push([s, e]);
+  }
+  scored.sort((a, b) => b[0] - a[0] || b[1].count - a[1].count);
+  return scored.map(([, e]) => e);
+}
+
+const occCache = new Map();
+/**
+ * Toate aparițiile unei leme în text, în ordinea Bibliei:
+ * [{ abbrev, chapter, verse, index (al câtelea cuvânt), morph }].
+ */
+export function lemmaOccurrences(key) {
+  if (occCache.has(key)) return occCache.get(key);
+  const hit = wordsData.table.map((k) => {
+    const [l, m] = k.split('|');
+    return mainLemma(l) === key ? m : null;
+  });
+  const out = [];
+  for (const b of wordsData.books)
+    b.chapters.forEach((ch, ci) =>
+      ch.forEach((v, vi) => {
+        if (!v) return;
+        v.split(' ').forEach((t, i) => {
+          const m = hit[parseInt(t, 36)];
+          if (m != null) out.push({ abbrev: b.abbrev, chapter: ci + 1, verse: vi + 1, index: i, morph: m });
+        });
+      })
+    );
+  occCache.set(key, out);
+  return out;
+}
+
+/** Analiza gramaticală pentru o cheie de lexicon (greacă sau ebraică). */
+export function describeMorph(key, morph) {
+  return key[0] === 'G' ? greekMorph(morph) : hebrewMorph(morph);
 }
 
 /** Lema principală dintr-o lemă compusă ebraică („c/d/H0776" → „H0776"). */

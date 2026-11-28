@@ -4,8 +4,9 @@
 căutare în Biblie, studiu biblic și construit predici. Funcționează în browser,
 fără cont, inclusiv **offline** (toată aplicația e un singur fișier HTML).
 
-Traduceri incluse: **Cornilescu corectată (RCCV)** pentru română și
-**American Standard Version (ASV)** pentru engleză.
+Traduceri incluse: **Cornilescu corectată (RCCV)** pentru română,
+**American Standard Version (ASV)** pentru engleză și **textul original**:
+ebraică/aramaică (Westminster Leningrad Codex) și greacă koine (Nestle 1904).
 
 ## Funcții
 
@@ -25,6 +26,18 @@ Traduceri incluse: **Cornilescu corectată (RCCV)** pentru română și
 - **Comparare RCCV | ASV** vers cu vers, una lângă alta.
 - Mărime text, font cu serife, link partajabil către orice pasaj
   (ex. `#rccv/jo.3.16`).
+
+### 📜 Textul original și DEX
+- Traducerea **Original**: Vechiul Testament în ebraică/aramaică (de la dreapta la
+  stânga), Noul Testament în greacă koine, aliniate verset cu verset cu RCCV
+  (comparare una lângă alta, căutare fără accente/vocale).
+- **Atinge orice cuvânt** din textul original: sensul (în română pentru cuvintele
+  frecvente), forma de dicționar, transliterarea, analiza gramaticală în română
+  (caz, timp, diateză, binyan…), prefixele ebraice și definiția din lexicon.
+- Pagina **DEX**: dicționarul tuturor celor ~14.500 de cuvinte, cu căutare după
+  sensul în română/engleză, cuvântul grecesc/ebraic, transliterare sau numărul
+  Strong (`G26`, `H1254`); la fiecare cuvânt: formele din text și toate
+  versetele în care apare.
 
 ### ✏️ Studiu personal
 - **Semne de carte** cu colecții (ex. „predica duminică"), **evidențieri pe
@@ -71,8 +84,9 @@ Traduceri incluse: **Cornilescu corectată (RCCV)** pentru română și
   sub-puncte, citate, separatoare), comenzi de editor (Tab, Ctrl+Z/Y, Ctrl+B/I,
   continuare automată a listelor).
 - **Inserare rapidă de versete**: scrie `@ioan 3:16` pe un rând și apasă Enter,
-  sau alege din referință / salvate / evidențieri / note. Șabloane (predică în
-  3 puncte, studiu biblic).
+  sau alege din referință / salvate / evidențieri / note.
+- **Tipărește / Salvează PDF**: literă mare, A4 sau A5, margine pentru notițe,
+  titlu și numere de pagină, gata pentru imprimanta alb-negru.
 - **Cuprins** cu salt la secțiune, număr de cuvinte și **durata estimată** a
   predicii, căutare în predici, copie a unei predici, „Anulează" după ștergere.
 - **Mod prezentare** cu **slide-uri** (unul pe secțiune `##` sau `---`; ← →,
