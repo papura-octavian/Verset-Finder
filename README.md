@@ -107,7 +107,8 @@ Datele biblice se generează din surse brute (locale, în `data-src/`, nu intră
 în git) cu scripturile din `biblia-cautare/scripts/`:
 - `convertBibles.mjs` — RCCV (USFX) + ASV (Zefania XML) → JSON-ul aplicației.
 - `convertOriginal.mjs` — textul original: VT ebraică/aramaică (WLC) + NT
-  greacă (Nestle 1904) → `original.json`.
+  greacă (Nestle 1904) → `original.json` + lema/morfologia fiecărui cuvânt.
+- `buildLexicon.mjs` — lexiconul cuvintelor (STEPBible + sensuri în română) → `lexicon.json`.
 - `buildCrossRefs.mjs` — trimiterile openbible.info → top 10 per verset.
 - `buildPeople.mjs` — personajele din Theographic → `people.json`, cu numele
   românești deduse din RCCV.

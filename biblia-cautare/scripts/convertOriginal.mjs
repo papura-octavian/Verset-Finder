@@ -1,6 +1,8 @@
 // Textul în limbile originale („Original"): VT în ebraică/aramaică (WLC),
 // NT în greacă koine (Nestle 1904), în același format ca celelalte traduceri:
 //   [{ abbrev, name, chapters: [[versete...]] }]
+// plus, pentru fiecare cuvânt, lema (numărul Strong extins) și analiza
+// gramaticală, în original-words.json (pentru lexiconul din cititor).
 //
 // Surse (locale, NU intră în git — în <repo>/data-src/):
 //   - data-src/wlc/<Carte>.xml + data-src/wlc/VerseMap.xml — Westminster
@@ -19,8 +21,13 @@
 // (te'amim) și meteg-ul se scot, ca textul să fie lizibil pentru studiu. La
 // ketiv/qere se afișează qere (forma citită, vocalizată).
 //
+// Cuvintele: în textul unui verset, „cuvânt" = o bucată dintre spații / maqaf
+// (־) care conține măcar o literă. Lista de lemme a versetului are exact atâtea
+// elemente, în aceeași ordine (verificat la final), deci clientul le
+// potrivește doar numărând.
+//
 // Rulare (din biblia-cautare/):  node scripts/convertOriginal.mjs
-// Ieșire: src/data/original.json
+// Ieșire: src/data/original.json + src/data/original-words.json
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -48,8 +55,26 @@ const OSIS = {
 };
 const OT_FILES = Object.keys(OSIS).slice(0, 39);
 
+// Câte „cuvinte" (bucăți cu litere între spații / maqaf) are un text.
+// Aceeași regulă o folosește clientul (lib/lexicon.js → splitWords).
+const WORD_SPLIT = /[\s־]+/;
+const HAS_LETTER = /\p{L}/u;
+export function countWords(s) {
+  return s.split(WORD_SPLIT).filter((t) => HAS_LETTER.test(t)).length;
+}
+
+// Un verset în lucru: text + lista de cuvinte [lemă, morfologie].
+const emptyVerse = () => ({ t: '', k: [] });
+function append(v, text, toks) {
+  const t = text.trim();
+  if (!t) return v;
+  v.t = v.t ? v.t + ' ' + t : t;
+  v.k.push(...toks);
+  return v;
+}
+
 function solidify(chapters) {
-  return Array.from(chapters, (verses) => Array.from(verses ?? [], (v) => v ?? ''));
+  return Array.from(chapters, (verses) => Array.from(verses ?? [], (v) => v ?? emptyVerse()));
 }
 
 // "Gen.32.1" / "1Kgs.18.34!a" → [carte, capitol, verset]
@@ -81,15 +106,22 @@ function loadVerseMap() {
   return { full, partial };
 }
 
-// Textul unui verset, încă cu accentele (atnach-ul e nevoie la împărțire).
-function hebrewAccented(raw) {
+// Pașii comuni text/cuvinte: ketiv scos, qere păstrat, note și marcaje scoase.
+function hebrewClean(raw) {
   return raw
-    // ketiv/qere: scoate ketiv-ul, păstrează qere-ul (din <rdg>).
     .replace(/<w type="x-ketiv"[^>]*>[\s\S]*?<\/w>/g, '')
     .replace(/<note type="variant">[\s\S]*?<rdg type="x-qere">([\s\S]*?)<\/rdg>[\s\S]*?<\/note>/g, '$1')
     .replace(/<note\b[^>]*>[\s\S]*?<\/note>/g, '')
     // Marcaje de paragraf (פ / ס) și nun inversat — nu fac parte din text.
     .replace(/<seg type="x-(?:pe|samekh|reversednun)">[\s\S]*?<\/seg>/g, '')
+    // Literele mari / mici / suspendate (ex. Deut 6:4) stau în interiorul
+    // cuvântului: se păstrează litera, fără să rupă cuvântul.
+    .replace(/<seg type="x-(?:large|small|suspended)">([\s\S]*?)<\/seg>/g, '$1');
+}
+
+// Textul unui verset, încă cu accentele (atnach-ul e nevoie la împărțire).
+function hebrewAccented(clean) {
+  return clean
     .replace(/<w\b[^>]*>([\s\S]*?)<\/w>/g, '$1 ')
     .replace(/\s*<seg type="x-maqqef">([\s\S]*?)<\/seg>\s*/g, '$1')
     .replace(/\s*<seg type="x-sof-pasuq">([\s\S]*?)<\/seg>/g, '$1')
@@ -98,6 +130,25 @@ function hebrewAccented(raw) {
     .replace(/\//g, '') // separatorii de morfeme din OSHB
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+// Lema OSHB → cheia noastră: "b/7225" → "b/H7225", "1254 a" → "H1254a",
+// "1008+" → "H1008" (prefixele de o literă rămân: b, c, d, k, l, m, s…).
+function hebrewLemma(lemma) {
+  return lemma
+    .split('/')
+    .map((p) => {
+      const m = p.trim().match(/^(\d+)\s*([a-z])?\+?$/);
+      return m ? 'H' + m[1].padStart(4, '0') + (m[2] ?? '') : p.trim();
+    })
+    .join('/');
+}
+
+function hebrewWords(clean) {
+  return [...clean.matchAll(/<w ([^>]*)>/g)].map(([, attrs]) => [
+    hebrewLemma(attrs.match(/lemma="([^"]*)"/)?.[1] ?? ''),
+    attrs.match(/morph="([^"]*)"/)?.[1] ?? '',
+  ]);
 }
 
 function stripAccents(s) {
@@ -136,26 +187,27 @@ function parseWlc(names) {
   for (const code of OT_FILES) {
     const xml = readFileSync(join(SRC, 'wlc', `${code}.xml`), 'utf8');
     const chapters = [];
-    const put = ([c, v], raw) => {
-      const text = raw.trim();
-      if (!text) return;
+    const put = ([c, v], text, toks) => {
       const ch = (chapters[c - 1] ??= []);
-      ch[v - 1] = ch[v - 1] ? ch[v - 1] + ' ' + text : text;
+      ch[v - 1] = append(ch[v - 1] ?? emptyVerse(), text, toks);
     };
     for (const [, osisID, raw] of xml.matchAll(/<verse osisID="([^"]+)">([\s\S]*?)<\/verse>/g)) {
       const [, c, v] = parseOsisRef(osisID);
-      const text = hebrewAccented(raw);
+      const clean = hebrewClean(raw);
+      const text = hebrewAccented(clean);
+      const toks = hebrewWords(clean);
       const halves = partial.get(osisID);
       if (halves) {
         const [a, b] = splitVerse(osisID, text);
-        put(halves.a ?? [c, v], stripAccents(a));
-        put(halves.b ?? [c, v], stripAccents(b));
+        const na = countWords(a);
+        put(halves.a ?? [c, v], stripAccents(a), toks.slice(0, na));
+        put(halves.b ?? [c, v], stripAccents(b), toks.slice(na));
         remapped++;
         continue;
       }
       const mapped = full.get(osisID);
       if (mapped) remapped++;
-      put(mapped ?? [c, v], stripAccents(text));
+      put(mapped ?? [c, v], stripAccents(text), toks);
     }
     const abbrev = OSIS[code];
     books.push({ abbrev, name: names[abbrev].name, chapters: solidify(chapters) });
@@ -164,14 +216,14 @@ function parseWlc(names) {
   return books;
 }
 
-// --- NT: Nestle 1904 (un cuvânt pe linie: "Matt 1:1<TAB>Βίβλος<TAB>...") ---
+// --- NT: Nestle 1904 (un cuvânt pe linie: "Matt 1:1<TAB>Βίβλος<TAB>morf<TAB>…<TAB>strong") ---
 
 function parseNestle(names) {
   const csv = readFileSync(join(SRC, 'Nestle1904.csv'), 'utf8').replace(/^﻿/, '');
   const byBook = new Map();
   for (const line of csv.split(/\r?\n/).slice(1)) {
     if (!line.trim()) continue;
-    const [bcv, word] = line.split('\t');
+    const [bcv, word, morph, , strongs] = line.split('\t');
     const m = bcv.match(/^(\S+) (\d+):(\d+)$/);
     if (!m) continue;
     const abbrev = OSIS[m[1]];
@@ -183,23 +235,26 @@ function parseNestle(names) {
     const chapters = byBook.get(abbrev);
     const ch = (chapters[Number(m[2]) - 1] ??= []);
     const i = Number(m[3]) - 1;
-    ch[i] = ch[i] ? ch[i] + ' ' + word.trim() : word.trim();
+    const lemma = 'G' + String(strongs ?? '').split('&')[0].trim().padStart(4, '0');
+    ch[i] = append(ch[i] ?? emptyVerse(), word.normalize('NFC'), [[lemma, (morph ?? '').trim()]]);
   }
-  return [...byBook].map(([abbrev, chapters]) => ({
-    abbrev,
-    name: names[abbrev].name,
-    chapters: solidify(chapters).map((vs) => vs.map((t) => t.normalize('NFC'))),
-  }));
+  return [...byBook].map(([abbrev, chapters]) => ({ abbrev, name: names[abbrev].name, chapters: solidify(chapters) }));
 }
 
 // Cele câteva locuri unde Nestle 1904 împarte versetele altfel decât KJV/RCCV.
 function alignNt(books) {
   const ch = (abbrev, c) => books.find((b) => b.abbrev === abbrev).chapters[c - 1];
-  const splitAt = (s, marker) => {
-    const i = s.indexOf(marker);
+  const splitAt = (v, marker) => {
+    const i = v.t.indexOf(marker);
     if (i < 0) throw new Error(`Nu găsesc „${marker}" pentru împărțire`);
-    return [s.slice(0, i).trim(), s.slice(i).trim()];
+    const a = v.t.slice(0, i).trim();
+    const n = countWords(a);
+    return [
+      { t: a, k: v.k.slice(0, n) },
+      { t: v.t.slice(i).trim(), k: v.k.slice(n) },
+    ];
   };
+  const join2 = (a, b) => ({ t: `${a.t} ${b.t}`, k: [...a.k, ...b.k] });
   // Marcu 16: finalul scurt e numerotat „16:99" — nu are corespondent în RCCV.
   ch('mk', 16).length = 20;
   // Fapte 19:40 conține și 19:41 („καὶ ταῦτα εἰπὼν…").
@@ -207,15 +262,14 @@ function alignNt(books) {
   [acts[39], acts[40]] = splitAt(acts[39], 'καὶ ταῦτα εἰπὼν');
   // 2 Corinteni 13:12 = KJV 12 + 13; binecuvântarea (13) e KJV 14.
   const co = ch('2co', 13);
-  const [greet, saints] = splitAt(co[11], 'Ἀσπάζονται ὑμᾶς');
-  co.splice(11, 1, greet, saints);
+  co.splice(11, 1, ...splitAt(co[11], 'Ἀσπάζονται ὑμᾶς'));
   // 3 Ioan 15 face parte din v. 14 în KJV/RCCV.
   const jo3 = ch('3jo', 1);
-  jo3[13] = `${jo3[13]} ${jo3.pop()}`;
+  jo3[13] = join2(jo3[13], jo3.pop());
   // Apocalipsa 12:18 („καὶ ἐστάθη…") e începutul lui 13:1 în KJV/RCCV.
   const rev12 = ch('re', 12);
   const rev13 = ch('re', 13);
-  rev13[0] = `${rev12.pop()} ${rev13[0]}`;
+  rev13[0] = join2(rev12.pop(), rev13[0]);
   return books;
 }
 
@@ -223,7 +277,38 @@ console.log('Convertesc VT (WLC, ebraică/aramaică)…');
 const ot = parseWlc(BOOKS_RO);
 console.log('Convertesc NT (Nestle 1904, greacă)…');
 const nt = alignNt(parseNestle(BOOKS_RO));
-const original = [...ot, ...nt];
+const books = [...ot, ...nt];
+
+// Textul (ca înainte) și cuvintele, separat.
+const original = books.map((b) => ({ abbrev: b.abbrev, name: b.name, chapters: b.chapters.map((vs) => vs.map((v) => v.t)) }));
+
+// Cuvintele: fiecare pereche [lemă, morfologie] unică primește un index în
+// `table`; un verset devine șirul indexurilor (bază 36) separate prin spațiu.
+const table = [];
+const index = new Map();
+let mismatches = 0;
+const words = books.map((b) => ({
+  abbrev: b.abbrev,
+  chapters: b.chapters.map((vs, ci) =>
+    vs.map((v, vi) => {
+      if (countWords(v.t) !== v.k.length) {
+        mismatches++;
+        if (mismatches <= 5) console.log(`  NEPOTRIVIRE ${b.abbrev} ${ci + 1}:${vi + 1} text=${countWords(v.t)} lemme=${v.k.length}`);
+      }
+      return v.k
+        .map(([l, m]) => {
+          const key = `${l}|${m}`;
+          if (!index.has(key)) {
+            index.set(key, table.length);
+            table.push(key);
+          }
+          return index.get(key).toString(36);
+        })
+        .join(' ');
+    })
+  ),
+}));
+if (mismatches) throw new Error(`${mismatches} versete au alt număr de cuvinte decât de lemme`);
 
 // Comparație de structură cu RCCV (informativ).
 const rccv = JSON.parse(readFileSync(join(OUT, 'rccv.json'), 'utf8'));
@@ -250,8 +335,10 @@ for (const rb of rccv) {
 const total = original.reduce((s, b) => s + b.chapters.reduce((x, c) => x + c.length, 0), 0);
 const empty = original.reduce((s, b) => s + b.chapters.reduce((x, c) => x + c.filter((v) => !v).length, 0), 0);
 console.log(`Original: ${original.length} cărți, ${total} versete (${empty} goale), ${diffs} diferențe de structură față de RCCV`);
+console.log(`  Cuvinte: ${books.reduce((s, b) => s + b.chapters.reduce((x, c) => x + c.reduce((y, v) => y + v.k.length, 0), 0), 0)}, perechi lemă+morfologie unice: ${table.length}`);
 console.log(`  Geneza 1:1 → ${original[0].chapters[0][0]}`);
 console.log(`  Ioan 1:1 → ${original.find((b) => b.abbrev === 'jo').chapters[0][0]}`);
 
 writeFileSync(join(OUT, 'original.json'), JSON.stringify(original));
-console.log('Gata: src/data/original.json');
+writeFileSync(join(OUT, 'original-words.json'), JSON.stringify({ table, books: words }));
+console.log('Gata: src/data/original.json + src/data/original-words.json');

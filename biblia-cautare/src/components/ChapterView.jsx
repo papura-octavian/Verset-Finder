@@ -1,5 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import VerseActions from './VerseActions.jsx';
+import WordPanel from './WordPanel.jsx';
+import { splitWords } from '../lib/lexicon.js';
 import { bookList } from '../data/books.js';
 import { TRANSLATIONS, TRANSLATION_LIST, textAttrs, textLang, sourceLabel } from '../lib/translations.js';
 import { copyText } from '../lib/clipboard.js';
@@ -47,8 +49,11 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
   // (atins) sub care se deschide bara de acțiuni. Selecția se pierde la navigare.
   const ann = useAnnotations();
   const [selected, setSelected] = useState(null);
+  // Cuvântul apăsat în textul Original (panoul cu sensul lui).
+  const [word, setWord] = useState(null);
   useEffect(() => {
     setSelected(null);
+    setWord(null);
   }, [abbrev, chapter, verse]);
 
   // Marcajul versetului țintă e doar de orientare: pâlpâie la sosire și se stinge,
@@ -259,6 +264,7 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
 
   return (
     <div className={panelCls}>
+      {word && <WordPanel word={word} onClose={() => setWord(null)} />}
       {/* Antet */}
       <div className={headerCls}>
         <div className="flex items-center justify-between gap-2">
@@ -435,11 +441,11 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
                     >
                       <Vsup n={n} />
                       {marksFor(n)}
-                      {verses[i] ?? ''}
+                      <VerseText translation={translation} abbrev={abbrev} chapter={chapter} verse={n} text={verses[i] ?? ''} activeWord={word} onWord={setWord} />
                     </p>
                     <p onClick={() => toggleSelected(n)} className={cellCls(n)} {...textAttrs(otherTranslation, abbrev)}>
                       <Vsup n={n} />
-                      {otherVerses[i] ?? ''}
+                      <VerseText translation={otherTranslation} abbrev={abbrev} chapter={chapter} verse={n} text={otherVerses[i] ?? ''} activeWord={word} onWord={setWord} />
                     </p>
                     {selected === n && <div className="col-span-2">{actionsFor(n)}</div>}
                   </Fragment>
@@ -463,7 +469,7 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
                   >
                     <Vsup n={n} />
                     {marksFor(n)}
-                    {text}
+                    <VerseText translation={translation} abbrev={abbrev} chapter={chapter} verse={n} text={text} activeWord={word} onWord={setWord} />
                   </p>
                   {selected === n && actionsFor(n)}
                 </Fragment>
@@ -546,11 +552,38 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
         </div>
         {!compareOn && (
           <span className="truncate text-xs text-slate-400 dark:text-slate-500">
-            {translation.sourceFor ? `${translation.label} · ${sourceLabel(translation, abbrev)}` : translation.label}
+            {translation.sourceFor ? `${sourceLabel(translation, abbrev)} · atinge un cuvânt pentru sens` : translation.label}
           </span>
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * Textul unui verset. La traducerea Original fiecare cuvânt se poate atinge și
+ * deschide panoul cu sensul lui; la celelalte e text simplu.
+ */
+function VerseText({ translation, abbrev, chapter, verse, text, activeWord, onWord }) {
+  if (translation?.id !== 'original' || !text) return text;
+  return splitWords(text).map((s, i) =>
+    s.word == null ? (
+      s.text
+    ) : (
+      <span
+        key={i}
+        onClick={(e) => {
+          e.stopPropagation();
+          onWord({ abbrev, chapter, verse, index: s.word, text: s.text });
+        }}
+        className={
+          'cursor-pointer rounded-sm transition-colors hover:bg-rubric-soft hover:text-rubric ' +
+          (activeWord?.verse === verse && activeWord.index === s.word ? 'bg-rubric-soft text-rubric' : '')
+        }
+      >
+        {s.text}
+      </span>
+    )
   );
 }
 

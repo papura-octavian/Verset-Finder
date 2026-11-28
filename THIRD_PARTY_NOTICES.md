@@ -32,8 +32,9 @@ variantele convertite din `biblia-cautare/src/data/`.
   4.20), prin Open Scriptures Hebrew Bible
   (https://github.com/openscriptures/morphhb, folderul `wlc/`), inclusiv
   `VerseMap.xml` pentru maparea versificării WLC → KJV.
-- **Statut VT:** textul WLC este în domeniul public. Din OSHB (CC BY 4.0) se
-  folosesc doar textul și harta de versificare, nu morfologia.
+- **Statut VT:** textul WLC este în domeniul public. Lemmele și morfologia
+  cuvintelor vin din OSHB (Open Scriptures Hebrew Bible), licență Creative
+  Commons Attribution 4.0 (CC BY 4.0); atribuirea apare și în panoul cuvântului.
 - **Modificări VT:** accentele de cantilație și meteg-ul eliminate (vocalele
   păstrate), la ketiv/qere se afișează qere, versetele renumerotate după KJV
   (ca RCCV/ASV).
@@ -44,8 +45,22 @@ variantele convertite din `biblia-cautare/src/data/`.
 - **Modificări NT:** câteva versete realiniate la versificarea KJV/RCCV (Fapte
   19:40–41, 2 Corinteni 13:12–14, 3 Ioan 14–15, Apocalipsa 12:18/13:1); finalul
   scurt al lui Marcu nu este inclus.
-- **Fișier în repository:** `biblia-cautare/src/data/original.json`
-  (convertit cu `biblia-cautare/scripts/convertOriginal.mjs`).
+- **Fișiere în repository:** `biblia-cautare/src/data/original.json` (textul) și
+  `original-words.json` (lema + morfologia fiecărui cuvânt), convertite cu
+  `biblia-cautare/scripts/convertOriginal.mjs`.
+
+## 2c. Lexiconul cuvintelor din textul Original
+
+- **Sursă:** STEPBible — „Translators Brief lexicon of Extended Strongs" pentru
+  greacă (TBESG) și ebraică/aramaică (TBESH),
+  https://github.com/STEPBible/STEPBible-Data (folderul `Lexicons`).
+- **Licență:** Creative Commons Attribution 4.0 (CC BY 4.0). Atribuirea apare
+  în aplicație, în panoul fiecărui cuvânt: „Lexicon: STEPBible (CC BY 4.0)".
+- **Modificări:** păstrate doar lemmele folosite în text; definițiile scurtate
+  și transformate în text simplu; sensurile scurte traduse în română pentru
+  lemmele frecvente (`biblia-cautare/scripts/data/glosses-ro.tsv`).
+- **Fișier în repository:** `biblia-cautare/src/data/lexicon.json` (generat cu
+  `biblia-cautare/scripts/buildLexicon.mjs`).
 
 ## 3. Trimiterile biblice (cross-references)
 

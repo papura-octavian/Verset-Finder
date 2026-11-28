@@ -30,7 +30,8 @@ Sursele brute stau local în `../data-src/` (nu intră în git — vezi
 
 ```bash
 node scripts/convertBibles.mjs    # ron-rccv.usfx.xml + eng-asv.zefania.xml → src/data/{rccv,asv}.json
-node scripts/convertOriginal.mjs  # wlc/*.xml (OSHB) + Nestle1904.csv → src/data/original.json
+node scripts/convertOriginal.mjs  # wlc/*.xml (OSHB) + Nestle1904.csv → src/data/original.json + original-words.json
+node scripts/buildLexicon.mjs     # stepbible/tbes*.txt + scripts/data/glosses-ro.tsv → src/data/lexicon.json
 node scripts/buildCrossRefs.mjs   # cross_references.txt (openbible.info) → src/data/crossrefs.json
 node scripts/buildPeople.mjs      # theographic/{people,verses}.json → src/data/people.json
 node scripts/buildPlaces.mjs      # theographic + naturalearth → src/data/{places,events,basemap}.json
