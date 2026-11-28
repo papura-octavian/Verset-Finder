@@ -13,6 +13,8 @@ import TimelineView from './components/TimelineView.jsx';
 import { ExploreTabs, PageHeading } from './components/Explore.jsx';
 import VerseOfDay from './components/VerseOfDay.jsx';
 import DexView from './components/DexView.jsx';
+import AccountMenu from './components/AccountMenu.jsx';
+import { startAccount } from './lib/sync.js';
 import { buildIndex, chapterCounts } from './lib/buildIndex.js';
 import { search, norm, parseChapterSpec } from './lib/search.js';
 import { parseReference, referenceVerses, detectReference } from './lib/reference.js';
@@ -126,6 +128,21 @@ export default function App() {
     document.documentElement.classList.toggle('dark', dark);
     saveJSON(DARK_KEY, dark);
   }, [dark]);
+
+  // Contul (conectare + sincronizare). Setările venite din cont (alt
+  // dispozitiv) se aplică pe loc pentru temă și traducere; restul (cititor,
+  // tipar, prezentare) la următoarea deschidere a paginii respective.
+  useEffect(() => {
+    startAccount();
+    const onSynced = () => {
+      const d = loadJSON(DARK_KEY, null);
+      if (typeof d === 'boolean') setDark(d);
+      const t = loadJSON(TRANS_KEY, null);
+      if (t && TRANSLATIONS[t]) setTranslation(t);
+    };
+    window.addEventListener('biblia:settings-synced', onSynced);
+    return () => window.removeEventListener('biblia:settings-synced', onSynced);
+  }, []);
 
   // Setează favicon-ul din logo (inline base64, deci merge și offline).
   useEffect(() => {
@@ -504,7 +521,7 @@ export default function App() {
               onChange={(e) => setTranslation(e.target.value)}
               title="Alege traducerea"
               aria-label="Alege traducerea"
-              className="min-w-0 max-w-[10rem] cursor-pointer truncate rounded-md border border-transparent bg-transparent py-1.5 pl-2 pr-1 text-sm text-slate-600 outline-none transition hover:border-slate-200 hover:bg-paper focus:border-slate-300 lg:max-w-[15rem] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-900"
+              className="min-w-[6.5rem] max-w-[10rem] cursor-pointer truncate rounded-md border border-transparent bg-transparent py-1.5 pl-2 pr-1 text-sm text-slate-600 outline-none transition hover:border-slate-200 hover:bg-paper focus:border-slate-300 lg:max-w-[15rem] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-900"
             >
               {TRANSLATION_LIST.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -522,6 +539,7 @@ export default function App() {
             >
               {dark ? <SunIcon /> : <MoonIcon />}
             </button>
+            <AccountMenu />
           </div>
         </div>
       </header>
@@ -740,7 +758,7 @@ const PAGE_TITLES = {
  */
 function PageTabs({ view, onNavigate, bottom = false, className = '' }) {
   return (
-    <div className={(bottom ? 'mx-auto grid max-w-lg grid-cols-6' : 'items-stretch gap-6 lg:gap-8') + ' ' + className}>
+    <div className={(bottom ? 'mx-auto grid max-w-lg grid-cols-6' : 'items-stretch gap-4 lg:gap-8') + ' ' + className}>
       {PAGE_TABS.map((p) => {
         const active = view === p.id || (p.id === 'explore' && EXPLORE.includes(view));
         return (

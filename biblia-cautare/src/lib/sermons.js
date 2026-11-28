@@ -11,6 +11,7 @@
 import { useSyncExternalStore } from 'react';
 import { loadJSON, saveJSON } from './storage.js';
 import { norm } from './search.js';
+import { markSermon } from './syncQueue.js';
 
 const LS_KEY = 'biblia:sermons';
 const DB_NAME = 'biblia';
@@ -217,6 +218,7 @@ export function createSermon(title, body = '') {
   };
   setState({ ...state, sermons: [sermon, ...state.sermons] });
   persistPut(sermon);
+  markSermon(sermon.id);
   return sermon;
 }
 
@@ -234,6 +236,7 @@ export function updateSermon(id, patch) {
   });
   if (!updated) return;
   setState({ ...state, sermons });
+  markSermon(id);
   clearTimeout(saveTimers.get(id));
   saveTimers.set(id, setTimeout(() => {
     saveTimers.delete(id);
@@ -290,6 +293,7 @@ export function deleteSermon(id) {
   const removed = state.sermons.find((s) => s.id === id) || null;
   setState({ ...state, sermons: state.sermons.filter((s) => s.id !== id) });
   persistDelete(id);
+  markSermon(id, true);
   // O copie rămasă de la o ieșire anterioară în fundal nu trebuie să-l readucă la următoarea deschidere.
   const pending = loadJSON(PENDING_KEY, null);
   if (pending?.[id]) {
@@ -304,6 +308,7 @@ export function restoreSermon(sermon) {
   if (!sermon || state.sermons.some((s) => s.id === sermon.id)) return;
   setState({ ...state, sermons: [...state.sermons, sermon].sort((a, b) => a.order - b.order) });
   persistPut(sermon);
+  markSermon(sermon.id);
 }
 
 /** O copie a documentului, pusă imediat sub original. */
@@ -325,6 +330,7 @@ export function duplicateSermon(id) {
   sermons.splice(i + 1, 0, copy);
   setState({ ...state, sermons });
   persistPut(copy);
+  markSermon(copy.id);
   return copy;
 }
 
@@ -351,6 +357,7 @@ export async function importSermons(list) {
     };
     byId.set(doc.id, doc);
     persistPut(doc);
+    markSermon(doc.id);
     changed++;
   }
   setState({ ...state, sermons: [...byId.values()].sort((a, b) => a.order - b.order) });
@@ -377,4 +384,75 @@ export function reorderSermon(id, dir) {
   setState({ ...state, sermons: list });
   persistPut(a);
   persistPut(b);
+  markSermon(a.id);
+  markSermon(b.id);
+}
+
+// --- Sincronizarea cu contul (folosită doar de sync.js) ---
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Toate predicile locale (după încărcare). Cele cu id vechi, ne-UUID, primesc unul nou (cerut de cont). */
+export async function localSermonsForSync() {
+  await init();
+  if (state.sermons.some((s) => !UUID_RE.test(s.id))) {
+    const sermons = state.sermons.map((s) => {
+      if (UUID_RE.test(s.id)) return s;
+      const moved = { ...s, id: crypto.randomUUID() };
+      persistDelete(s.id);
+      persistPut(moved);
+      return moved;
+    });
+    setState({ ...state, sermons });
+  }
+  return state.sermons;
+}
+
+/** Predica locală cu acest id (după încărcare), sau null. */
+export function localSermon(id) {
+  return state.sermons.find((s) => s.id === id) ?? null;
+}
+
+/**
+ * Aplică predici venite din cont (fără să le pună în coada de trimis):
+ * rânduri { id, title, body, print_note, sort_order, created_at, updated_at, deleted }.
+ * Predica identică cu cea locală nu se rescrie (editorul deschis nu „sare").
+ */
+export async function applyRemoteSermons(rows) {
+  await init();
+  if (!rows.length) return;
+  const byId = new Map(state.sermons.map((s) => [s.id, s]));
+  let changed = false;
+  for (const r of rows) {
+    const cur = byId.get(r.id);
+    if (r.deleted) {
+      if (cur) {
+        byId.delete(r.id);
+        persistDelete(r.id);
+        changed = true;
+      }
+      continue;
+    }
+    const doc = {
+      id: r.id,
+      title: r.title ?? '',
+      body: r.body ?? '',
+      createdAt: Date.parse(r.created_at) || Date.now(),
+      updatedAt: Date.parse(r.updated_at) || Date.now(),
+      order: Number(r.sort_order) || 0,
+      ...(r.print_note ? { printNote: r.print_note } : {}),
+    };
+    if (cur && cur.title === doc.title && cur.body === doc.body && cur.order === doc.order && (cur.printNote ?? '') === (doc.printNote ?? '')) continue;
+    byId.set(doc.id, doc);
+    persistPut(doc);
+    changed = true;
+  }
+  if (changed) setState({ ...state, sermons: [...byId.values()].sort((a, b) => a.order - b.order) });
+}
+
+/** Șterge toate predicile de pe acest dispozitiv (la deconectare, la cerere). */
+export async function clearLocalSermons() {
+  await init();
+  state.sermons.forEach((s) => persistDelete(s.id));
+  setState({ ...state, sermons: [] });
 }

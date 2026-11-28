@@ -13,6 +13,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { loadJSON, saveJSON } from './storage.js';
+import { markAnnotation } from './syncQueue.js';
 
 // Paleta de evidențiere. Clasele Tailwind stau aici ca literali (sunt scanate la build).
 export const HIGHLIGHT_COLORS = [
@@ -88,6 +89,7 @@ export function importAnnotations(data) {
       if (!/^[0-9a-z]+\.\d+\.\d+$/.test(key) || val == null) continue;
       if (next[key] && !isNewer(val, next[key])) continue;
       next[key] = val;
+      markAnnotation(key);
       changed++;
     }
     update(part, next);
@@ -124,12 +126,14 @@ export function toggleBookmark(key) {
   if (next[key]) delete next[key];
   else next[key] = { at: Date.now(), collection: null };
   update('bookmarks', next);
+  markAnnotation(key);
 }
 
 export function setBookmarkCollection(key, collection) {
   const cur = state.bookmarks[key];
   if (!cur) return;
   update('bookmarks', { ...state.bookmarks, [key]: { ...cur, collection: collection || null } });
+  markAnnotation(key);
 }
 
 /** Numele colecțiilor în uz (derivate din semnele de carte), sortate alfabetic. */
@@ -149,6 +153,7 @@ export function setHighlight(key, colorId) {
   if (colorId) next[key] = colorId;
   else delete next[key];
   update('highlights', next);
+  markAnnotation(key);
 }
 
 // --- Note ---
@@ -160,4 +165,56 @@ export function setNote(key, text) {
   if (trimmed) next[key] = { text: trimmed, at: Date.now() };
   else delete next[key];
   update('notes', next);
+  markAnnotation(key);
+}
+
+// --- Sincronizarea cu contul (folosită doar de sync.js) ---
+
+/** Toate cheile de verset care au ceva (semn de carte, culoare sau notă). */
+export function annotationKeys() {
+  return [...new Set([...Object.keys(state.bookmarks), ...Object.keys(state.highlights), ...Object.keys(state.notes)])];
+}
+
+/** Ultima modificare cunoscută a unui verset (pentru prima conectare); 0 dacă nu se știe. */
+export function annotationTime(key) {
+  return Math.max(state.bookmarks[key]?.at || 0, state.notes[key]?.at || 0);
+}
+
+/** Rândul din cont pentru un verset (null pe câmpurile goale = șters). */
+export function annotationRow(key) {
+  const bm = state.bookmarks[key];
+  return {
+    verse_key: key,
+    bookmarked_at: bm ? new Date(bm.at || Date.now()).toISOString() : null,
+    collection: bm?.collection ?? null,
+    highlight: state.highlights[key] ?? null,
+    note: state.notes[key]?.text ?? null,
+  };
+}
+
+/** Aplică rânduri venite din cont (fără să le pună în coada de trimis). */
+export function applyRemoteAnnotations(rows) {
+  if (!rows.length) return;
+  const bookmarks = { ...state.bookmarks };
+  const highlights = { ...state.highlights };
+  const notes = { ...state.notes };
+  for (const r of rows) {
+    const k = r.verse_key;
+    if (r.bookmarked_at) bookmarks[k] = { at: Date.parse(r.bookmarked_at), collection: r.collection ?? null };
+    else delete bookmarks[k];
+    if (r.highlight) highlights[k] = r.highlight;
+    else delete highlights[k];
+    if (r.note) notes[k] = { text: r.note, at: Date.parse(r.updated_at) || Date.now() };
+    else delete notes[k];
+  }
+  update('bookmarks', bookmarks);
+  update('highlights', highlights);
+  update('notes', notes);
+}
+
+/** Șterge toate adnotările de pe acest dispozitiv (la deconectare, la cerere). */
+export function clearLocalAnnotations() {
+  update('bookmarks', {});
+  update('highlights', {});
+  update('notes', {});
 }
