@@ -1,0 +1,2301 @@
+# Explicații pentru DEX: fondul cuvintelor bogate (imaginea concretă,
+# de unde vine cuvântul, ce auzea un cititor de atunci).
+#
+# Format: „@CHEIE [CHEIE…]” pe un rând, apoi textul. Rândurile consecutive
+# se unesc; o linie goală începe un paragraf nou. Același text poate fi
+# pus pe mai multe chei (familia unui cuvânt).
+#
+# Regulă: separăm imaginea sigură de ilustrațiile de predică. Unde originea
+# e nesigură sau discutată, o spunem.
+
+# ===================== GREACĂ (Noul Testament) =====================
+
+@G0657
+Literal „a se rândui deoparte de”. În greaca vremii era formula obișnuită a
+despărțirii: ce făceai când plecai la drum și îți luai rămas bun de la ai tăi.
+În Noul Testament așa e folosit aproape peste tot (Isus de la norod, Pavel de
+la frați). De aceea, „a se lepăda de tot ce are” (Luca 14:33) nu înseamnă a
+arunca averea cu dispreț, ci a-ți lua adio de la tot când pleci după Isus.
+
+@G0266 G0264
+La Homer, ἁμαρτάνω se spune despre aruncătorul de suliță care nu nimerește:
+„a rata ținta”. De aici vin „a greși drumul” și, în general, „a greși”.
+Septuaginta l-a ales pentru ebraicul חָטָא, care are aceeași imagine.
+
+În vremea Noului Testament, imaginea nu mai era simțită la fiecare folosire:
+cuvântul însemna pur și simplu „păcat”. Rămâne însă ideea de fond: păcatul se
+măsoară față de o țintă, voia lui Dumnezeu, nu e doar o listă de fapte rele.
+
+@G5485
+Are aceeași rădăcină cu χαίρω, „a se bucura”, și χαρά, „bucurie”: ceva care
+face plăcere, care încântă. În lumea greco-romană, χάρις era favoarea unui
+binefăcător (un om bogat, un împărat) față de cineva care nu putea plăti
+înapoi. Tot χάρις se numea și recunoștința celui ajutat. De aceea același
+cuvânt înseamnă și „har”, și „mulțumire”: un dar care bucură, dat fără să-l
+fi meritat, la care răspunsul firesc e recunoștința.
+
+@G4102
+Din aceeași familie cu πείθω, „a convinge”. Πίστις era încrederea pe care o
+pui în cineva, dar și calitatea celui de încredere: loialitatea, cuvântul dat.
+În tribunal însemna și „dovadă, garanție”. Pentru grec, credința era mai ales
+o relație: mă încred în cineva și îi rămân credincios. Nu un sentiment, ci o
+legătură de loialitate.
+
+@G3341 G3340
+μετά („schimbare, după”) + νοῦς („minte”): literal „a gândi altfel după”, o
+răzgândire. În greaca obișnuită însemna adesea doar „regret”. În Biblie
+primește greutatea ebraicului שׁוּב, „a se întoarce”: nu doar o părere
+schimbată, ci omul întreg care își schimbă direcția. Accentul cade pe
+întoarcere, nu pe cât de tare doare.
+
+@G1343 G1344
+Vine din δίκη, „judecată, sentință”. E un cuvânt de tribunal: ce e drept, ce
+hotărăște judecătorul, starea celui găsit în regulă înaintea legii. Verbul
+δικαιόω înseamnă „a declara drept, a achita”. Cornilescu a ales „neprihănire”
+(fără pată), care subliniază curăția, dar grecul auzea întâi „dreptate” și
+„achitare la judecată”.
+
+@G4991 G4982 G4990
+Σῴζω / σωτηρία însemna a scoate pe cineva teafăr dintr-o primejdie: din război,
+din furtună pe mare, din boală. Același verb se folosea pentru vindecare
+(„credința ta te-a mântuit” = te-a făcut bine). Σωτήρ, „salvator”, era titlu
+dat și zeilor, și împăraților. Mântuirea e deci ceva foarte concret: ai fost
+tras afară din pericol și ești din nou întreg.
+
+@G0026 G0025
+Substantivul e rar înainte de Biblie. Verbul ἀγαπάω însemna „a ține la
+cineva, a primi cu drag, a prefera”. Septuaginta și Noul Testament l-au făcut
+cuvântul principal pentru dragostea lui Dumnezeu și l-au umplut cu un conținut
+nou: dragostea care se arată prin fapte și dăruire.
+
+Despărțirea strictă „agape = dragoste divină, phileo = doar prietenie” e
+exagerată. Și ἀγαπάω poate descrie o dragoste greșită: Dima „a iubit lumea de
+acum” (2 Timotei 4:10). Sensul îl dă contextul.
+
+@G1577
+ἐκ („din”) + καλέω („a chema”): cei chemați din casele lor la adunare. În
+cetățile grecești, ἐκκλησία era adunarea cetățenilor, convocată ca să ia
+hotărâri. Chiar mulțimea răsculată din Efes e numită așa (Fapte 19:32).
+Septuaginta folosește cuvântul pentru קָהָל, adunarea lui Israel. Nu înseamnă
+niciodată o clădire, ci oameni strânși laolaltă. „Chemați afară din lume” e o
+idee de predică; în vremea aceea cuvântul însemna pur și simplu „adunare”.
+
+@G2098 G2097
+εὖ („bine”) + ἄγγελος („vestitor”): vestea bună adusă de un sol, de pildă
+știrea unei victorii. Într-o inscripție de la Priene (anul 9 î.Hr.), nașterea
+împăratului Augustus e numită începutul „veștilor bune” pentru lume. Când
+creștinii vorbeau despre „evanghelie”, cititorul din Imperiu auzea un anunț
+public: a venit adevăratul Împărat.
+
+@G3875
+παρά („lângă”) + καλέω („a chema”): cel chemat lângă tine. În tribunal era
+prietenul sau avocatul care stătea alături de acuzat și vorbea pentru el.
+Deci nu doar cineva care consolează, ci cineva care vine lângă tine să te
+ajute, să te susțină și să-ți ia apărarea.
+
+@G0629 G3083
+Vine din λύτρον, prețul plătit ca să eliberezi un sclav sau un prizonier de
+război. Literal: a dezlega pe cineva din robie plătind pentru el. Cititorul
+de atunci vedea piața de sclavi sau schimbul de prizonieri: cineva era legat,
+altcineva a plătit, iar el a ieșit liber.
+
+@G2435
+În Septuaginta, cuvântul pentru capacul de aur al chivotului (כַּפֹּרֶת), pe
+care marele preot stropea sângele în Ziua Ispășirii, o dată pe an. Locul unde
+Dumnezeu se întâlnea cu poporul și păcatul era acoperit cu sânge. Mulți
+comentatori cred că Pavel se gândește la acest loc când îl numește pe Isus
+ἱλαστήριον (Romani 3:25), deși nu e sigur.
+
+@G2434
+Din aceeași familie cu ἱλαστήριον: „ispășire”, ceea ce îndepărtează mânia și
+vina și face din nou cu putință apropierea de Dumnezeu. Se discută dacă
+accentul cade pe „împăcarea” lui Dumnezeu sau pe „curățirea” păcatului; în
+Biblie, cel care dă jertfa de ispășire este chiar Dumnezeu (1 Ioan 4:10).
+
+@G4625 G4624
+Familia cuvântului ține de capcane. În greaca veche, σκανδάληθρον era bățul
+unei capcane pe care se punea momeala: când animalul îl atingea, capcana se
+închidea. În Septuaginta traduce cuvinte pentru „laț” și „piedică”. Imaginea e
+a unei capcane ascunse sau a unei pietre de care te împiedici pe drum fără să
+te aștepți.
+
+@G0728
+Cuvânt luat de greci de la negustorii semiți: prima plată dintr-o tranzacție,
+care garantează că restul va veni. În Geneza 38:17, ebraicul עֵרָבוֹן e zălogul
+lăsat de Iuda Tamarei. În greaca de azi, αρραβώνας înseamnă „logodnă”. Când
+Pavel numește Duhul „arvună”, spune că Duhul e prima rată, garanția că
+Dumnezeu va da tot ce a promis.
+
+@G5281 G5278
+ὑπό („sub”) + μένω („a rămâne”): a rămâne sub o greutate fără să fugi de sub
+ea. Nu e o răbdare pasivă, de așteptat să treacă, ci tăria celui care rămâne
+pe poziție sub presiune și merge mai departe. Mai aproape ar fi „statornicie”
+sau „a ține piept”.
+
+@G2842 G2844
+Vine din κοινός, „comun”: a avea ceva în comun cu altcineva. Era și limbaj de
+afaceri: κοινωνοί erau asociații unei afaceri (Iacov și Ioan erau „tovarășii”
+lui Simon la pescuit). Părtășia nu era un sentiment, ci un parteneriat concret:
+parte comună de bani, de muncă și de risc. De aceea cuvântul putea numi chiar o
+strângere de ajutoare.
+
+@G3107
+În poezia greacă, μάκαρες erau zeii, „cei fericiți”: fără griji și fără
+moarte. „Insulele Fericiților” erau locul celor aleși după moarte. Cuvântul
+descria o stare de împlinire deplină, nu o emoție trecătoare. „Ferice de…”
+nu e o urare („să fie fericiți”), ci o constatare: aceștia sunt cu adevărat
+fericiții.
+
+@G4239 G4240
+În greaca clasică, cuvântul se spunea despre animalele îmblânzite, despre
+vântul domol sau despre vorba blândă: opusul asprimii și al izbucnirilor de
+mânie. Blândețea biblică nu e slăbiciune: Moise și Isus sunt numiți blânzi.
+Imaginea des auzită cu „calul de război îmblânzit” e mai mult o ilustrație de
+predică decât sensul cuvântului.
+
+@G2128
+Adjectivul de la εὐλογέω, „a vorbi de bine, a binecuvânta”. În Noul
+Testament e folosit numai despre Dumnezeu: El este Cel „binecuvântat”,
+vrednic să I se spună de bine. Traduce ebraicul בָּרוּךְ din rugăciunile
+evreiești, care încep și azi cu „Binecuvântat ești Tu, Doamne…”.
+
+@G2127 G2129
+εὖ („bine”) + λέγω („a vorbi”): literal „a vorbi de bine” despre cineva. Când
+omul Îl binecuvântează pe Dumnezeu, Îi spune de bine, Îl laudă. Când Dumnezeu
+binecuvântează, cuvântul Lui face ce spune: dă viață, rod, belșug.
+
+@G3056
+Din λέγω, „a spune, a aduna”. Λόγος era cuvântul rostit, dar și gândul din
+spatele lui, socoteala, motivul. Filozofii greci numeau Logos rațiunea care
+ține lumea în ordine. Ioan îl alege pentru Isus (Ioan 1:1) și îl leagă de
+Facerea, unde Dumnezeu creează prin cuvânt: grecul înțelegea „rațiunea lumii”,
+evreul „Cuvântul lui Dumnezeu care creează”.
+
+@G0225 G0227 G0228
+Se explică adesea ca ἀ- („ne-”) + λανθάνω („a fi ascuns”): „ce nu e ascuns,
+ce iese la lumină”. Etimologia e probabilă, dar în vorbirea curentă cuvântul
+însemna pur și simplu „adevăr, realitate”. În Biblie se apropie și de
+ebraicul אֱמֶת, „ce e ferm, de încredere”: adevărul nu e doar o idee corectă,
+ci ceva pe care te poți sprijini.
+
+@G2222 G0979
+Greaca avea două cuvinte pentru viață. Βίος era viața de zi cu zi: traiul,
+mijloacele de trai, averea (văduva care și-a dat „tot ce avea ca să trăiască”).
+Ζωή era viața însăși, faptul de a fi viu. Noul Testament folosește ζωή pentru
+„viața veșnică”: nu doar o viață care durează, ci viața lui Dumnezeu.
+
+@G5590
+Ψυχή însemna întâi „suflare, suflu de viață” și apoi „viața” unei ființe. În
+Biblie traduce de obicei ebraicul נֶפֶשׁ: omul ca ființă vie, cu dorințe și
+simțiri. De aceea „a-și pierde sufletul” și „a-și pierde viața” sunt adesea
+același lucru. Nu e o parte nevăzută separată de trup, ci persoana vie.
+
+@G4151
+Πνεῦμα vine din πνέω, „a sufla”: suflare, vânt, respirație. Ca și ebraicul
+רוּחַ, același cuvânt înseamnă „vânt”, „suflare” și „duh”. Isus joacă pe
+acest dublu sens: „Vântul suflă încotro vrea… tot așa este cu oricine este
+născut din Duhul” (Ioan 3:8). Duhul e suflarea de viață a lui Dumnezeu.
+
+@G4561
+Literal „carne”. Pavel îl folosește și pentru omul lăsat în puterea lui,
+slab și înclinat spre rău („a umbla după firea pământească”). Nu înseamnă că
+trupul e rău în sine: „Cuvântul S-a făcut trup” (σάρξ). Cornilescu îl traduce
+când „trup”, când „fire pământească”, după sens.
+
+@G4983
+Trupul ca întreg, persoana văzută. Pavel îl folosește și ca imagine pentru
+Biserică: un trup cu multe mădulare, fiecare cu rolul lui. Era o imagine
+cunoscută și filozofilor romani, care vorbeau despre cetate ca despre un trup.
+
+@G2588
+Inima era pentru evrei și greci centrul omului: nu doar sentimentele, ci și
+gândirea, voința și hotărârile. „A cugeta în inimă” e firesc în Biblie.
+Româna leagă inima mai ales de emoții; în Biblie e mai degrabă „lăuntrul”
+omului, de unde ies gândurile și deciziile.
+
+@G2889
+Κόσμος însemna întâi „rânduială, podoabă” (de aici „cosmetic”). Filozofii au
+numit așa universul, pentru că era bine rânduit. În Noul Testament înseamnă
+lumea, dar adesea și omenirea care trăiește departe de Dumnezeu („nu iubiți
+lumea”).
+
+@G0165 G0166
+Αἰών era o perioadă lungă de timp, o epocă, o vârstă a lumii. Evreii
+împărțeau istoria în „veacul acesta” și „veacul care vine”. Αἰώνιος
+(„veșnic”) înseamnă astfel nu doar „fără sfârșit”, ci și „al veacului care
+vine”: viața veșnică e viața lumii noi a lui Dumnezeu, gustată deja de acum.
+
+@G0932
+Βασιλεία înseamnă întâi „domnie, stăpânire de împărat”, nu un teritoriu.
+„Împărăția lui Dumnezeu” e deci, înainte de toate, faptul că Dumnezeu domnește:
+acolo unde voia Lui se face, acolo e Împărăția.
+
+@G2962
+Κύριος era stăpânul: proprietarul unei case, al unui sclav, al unei
+moșii, iar ca adresare politicoasă însemna „domnule”. Septuaginta l-a ales
+pentru a reda numele lui Dumnezeu, יהוה. Când primii creștini spuneau „Isus
+este Domnul”, foloseau cuvântul care în Scripturile lor stătea în locul
+numelui lui Dumnezeu.
+
+@G5547 G3323
+Χριστός e traducerea greacă a ebraicului מָשִׁיחַ (Mesia): „cel uns”. În
+Israel erau unși cu untdelemn împărații, preoții și uneori profeții, ca semn că
+Dumnezeu i-a pus deoparte pentru o slujbă. „Hristos” nu e un nume de familie, ci
+un titlu: Isus, Unsul, Împăratul promis.
+
+@G0652
+Din ἀποστέλλω, „a trimite”: cel trimis cu o misiune, un sol, un împuternicit.
+Corespunde ebraicului șaliah: un trimis care vorbea cu autoritatea celui care
+l-a trimis. Apostolul nu vorbea în numele lui, ci al Celui care l-a trimis.
+
+@G3101
+Din μανθάνω, „a învăța”: ucenicul, cel care învață de la un maestru. În
+lumea evreiască, ucenicul unui rabin trăia cu el, îl urma peste tot și îi
+imita felul de viață, nu doar îi asculta lecțiile.
+
+@G1249 G1248 G1247
+Διάκονος era slujitorul, în primul rând cel care servea la masă. Isus își ia
+acest rol: „Eu sunt în mijlocul vostru ca cel ce slujește” (la masă). Mai
+târziu cuvântul a devenit numele unei slujbe în Biserică, „diacon”.
+
+@G1401
+Δοῦλος era sclavul, omul care aparține altcuiva. „Rob” e o traducere
+exactă; „slujitor” o îndulcește. Când Pavel se numește „robul lui Hristos”,
+spune că nu-și mai aparține. În lumea lor, unde sclavia era peste tot, era o
+afirmație tare.
+
+@G4245
+Literal „mai bătrân”. În Israel, bătrânii cetății judecau la poartă și
+conduceau comunitatea. Biserica a preluat titlul pentru conducătorii ei:
+„prezbiteri”. Ideea nu era neapărat vârsta, ci maturitatea și încrederea
+câștigată.
+
+@G1985 G1984
+ἐπί („peste”) + σκοπέω („a privi”): cel care privește peste, supraveghetorul.
+Era un titlu folosit și pentru administratori sau inspectori. În Biserică a
+devenit „episcop”. Imaginea e a păstorului care veghează asupra turmei.
+
+@G4166
+Păstorul era o imagine veche pentru conducători: împărații Orientului se
+numeau „păstori” ai popoarelor, iar Dumnezeu e Păstorul lui Israel (Psalmul 23).
+Păstorul trăia cu turma, o apăra de fiare și o știa pe nume. De aici vine și
+cuvântul „pastor”.
+
+@G0032
+Ἄγγελος însemna „sol, mesager”, oricine ducea o veste. Același cuvânt e folosit
+în Noul Testament și pentru oameni trimiși (Ioan Botezătorul e „solul”). Ca
+și ebraicul מַלְאָךְ, cuvântul spune ce face îngerul, nu ce fel de ființă
+este: e un trimis al lui Dumnezeu.
+
+@G1228
+Din διαβάλλω, „a arunca între”, adică a semăna dezbinare prin vorbe: a
+calomnia, a pârî. Διάβολος e „clevetitorul, acuzatorul”. Septuaginta îl
+folosește pentru ebraicul שָׂטָן, „potrivnicul”.
+
+@G4567
+Preluat din ebraică (שָׂטָן): „potrivnicul, acuzatorul”. În Iov, Satana apare
+ca un acuzator în fața lui Dumnezeu. Numele spune ce face: se împotrivește și
+acuză.
+
+@G1140
+Δαιμόνιον însemna la greci o ființă divină mai mică sau o „putere” nevăzută,
+nu neapărat rea. În Noul Testament e mereu un duh necurat, ostil lui Dumnezeu
+și omului. Cornilescu îl traduce de obicei „drac”.
+
+@G0086
+Ἅιδης era în mitologia greacă zeul lumii de dincolo și apoi locul morților.
+Septuaginta îl folosește pentru ebraicul שְׁאוֹל, „locuința morților”: locul
+întunecat unde ajung toți morții. Nu e același lucru cu iadul de foc (γέεννα).
+
+@G1067
+Numele vine de la Ge-Hinom, „Valea lui Hinom”, o vale de lângă Ierusalim. Acolo
+unii împărați ai lui Iuda au ars copii ca jertfă idolilor (2 Împărați 23:10),
+iar profeții au făcut din ea un loc al judecății. Valea a devenit imaginea
+pedepsei finale, a focului care nu se stinge.
+
+@G0012
+ἀ- („fără”) + βυθός („fund”): „fără fund”. În Septuaginta traduce תְּהוֹם,
+adâncul apelor de la creație. În Noul Testament e locul întunecat unde sunt
+închise duhurile rele.
+
+@G3857
+Cuvânt de origine persană: grădina împrejmuită a unui rege sau a unui nobil, un
+parc cu pomi și ape. Septuaginta îl folosește pentru grădina Edenului. „Raiul”
+e deci, ca imagine, o grădină regală, locul unde omul e din nou cu Dumnezeu.
+
+@G1391
+În greaca obișnuită, δόξα însemna „părere” și apoi „reputație, faimă”: ce
+cred alții despre tine. Septuaginta l-a ales pentru ebraicul כָּבוֹד,
+„greutate, strălucire”. Așa a ajuns să însemne slava lui Dumnezeu: prezența
+Lui strălucitoare și importanța Lui copleșitoare.
+
+@G1515
+În greacă, εἰρήνη era mai ales lipsa războiului. Biblia îl umple cu sensul
+ebraicului שָׁלוֹם: întregime, sănătate, relații în ordine, nimic lipsă.
+Salutul „Pace vouă” e salutul evreiesc „Șalom”.
+
+@G1656
+Ἔλεος e mila activă față de cel în nevoie. În Septuaginta traduce adesea
+ebraicul חֶסֶד, dragostea credincioasă din legământ. De aceea „mila” lui
+Dumnezeu nu e doar compasiune, ci și credincioșie față de ai Săi.
+
+@G4697 G4698
+Σπλάγχνα erau măruntaiele: inima, ficatul, plămânii. Grecii și evreii
+credeau că acolo se simt emoțiile puternice. Verbul σπλαγχνίζομαι înseamnă
+„a se mișca până în măruntaie”, a i se face milă din adâncul ființei. E
+folosit în Evanghelii aproape numai despre Isus.
+
+@G3115
+μακρός („lung”) + θυμός („aprindere, mânie”): literal „lung la mânie”, cel
+care se aprinde greu. E un ecou al expresiei ebraice despre Dumnezeu, „încet
+la mânie” (literal „lung de nări”). Nu e doar a aștepta, ci a nu răspunde
+repede cu mânie.
+
+@G1680
+Pentru greci, ἐλπίς era așteptarea a ceva, bun sau rău, și adesea ceva
+nesigur. În Biblie, nădejdea e așteptarea sigură a ce a promis Dumnezeu. Nu „poate
+va fi”, ci „va fi, doar că încă nu se vede”.
+
+@G5218
+ὑπό („sub”) + ἀκούω („a auzi”): a asculta stând sub cuvântul cuiva. Ca și în
+ebraică (שָׁמַע), a auzi cu adevărat înseamnă a face ce ai auzit.
+
+@G5011 G5012
+Ταπεινός însemna „jos, aproape de pământ”, ca un loc jos sau un om de condiție
+umilă. Pentru greci era mai ales un defect: om slugarnic, fără demnitate.
+Creștinismul a transformat cuvântul într-o virtute, după pilda lui Isus care
+„S-a smerit” (Filipeni 2:8).
+
+@G2205 G2206
+Ζῆλος vine din ζέω, „a fierbe”: o căldură, o aprindere lăuntrică. Poate fi
+bună (râvnă pentru Dumnezeu) sau rea (gelozie, invidie). Același clocot,
+îndreptat spre lucruri diferite.
+
+@G1939
+ἐπί („spre, peste”) + θυμός („aprindere”): o dorință puternică, îndreptată
+spre ceva. Cuvântul e neutru: Isus „a dorit mult” să mănânce Paștele cu
+ucenicii. Devine rău când se îndreaptă spre ce e oprit și atunci e tradus
+„poftă”.
+
+@G4202 G4203 G4205
+Familia cuvântului vine de la πέρνημι, „a vinde”: πόρνη era prostituata, cea
+care se vindea. Πορνεία a ajuns să cuprindă orice relație sexuală în afara
+căsătoriei. În Vechiul Testament, profeții folosesc și imaginea curviei
+pentru necredincioșia poporului față de Dumnezeu.
+
+@G0766
+Lipsa oricărei rușini: o viață fără frâu, care nu mai ține seama de nimic și
+nici nu încearcă să se ascundă. Nu doar păcatul, ci păcatul făcut fățiș, fără
+jenă.
+
+@G4124
+πλέον („mai mult”) + ἔχω („a avea”): dorința de a avea mereu mai mult, și mai
+ales mai mult decât alții, chiar pe seama lor. Nu doar lăcomia de bani, ci
+nesațul în general. Pavel o numește „închinare la idoli” (Coloseni 3:5).
+
+@G5273 G5272
+Ὑποκριτής era actorul de teatru. Actorii greci purtau măști și jucau un rol
+care nu era al lor. Isus ia cuvântul din teatru pentru omul a cărui evlavie e
+o mască: joacă pentru public un rol pe care nu-l trăiește.
+
+@G5330
+Numele vine probabil din ebraicul perușim, „cei despărțiți”: un grup de evrei
+evlavioși care voiau să trăiască întocmai după Lege, inclusiv după tradițiile
+adăugate de învățători. Erau respectați de popor. Isus nu le critică râvna, ci
+mândria și formalismul.
+
+@G4523
+Partida preoților mari și a aristocrației din Ierusalim, legată de Templu.
+Numele vine probabil de la Țadoc, marele preot din vremea lui Solomon. Nu
+credeau în înviere și nici în îngeri, și primeau ca autoritate mai ales cele
+cinci cărți ale lui Moise.
+
+@G1122
+Γραμματεύς era omul care știa să scrie: scribul. La evrei, cărturarii erau
+specialiștii în Lege: o copiau, o explicau și o aplicau în judecăți. Erau un
+fel de juriști și învățători ai poporului.
+
+@G5057
+Romanii nu strângeau singuri taxele, ci le scoteau la licitație. Vameșul
+plătea dinainte o sumă și apoi strângea de la oameni cât putea, păstrând
+diferența. Era văzut ca hoț și trădător, pentru că lucra pentru ocupanți.
+
+@G0268
+„Păcătos” era în vremea lui Isus și o etichetă socială: oameni cunoscuți ca
+trăind în afara Legii (vameși, prostituate) sau neamuri. Isus mânca „cu vameșii
+și cu păcătoșii”, lucru care îi scandaliza pe cei evlavioși.
+
+@G4864
+συν („împreună”) + ἄγω („a aduna”): adunarea și apoi clădirea unde se adunau
+evreii în fiecare Sabat ca să citească Scripturile și să se roage. Apărută
+probabil în exil, sinagoga era centrul vieții evreiești oriunde trăiau.
+
+@G2411 G3485
+Greaca are două cuvinte pentru templu. Ἱερόν e tot complexul: curțile,
+porticurile, unde se adunau oamenii și unde Isus i-a scos pe negustori.
+Ναός e casa propriu-zisă, locașul sfânt unde intrau doar preoții. Când Pavel
+spune că trupul e „templul Duhului”, folosește ναός: chiar locul prezenței lui
+Dumnezeu.
+
+@G0749
+Marele preot era capul preoțimii și singurul care intra, o dată pe an, în
+Locul Preasfânt. În vremea Noului Testament era și liderul politic al
+evreilor, numit și schimbat de romani. Evrei îl prezintă pe Isus ca Marele
+Preot care a intrat o dată pentru totdeauna.
+
+@G4521
+Din ebraicul שַׁבָּת, „încetare, oprire”. Ziua a șaptea, în care se oprea
+orice muncă, după pilda lui Dumnezeu care „S-a odihnit” după creație. Era
+semnul legământului și o zi de bucurie, nu doar o interdicție.
+
+@G3957
+Din ebraicul פֶּסַח, legat de verbul „a trece pe deasupra, a cruța”: îngerul
+nimicitor a trecut pe lângă casele însemnate cu sângele mielului (Exod 12).
+Sărbătoarea amintea eliberarea din Egipt. Isus a murit chiar la Paști, ca
+Mielul de Paști.
+
+@G4005
+Literal „a cincizecea” (zi). Sărbătoarea evreiască a Săptămânilor, la
+cincizeci de zile după Paști, era sărbătoarea secerișului de grâu și a primelor
+roade. Atunci a venit Duhul Sfânt: primele roade ale secerișului lui Dumnezeu.
+
+@G0106
+Pâinea fără aluat. La ieșirea din Egipt, evreii n-au mai avut timp să lase
+aluatul să crească. De aceea, la Paști, timp de o săptămână, se mânca azimă și
+se scotea tot aluatul din casă. Aluatul a devenit astfel imaginea răului care
+se răspândește.
+
+@G4061
+Tăierea împrejur era semnul legământului lui Dumnezeu cu Avraam: un semn în
+trup că omul aparține poporului lui Dumnezeu. Profeții vorbeau deja despre
+„tăierea împrejur a inimii” (Deuteronom 10:16), iar Pavel preia ideea.
+
+@G0907 G0908
+Βαπτίζω înseamnă „a cufunda, a scufunda, a muia”: se spunea despre o corabie
+care se scufundă sau despre pânza muiată în vopsea. Botezul înseamnă deci
+cufundare, iar Pavel îl leagă de imaginea îngropării și a ridicării din
+mormânt (Romani 6:4).
+
+@G2168
+εὖ („bine”) + χάρις („dar, har”): a recunoaște un dar primit, a mulțumi. De aici
+vine și „Euharistia”, Cina Domnului, pentru că Isus a „mulțumit” când a frânt
+pâinea.
+
+@G0281
+Cuvânt ebraic păstrat netradus, din rădăcina אמן, „a fi ferm, sigur”. Spus la
+sfârșit înseamnă „așa este, așa să fie”. Isus îl folosește în mod neobișnuit la
+început: „Adevărat, adevărat vă spun”, ca să arate autoritatea cuvintelor Lui.
+
+@G0239
+Ebraic: hallelu-Iah, „lăudați pe Iah” (formă scurtă a numelui lui Dumnezeu).
+E strigătul cu care încep și se încheie mulți psalmi.
+
+@G5614
+Din ebraicul hoșia-na, „mântuiește, Te rugăm!” (Psalmul 118:25). Era o
+rugăciune de ajutor care, în vremea lui Isus, devenise un strigăt de bucurie
+și de laudă la sărbători.
+
+@G3134
+Expresie aramaică păstrată netradusă. Poate fi citită „Maran atha”, „Domnul
+nostru a venit”, sau „Marana tha”, „Doamne, vino!”. A doua citire e cea mai
+probabilă: o rugăciune a primilor creștini pentru venirea lui Isus.
+
+@G0005
+Cuvântul aramaic pentru „tată”, folosit în familie. Isus I se adresa așa lui
+Dumnezeu, iar creștinii au păstrat cuvântul. E apropiat și cald, dar
+traducerea „tăticu” e exagerată: și adulții își numeau tatăl „abba”.
+
+@G4461
+Ebraic: „marele meu, stăpânul meu”. Era titlul de respect pentru un învățător
+al Legii, de unde și „rabin”. Ucenicii lui Isus I se adresau așa.
+
+@G3952
+Literal „prezență, sosire”. Era termenul pentru vizita oficială a unui
+împărat sau a unui guvernator într-o cetate, primit cu alai și sărbătoare.
+Creștinii l-au folosit pentru venirea lui Isus în slavă.
+
+@G2015
+Literal „arătare”, ivirea strălucitoare a cuiva. Se folosea pentru arătarea
+unui zeu care vine în ajutor sau pentru vizita unui împărat. Pavel îl folosește
+pentru prima și a doua venire a lui Isus.
+
+@G0602
+ἀπό („de pe”) + καλύπτω („a acoperi”): „a ridica acoperământul”, a dezveli ce
+era ascuns. De aici numele ultimei cărți a Bibliei, Apocalipsa: nu o „carte
+a catastrofelor”, ci o descoperire, o ridicare a vălului.
+
+@G3466
+În religiile grecești, „misterele” erau ritualuri secrete, știute doar de
+inițiați. Pavel folosește cuvântul altfel: taina e planul lui Dumnezeu, ascuns
+odinioară și acum descoperit tuturor. Nu un secret păstrat, ci unul dezvăluit.
+
+@G3622 G3623
+οἶκος („casă”) + νόμος („rânduială”): administrarea unei case. Ispravnicul
+era un sclav de încredere care conducea gospodăria stăpânului. De aici vine și
+„economie”. Pavel se vede ca ispravnic al tainelor lui Dumnezeu: administrează
+ceva ce nu e al lui.
+
+@G1108 G1922
+Γνῶσις e cunoașterea. Ἐπίγνωσις (cu ἐπί în față) înseamnă o cunoaștere mai
+deplină, din experiență, care te leagă de ce cunoști. La evrei, a „cunoaște” pe
+cineva însemna o relație, nu doar informații.
+
+@G4893
+σύν („împreună”) + οἶδα („a ști”): „a ști împreună cu tine însuți”, acea voce
+lăuntrică ce știe ce ai făcut și te acuză sau te scuză. Cuvântul vine din
+filozofia greacă și nu are un echivalent direct în Vechiul Testament, unde
+același rol îl are „inima”.
+
+@G3985 G3986
+Grecii aveau un singur cuvânt pentru „a încerca” și „a ispiti”. Același
+πειρασμός poate fi o încercare care te întărește (prin voia lui Dumnezeu) sau o
+ispită care vrea să te doboare. Contextul hotărăște. De aceea „nu ne duce în
+ispită” se poate înțelege și „nu ne duce la încercare”.
+
+@G1381 G1384
+Δοκιμάζω era verbul folosit pentru metale și monede: a le încerca în foc, a
+vedea dacă sunt curate. Δόκιμος era moneda „bună”, trecută prin probă. Credința
+„încercată” e asemenea aurului curățat în foc (1 Petru 1:7).
+
+@G2347
+Θλῖψις vine din θλίβω, „a apăsa, a strivi”: strugurii storși în teasc, presiunea
+unei mulțimi care te strâmtorează. Necazul e o apăsare din toate părțile.
+
+@G3144 G3141 G3140
+Martorul era cel care spunea în fața judecății ce a văzut. Pentru că mulți
+creștini și-au plătit mărturia cu viața, cuvântul a ajuns să însemne „martir”.
+În Noul Testament sensul de bază e încă „martor”, dar se vede începutul acestei
+schimbări.
+
+@G2784 G2782 G2783
+Κῆρυξ era crainicul: omul care striga în piață poruncile împăratului, anunța
+jocurile sau declara război. „A propovădui” înseamnă deci a anunța public și
+cu autoritate o veste, nu a ține o cuvântare.
+
+@G3870 G3874
+παρά („lângă”) + καλέω („a chema”): a chema lângă tine. Același verb înseamnă,
+după context, „a ruga”, „a îndemna” sau „a mângâia”. E gestul celui care vine
+lângă altul ca să-l întărească.
+
+@G3954
+πᾶς („tot”) + ῥῆσις („vorbire”): „a spune tot”. În cetatea greacă era dreptul
+cetățeanului liber de a vorbi deschis în adunare. Un sclav nu avea acest
+drept. Creștinii au „îndrăzneală” înaintea lui Dumnezeu, ca niște fii, nu ca
+niște sclavi.
+
+@G1849
+Ἐξουσία e „dreptul de a face ceva”, autoritatea primită legal. Nu e doar
+putere, ci împuternicire. Isus învăța „ca unul care are autoritate”, nu ca
+învățătorii care citau mereu alte autorități.
+
+@G1411
+Δύναμις e puterea, capacitatea de a face ceva, iar la plural, minunile. Se
+spune des că „vine de la dinamită”, dar e invers: dinamita și-a primit numele
+după cuvântul grecesc, abia în secolul al XIX-lea. Puterea lui Dumnezeu nu e
+neapărat explozivă, ci lucrătoare.
+
+@G5486
+Din χάρις, „har”, cu terminația -μα, care arată rezultatul: un „har primit”,
+un dar concret. Pavel îl folosește pentru darurile Duhului date fiecăruia în
+Biserică.
+
+@G2817 G2816 G2818
+Familia cuvântului vine de la κλῆρος, „sorț”, bucata de pământ primită prin
+tragere la sorți. Ca în Israel, unde fiecare seminție și-a primit partea din
+Canaan prin sorț, moștenirea e ce ți se dă, nu ce câștigi.
+
+@G5206
+Înfierea romană era un act juridic puternic: cel înfiat primea un nume nou, își
+pierdea vechile datorii și devenea moștenitor deplin, cu aceleași drepturi ca
+un fiu din naștere. Pavel folosește acest cuvânt pentru credincioșii primiți
+în familia lui Dumnezeu.
+
+@G4973 G4972
+Pecetea era un semn întipărit în ceară sau lut cu un inel sau un sigiliu. Arăta
+proprietatea, garanta că un lucru e autentic și îl păzea să nu fie deschis.
+Duhul Sfânt e „pecetea” care arată că suntem ai lui Dumnezeu.
+
+@G4735
+Στέφανος era cununa de frunze dată învingătorului la jocuri (de laur, măslin
+sau pin) sau purtată la sărbători. Nu era coroana regală (aceea se numea
+διάδημα). Pavel se gândește la cununa atletului: „o cunună care nu se poate
+veșteji” (1 Corinteni 9:25).
+
+@G1017
+Premiul dat învingătorului de arbitrul jocurilor. Pavel se vede ca un alergător
+care aleargă spre linia de sosire ca să-l primească.
+
+@G0073
+Ἀγών era întrecerea de la jocurile atletice, dar și orice luptă grea (de aici
+„agonie”). Pavel compară viața de credință cu o întrecere grea, care cere efort
+și disciplină.
+
+@G3807
+Pedagogul nu era profesorul, ci un sclav care avea grijă de copil: îl ducea la
+școală, îl păzea și îl disciplina, până devenea adult. Pavel spune că Legea a
+fost un astfel de „îngrijitor” până la venirea lui Hristos.
+
+@G3809
+Παιδεία vine din παῖς, „copil”: creșterea și educarea unui copil, inclusiv
+pedeapsa și corectarea. Când Dumnezeu „pedepsește”, o face ca un tată care își
+crește fiul, nu ca un judecător care condamnă.
+
+@G4747
+Στοιχεῖα erau lucrurile puse în șir: literele alfabetului, primele noțiuni
+dintr-o știință, elementele lumii. Pavel vorbește despre „învățăturile
+începătoare ale lumii” și se discută dacă se referă la reguli elementare sau
+la puterile spirituale ale lumii.
+
+@G4639 G5179
+Σκιά e umbra, conturul unui lucru fără substanța lui. Τύπος era urma lăsată
+de o lovitură sau tiparul unei peceți. Evrei spune că Legea era „umbra” lucrurilor
+viitoare: arăta conturul a ceea ce avea să vină în Hristos.
+
+@G5287
+ὑπό („sub”) + ἵστημι („a sta”): ce stă dedesubt, temelia, substanța. În
+documentele vremii era folosit și pentru actele de proprietate. Când Evrei 11:1
+numește credința ὑπόστασις, spune că ea este temeiul lucrurilor nădăjduite.
+
+@G1504 G3444
+Εἰκών e chipul, imaginea care reproduce un original (de aici „icoană”). Μορφή
+e forma esențială, felul de a fi. Când Pavel spune că Isus era „în chipul
+(μορφή) lui Dumnezeu”, spune mai mult decât că Îi semăna: avea natura Lui.
+
+@G2758
+Κενόω înseamnă „a goli, a deșerta” un vas. Isus „S-a dezbrăcat pe Sine”
+(Filipeni 2:7): nu a încetat să fie Dumnezeu, ci a renunțat la privilegiile Lui
+ca să ia chip de rob.
+
+@G4138
+Plinătatea: ce umple ceva până la capăt, încărcătura unei corăbii, peticul
+care completează o haină. „Plinătatea vremii” e momentul când timpul s-a umplut,
+când a venit vremea potrivită.
+
+@G5056 G5046
+Τέλος nu e doar „sfârșit”, ci „ținta, scopul atins”. Τέλειος e ce și-a atins
+scopul: matur, deplin, „desăvârșit”. Nu înseamnă fără greșeală, ci ajuns la
+maturitate, cum un fruct ajunge copt.
+
+@G0040 G0037 G0038
+Ἅγιος traduce ebraicul קָדוֹשׁ: „pus deoparte pentru Dumnezeu”. Sfinții nu
+sunt oameni fără greșeală, ci oameni care Îi aparțin lui Dumnezeu. De aceea
+Pavel îi numește „sfinți” pe toți credincioșii din Corint, chiar dacă aveau
+probleme.
+
+@G2513 G2839
+Καθαρός e „curat”, iar κοινός e „comun”. Pentru evrei, ce era „comun” era ce nu
+era pus deoparte pentru Dumnezeu, deci necurat din punct de vedere religios.
+De aceea Petru spune: „n-am mâncat niciodată ceva spurcat (κοινός)”.
+
+@G0946
+Din βδελύσσομαι, „a se scârbi de o putoare”: ceva care îți întoarce stomacul.
+În Biblie e folosit mai ales pentru idoli și închinarea falsă, lucruri de care
+Dumnezeu se scârbește.
+
+@G0331
+Literal „ceva pus sus”, o ofrandă pusă într-un templu, închinată unui zeu. În
+Septuaginta traduce ebraicul חֵרֶם: ce e dat cu totul lui Dumnezeu pentru
+nimicire. De aici sensul de „blestemat”, dat pierzării.
+
+@G4190
+Πονηρός vine din πόνος, „trudă, chin”: ce aduce necaz, ce face rău. Nu e doar
+ceva greșit, ci ceva care vatămă activ. „Cel rău” din rugăciunea Tatăl
+nostru e chiar diavolul.
+
+@G0458
+ἀ- („fără”) + νόμος („lege”): viața fără lege, care nu recunoaște nicio regulă
+deasupra ei. Nu doar călcarea unei porunci, ci respingerea oricărei porunci.
+
+@G3900
+παρά („pe lângă”) + πίπτω („a cădea”): un pas greșit, o cădere pe lângă drum.
+Imaginea e a celui care alunecă sau se abate de pe calea dreaptă.
+
+@G3847
+παρά („peste”) + βαίνω („a păși”): a păși dincolo de o linie trasă. Ca la
+granița unui teren: știi unde e linia și o treci.
+
+@G3783
+„Datorie”. Isus învăță să ne rugăm: „iartă-ne datoriile noastre” (Matei 6:12).
+În aramaica vorbită de El, același cuvânt (ḥoba) însemna și „datorie”, și
+„păcat”: păcatul e o datorie față de Dumnezeu pe care n-o poți plăti.
+
+@G0863 G0859
+Ἀφίημι înseamnă „a da drumul, a lăsa să plece”. Era termenul pentru iertarea
+unei datorii sau eliberarea unui sclav, iar în Septuaginta pentru „anul de
+slobozire” al iubileului. A ierta înseamnă a lăsa să plece datoria.
+
+@G2643 G2644
+Din ἀλλάσσω, „a schimba”: la început, a schimba bani, apoi a schimba dușmănia
+în prietenie. Se folosea pentru împăcarea a doi soți sau a două cetăți
+dușmane. La Pavel, Dumnezeu este Cel care face împăcarea, nu omul.
+
+@G0059 G1805
+Ἀγοράζω vine de la ἀγορά, piața: a cumpăra la piață, inclusiv sclavi.
+Ἐξαγοράζω, cu ἐξ („din”) în față, înseamnă a cumpăra pe cineva și a-l scoate
+din piață, adică a-l elibera. „Hristos ne-a răscumpărat din blestemul Legii”
+(Galateni 3:13).
+
+@G1657 G1658
+Ἐλευθερία era starea omului liber, care nu e sclav. Pentru greci, libertatea
+era dreptul de a-ți hotărî singur viața și de a vorbi în adunarea cetății.
+Pavel spune că adevărata libertate e eliberarea de sub stăpânirea păcatului.
+
+@G0386 G0450
+ἀνά („din nou, în sus”) + ἵστημι („a sta”): „a se ridica din nou”, a sta iar în
+picioare. Învierea e, ca imagine, ridicarea celui culcat în moarte.
+
+@G3824
+πάλιν („din nou”) + γένεσις („naștere”): „renaștere”. Filozofii stoici
+vorbeau despre renașterea lumii după un foc mare. Isus îl folosește pentru
+lumea înnoită, iar Pavel pentru nașterea din nou a omului (Tit 3:5).
+
+@G0509 G0313
+Ἄνωθεν înseamnă și „de sus”, și „din nou”. În discuția cu Nicodim, Isus spune
+că omul trebuie să fie născut ἄνωθεν, iar Nicodim înțelege „din nou” (încă o
+dată din mama lui). Isus se gândea și la „de sus”: o naștere care vine de la
+Dumnezeu.
+
+@G4716 G4717
+Σταυρός era la început un țăruș. Romanii foloseau crucea ca pedeapsă pentru
+sclavi și răsculați: era cea mai rușinoasă moarte, atât de rușinoasă încât
+oamenii educați evitau să vorbească despre ea. Condamnatul își ducea singur
+bârna transversală până la locul execuției.
+
+@G4647
+Un țăruș ascuțit sau un spin. Pavel își numește așa suferința: un „țepuș în
+carne”. Ce era exact nu știm (o boală, o slăbiciune la ochi, persecuții); se
+știe doar că durea și nu i-a fost luat.
+
+@G3862
+παρά („lângă, mai departe”) + δίδωμι („a da”): ce se dă din mână în mână,
+transmis de la o generație la alta. Isus critică tradițiile oamenilor care
+anulau porunca lui Dumnezeu, iar Pavel laudă tradiția apostolică primită de
+la Domnul.
+
+@G3551
+Νόμος însemna obicei, lege, rânduială. Septuaginta l-a ales pentru ebraicul
+תּוֹרָה, care înseamnă mai larg „învățătură, îndrumare”. De aceea, când Noul
+Testament spune „Legea”, adesea se gândește la toată Tora, adică la cele cinci
+cărți ale lui Moise.
+
+@G1242
+În greaca obișnuită, διαθήκη era testamentul, ultima voință a cuiva. Septuaginta
+l-a ales pentru ebraicul בְּרִית, „legământ”, probabil pentru că arăta că
+Dumnezeu e Cel care stabilește condițiile. Evrei 9:16-17 se joacă cu ambele
+sensuri: un testament intră în vigoare abia după moartea celui care l-a făcut.
+
+@G3709 G2372
+Greaca are două cuvinte pentru mânie. Θυμός e izbucnirea, mânia care se
+aprinde repede și trece. Ὀργή e mânia statornică, o atitudine. Mânia lui
+Dumnezeu e de obicei ὀργή: nu o criză de nervi, ci împotrivirea Lui fermă față
+de rău.
+
+@G0968
+Βῆμα era o platformă ridicată, cu trepte, de pe care vorbeau oratorii sau
+judecau magistrații. La Corint se păstrează încă bema unde Pavel a fost dus
+înaintea lui Galion (Fapte 18:12). „Scaunul de judecată al lui Hristos” are
+această imagine.
+
+@G1994
+Literal „a se întoarce”, a face cale întoarsă, un verb de mișcare. Ca și
+ebraicul שׁוּב, înseamnă convertirea: omul care se întoarce spre Dumnezeu de
+pe drumul pe care mergea.
+
+@G3670 G3671
+ὁμοῦ („împreună, la fel”) + λέγω („a spune”): „a spune același lucru”, a fi
+de acord cu cineva. A-ți mărturisi păcatele înseamnă a spune despre ele ce spune
+Dumnezeu, iar a-L mărturisi pe Isus înseamnă a spune public „sunt de acord că El
+este Domnul”.
+
+@G4352
+Se explică de obicei din πρός („spre”) + κυνέω („a săruta”): a trimite o
+sărutare spre cineva, un gest de închinare. În practică era gestul de a cădea
+cu fața la pământ înaintea unui rege sau a unui zeu. Închinarea e întâi o
+atitudine a trupului: plecarea înaintea celui mai mare.
+
+@G3000 G2999
+Λατρεύω însemna la început a sluji pentru plată, ca argat. În Biblie e slujirea
+adusă lui Dumnezeu, mai ales prin închinare. Pavel spune că închinarea
+adevărată e întreaga viață oferită lui Dumnezeu (Romani 12:1).
+
+@G3009 G3008
+λαός („popor”) + ἔργον („lucrare”): o lucrare făcută pentru popor. La
+Atena, cetățenii bogați plăteau din banii lor lucrări publice, de exemplu o
+corabie sau un cor. Septuaginta l-a folosit pentru slujba preoților la Templu.
+De aici vine „liturghie”.
+
+@G3618 G3619
+Οἰκοδομέω înseamnă „a construi o casă”. Pavel îl folosește pentru creșterea
+Bisericii și a credinței: fiecare cuvânt și faptă fie zidește, fie dărâmă.
+„Să se facă toate spre zidire” (1 Corinteni 14:26).
+
+@G1932 G1933
+Ἐπιείκεια era atitudinea omului care nu-și cere dreptul până la ultima literă:
+îngăduința, înțelegerea care trece peste litera legii din bunătate. Grecii o
+lăudau la judecători și conducători.
+
+@G4997 G4998
+σῶς („sănătos, întreg”) + φρήν („minte”): „minte sănătoasă”. Pentru greci era
+una dintre virtuțile principale: cumpătarea, stăpânirea de sine, judecata
+limpede care nu se lasă dusă de patimi.
+
+@G1466
+ἐν („în”) + κράτος („putere”): a ține puterea în mână, stăpânirea de sine.
+Atletul care se antrenează „se înfrânează în toate” (1 Corinteni 9:25).
+
+@G3525
+Literal „a fi treaz”, a nu fi beat de vin. De aici, a avea mintea limpede, a
+nu te lăsa amețit de nimic: „fiți treji și vegheați” (1 Petru 5:8).
+
+@G1127
+Γρηγορέω e „a sta treaz”, a nu adormi, ca străjerul de noapte. Isus îl folosește
+în pilde despre venirea Lui: slugile trebuie să fie treze când vine stăpânul.
+
+@G3309
+Μεριμνάω e grija care te frământă și te sfâșie. Unii îl leagă de μερίζω, „a
+împărți”: o minte împărțită în toate direcțiile. Legătura nu e sigură, dar
+imaginea se potrivește: îngrijorarea trage omul în toate părțile.
+
+@G4043 G0391
+Literal „a umbla, a se plimba”. Ca și ebraicul הָלַךְ, în Biblie înseamnă felul
+de a trăi: „a umbla în lumină”, „a umbla după Duhul”. Viața e un drum pe care
+mergi pas cu pas.
+
+@G3598
+Ὁδός e drumul, calea. Isus se numește „Calea”, iar primii creștini erau
+numiți „cei de pe Calea aceasta” (Fapte 9:2). Credința era un drum de urmat,
+nu doar o învățătură.
+
+@G2218
+Jugul era bârna de lemn pusă pe gâtul a doi boi ca să tragă împreună. Rabinii
+vorbeau despre „jugul Legii”, adică supunerea față de poruncile ei. Isus spune
+„jugul Meu este bun și sarcina Mea ușoară”.
+
+@G2219
+Aluatul era o bucată din aluatul vechi, lăsată să fermenteze și pusă în aluatul
+nou. Puțin aluat dospește toată plămădeala, iar asta e imaginea a ceva care se
+răspândește încet: de obicei răul („aluatul fariseilor”), dar o dată și
+Împărăția (Matei 13:33).
+
+@G0217
+Sarea păstra mâncarea de stricăciune și îi dădea gust. Era și semnul
+legămintelor („legământ de sare”, trainic). Sarea „care își pierde gustul” era
+probabil sarea nepurificată, de pe malul Mării Moarte, amestecată cu alte
+minerale: când sarea se dizolva, rămânea doar praful fără gust.
+
+@G1967
+Cuvântul tradus „de toate zilele” din Tatăl nostru („pâinea noastră cea de toate
+zilele”) nu apare nicăieri altundeva în literatura greacă de dinainte. Sensul
+exact nu e sigur: „pentru ziua de azi”, „pentru ziua de mâine” sau „cea
+trebuincioasă pentru a trăi”.
+
+@G3439
+μόνος („singur”) + γένος („neam, fel”): „singurul de felul lui”, unic. Isaac e
+numit așa, deși Avraam mai avea un fiu, Ismael: era fiul unic al promisiunii.
+Traducerea „singurul născut” pune accentul pe naștere; cuvântul accentuează mai
+ales unicitatea.
+
+@G4416
+„Întâiul născut” avea în familie drepturi speciale: parte dublă de moștenire,
+autoritate, binecuvântarea tatălui. Când Pavel spune că Isus e „cel întâi născut
+din toată zidirea”, vorbește despre rang și întâietate, nu despre faptul că a
+fost creat.
+
+@G0747
+ἀρχή („început”) + ἄγω („a conduce”): cel care merge în frunte și deschide
+drumul. Era folosit pentru întemeietorul unei cetăți sau al unui neam și pentru
+căpetenia unei armate. Isus e cel care merge înaintea noastră pe drum.
+
+@G4274
+Alergătorul trimis înainte, cercetașul care pregătea drumul unei armate. Isus a
+intrat în cer „ca înainte-mergător pentru noi” (Evrei 6:20): unde a ajuns El,
+vom ajunge și noi.
+
+@G3316
+Μεσίτης e omul aflat la mijloc, intermediarul. În afaceri, era cel care
+încheia un contract între două părți sau garanta pentru el. Isus e
+„Mijlocitorul” dintre Dumnezeu și oameni.
+
+@G1450
+Ἔγγυος era garantul, chezașul: cel care răspundea cu averea sau cu persoana
+lui pentru datoria altuia. Isus e „chezașul unui legământ mai bun” (Evrei
+7:22).
+
+@G2837
+Literal „a adormi”. Creștinii spuneau despre cei morți în credință că „au
+adormit”, pentru că așteptau învierea. De aici vine cuvântul „cimitir”
+(κοιμητήριον): „dormitor”.
+
+@G1588 G1586 G1589
+Ἐκλέγω: ἐκ („din”) + λέγω („a aduna, a alege”): a alege din mai mulți. Cei
+„aleși” sunt cei pe care Dumnezeu i-a luat dintre ceilalți pentru El, ca pe
+Israel odinioară, nu pentru merite, ci din dragoste.
+
+@G2564 G2822 G2821
+Καλέω înseamnă „a chema” pe nume, a invita (ca la un ospăț) sau a numi. În
+Biblie chemarea lui Dumnezeu e invitația Lui personală, iar „cei chemați” sunt
+cei care au răspuns.
+
+@G0646
+Era termenul pentru o răscoală, o defecțiune politică sau militară: soldații
+care trec la dușman. În Biblie înseamnă lepădarea de Dumnezeu, revolta
+împotriva Lui.
+
+@G0720
+A spune „nu”, a refuza, a tăgădui, ca Petru: „Nu-L cunosc pe omul acesta”. Opusul
+lui „a mărturisi”. „Să se lepede de sine” înseamnă a spune „nu” propriei voințe.
+
+@G5257
+Se explică adesea ca ὑπό („sub”) + ἐρέτης („vâslaș”): vâslașul de pe banca de
+jos a unei corăbii de război. Etimologia e discutată, iar în vremea Noului
+Testament cuvântul însemna simplu „slujitor, ajutor, aprod”.
+
+@G3625
+Literal „cea locuită”: lumea locuită, cunoscută. În vremea Noului Testament,
+pentru un roman, însemna practic Imperiul Roman. „Să se înscrie toată lumea”
+(Luca 2:1) se referă la Imperiu.
+
+@G1484
+Ἔθνος e un neam, un popor. Ca și ebraicul גּוֹיִם, la plural înseamnă
+„neamurile”, adică popoarele care nu sunt Israel. De aceea Cornilescu îl traduce
+adesea „păgâni”.
+
+@G3793
+Mulțimea, gloata, oamenii simpli, nu conducătorii. Evangheliile arată des
+„norodul” care Îl urma pe Isus, de multe ori în contrast cu căpeteniile care Îl
+respingeau.
+
+@G4892
+συν („împreună”) + ἕδρα („scaun”): „cei care stau împreună”. Era consiliul
+suprem al evreilor din Ierusalim, cu 71 de membri (preoți, bătrâni, cărturari),
+condus de marele preot. Judeca problemele religioase și o parte din cele civile.
+
+@G5007
+Talantul nu era o monedă, ci o greutate de vreo 26–34 kg, de argint sau aur. Un
+talant de argint făcea cât salariul unui muncitor pe aproape 20 de ani. Datoria
+de 10.000 de talanți din pilda lui Isus era o sumă imposibilă de plătit. De
+aici vine cuvântul „talent”.
+
+@G1220
+Dinarul era moneda romană de argint: plata obișnuită pentru o zi de muncă a
+unui lucrător la câmp (Matei 20:2).
+
+@G3016 G2835
+Leptonul era cea mai mică monedă de aramă în circulație, iar doi lepta făceau un
+codrant, cam a 64-a parte dintr-un dinar. Văduva a dat doi lepta: aproape
+nimic, dar tot ce avea.
+
+@G4715 G1323
+Didrahma era taxa anuală pentru Templu, plătită de fiecare evreu bărbat. Un
+statir făcea cât două didrahme: exact taxa pentru doi oameni, pe care Petru a
+găsit-o în gura peștelui (Matei 17:27).
+
+@G3419
+Din μιμνῄσκω, „a-și aminti”: monument, loc de aducere aminte. Mormintele
+evreiești din vremea lui Isus erau adesea peșteri săpate în stâncă, închise cu
+o piatră mare și rotundă.
+
+@G2859
+Sânul, pieptul, dar și locul de lângă cineva la masă. La ospețe se stătea
+întins pe o parte, așa că cel de lângă tine îți era „la sân”. Ioan stătea
+„la sânul lui Isus” la Cină, iar „sânul lui Avraam” înseamnă locul de onoare
+lângă Avraam la ospățul ceresc.
+
+@G2776
+Capul era partea cea mai înaltă și mai importantă a trupului. Pavel îl
+folosește pentru Hristos în legătură cu Biserica: Cel care o conduce, dar și
+izvorul vieții și creșterii ei.
+
+@G0139
+Αἵρεσις vine de la αἱρέω, „a alege”: o alegere, apoi o școală de gândire, un
+partid (fariseii, saducheii). Abia mai târziu a ajuns să însemne „erezie”, o
+dezbinare din pricina unei învățături greșite.
+
+@G4978
+Σχίσμα e ruptura dintr-o haină (peticul nou care rupe haina veche). Apoi,
+ruptura dintr-un grup de oameni: dezbinarea.
+
+@G5479 G5463
+Χαρά, „bucurie”, e din aceeași familie cu χάρις, „har”: harul e ce aduce
+bucurie. Χαῖρε („bucură-te”) era salutul obișnuit al grecilor, cam ca „bună
+ziua”. Așa o salută îngerul pe Maria.
+
+@G0021 G0020
+Nu e o bucurie obișnuită, ci una care izbucnește și se vede: a sălta, a striga
+de bucurie. În Septuaginta descrie adesea bucuria plină de laudă înaintea lui
+Dumnezeu. Pruncul a „săltat de bucurie” în pântecele Elisabetei (Luca 1:44).
+
+@G4335
+Rugăciunea, dar și locul de rugăciune. În Filipi, unde nu era sinagogă, Pavel a
+căutat „locul de rugăciune” de lângă râu (Fapte 16:13).
+
+@G1654
+Din ἔλεος, „milă”: la început, „milostivire”, apoi fapta concretă a milei:
+darul pentru săraci, „milostenia”. La evrei, a da săracilor era o datorie
+religioasă, legată de dreptate.
+
+@G3408
+Plata pe care o primea un lucrător pentru munca lui. Isus vorbește despre
+„răsplata” de la Tatăl, dar pilda lucrătorilor din vie arată că ea e mai mult
+un dar decât o plată meritată.
+
+@G3126
+Cuvânt aramaic pentru avere, bani, posesiuni. Probabil vine dintr-o rădăcină
+care înseamnă „ce e sigur, de încredere”: averea în care îți pui încrederea.
+Isus o prezintă ca pe un stăpân rival lui Dumnezeu.
+
+@G4103
+Familia lui πίστις: cel care e de încredere, credincios, pe cuvântul căruia te
+poți bizui. Dumnezeu e πιστός pentru că își ține promisiunile, iar robul bun e
+„credincios” pentru că face ce i s-a încredințat.
+
+@G0721 G0286
+Mielul era animalul de jertfă cel mai obișnuit, mai ales la Paști. Ioan
+Botezătorul Îl numește pe Isus „Mielul lui Dumnezeu” (ἀμνός). În Apocalipsa,
+Mielul (ἀρνίον) e cel care stă pe tron, „junghiat”, dar viu.
+
+@G1404
+Δράκων era un șarpe uriaș, un monstru. În Septuaginta traduce numele
+monștrilor mării, ca leviatanul. În Apocalipsa e „șarpele cel vechi”, diavolul,
+legat de șarpele din Eden.
+
+@G2342
+„Fiară sălbatică”, spre deosebire de animalele domestice. În Daniel și
+Apocalipsa, fiarele sunt imagini ale imperiilor și ale puterilor care se ridică
+împotriva lui Dumnezeu.
+
+@G0987 G0988
+Probabil βλάπτω („a vătăma”) + φήμη („vorbă, faimă”): vorba care vatămă
+reputația cuiva. Despre oameni înseamnă calomnie, iar despre Dumnezeu, a-L
+vorbi de rău, a-I lua slava.
+
+@G1690
+Cuvântul descria sforăitul unui cal nervos: o emoție puternică, un fel de
+indignare care se aude. Isus „S-a înfiorat” (Ioan 11:33, 38) la mormântul lui
+Lazăr: era o tulburare adâncă, aproape mânie, în fața morții.
+
+@G2727
+κατά („în jos”) + ἠχέω („a suna”): „a face să răsune”, a spune ceva cu glas
+tare ca să intre în urechile cuiva. De aici „a învăța prin viu grai” și
+„catehism”.
+
+@G3833
+πᾶς („tot”) + ὅπλον („armă”): echipamentul complet al unui soldat greu
+înarmat: coif, platoșă, scut, sabie, încălțăminte. Pavel le ia pe rând în
+Efeseni 6.
+
+@G2375
+Θυρεός vine de la θύρα, „ușă”: scutul mare și dreptunghiular al soldatului
+roman, cât o ușă, care îl acoperea aproape în întregime. Era îmbrăcat în piele,
+care putea opri săgețile aprinse, iar soldații puteau face din scuturi un zid
+compact.
+
+@G0346
+κεφάλαιον („punct principal, sumă”) + ἀνά („din nou”): a aduna la un loc, a
+face suma, a rezuma. Pavel spune că Dumnezeu va „uni” (aduna sub un singur cap) toate lucrurile în
+Hristos (Efeseni 1:10).
+
+# ===================== EBRAICĂ / ARAMAICĂ (Vechiul Testament) =====================
+
+@H2398 H2399 H2400
+Sensul concret e „a rata, a nu nimeri”. Prăștiașii lui Beniamin „puteau să
+ochească un fir de păr și nu dădeau greș” (Judecători 20:16): „nu dădeau greș”
+e chiar acest verb. Păcatul e, ca imagine, ratarea țintei: omul a fost făcut
+pentru o țintă (Dumnezeu și binele) și trage pe alături. Nu e doar încălcarea
+unei reguli, ci ratarea propriului rost.
+
+@H2403b
+Același cuvânt înseamnă „păcat” și „jertfă pentru păcat”. Pentru evreu,
+legătura era firească: jertfa purta numele lucrului pe care îl îndepărta. Ea
+curățea nu doar omul, ci și Cortul de necurăția adusă de păcatele poporului.
+
+@H2617a
+Nu are echivalent într-un singur cuvânt, nici în română, nici în engleză. E
+bunătatea care izvorăște dintr-o legătură (familie, prietenie, legământ) și
+care rămâne fidelă și când celălalt nu merită. Apare des alături de „adevăr,
+credincioșie” (אֱמֶת). Cornilescu îl traduce când „bunătate”, când „îndurare”,
+când „milă”, așa că în română nu se vede că e același cuvânt-cheie.
+
+@H7965
+Rădăcina שׁלם înseamnă „a fi întreg, complet”. Verbul înrudit înseamnă și „a
+despăgubi, a da înapoi”, adică a reface întregul. Șalom nu e doar lipsa
+războiului, ci plinătatea: sănătate, liniște, relații în ordine, nimic lipsă.
+Salutul obișnuit era o întrebare despre șalomul celuilalt („este sănătos?”).
+
+@H7999a H8003
+„A fi întreg, desăvârșit”, și de aici „a plăti înapoi, a despăgubi”, adică a
+reface ce lipsea. Hoțul trebuia „să dea înapoi” (Exod 22:3) ca să fie refăcută
+întregimea. Din aceeași rădăcină vin șalom („pace”) și numele Ierusalim și
+Solomon.
+
+@H8002
+Jertfa de mulțumire (sau „de pace”) era jertfa la care se mânca împreună: o
+parte se ardea pe altar, o parte o primeau preoții și restul îl mânca cel care
+aducea jertfa, cu familia lui, înaintea Domnului. Era o masă a părtășiei cu
+Dumnezeu.
+
+@H3519 H3513 H3515
+Rădăcina כבד înseamnă „a fi greu”. Eli a murit căzând de pe scaun „căci era
+om bătrân și greu” (1 Samuel 4:18). „Slava” cuiva era greutatea lui:
+importanța, averea, onoarea. „Cinstește pe tatăl tău” e literal „dă-i
+greutate”. A-L slăvi pe Dumnezeu înseamnă a-I da greutatea cuvenită.
+
+@H6918 H6942 H6944
+După felul în care e folosit, sensul de bază e „pus deoparte, deosebit”: un
+lucru sau un om scos din folosința obișnuită și dat lui Dumnezeu (uneltele
+Cortului, Sabatul, preoții). „Sfânt” înseamnă întâi apartenență: ce e sfânt
+Îi aparține lui Dumnezeu. Dumnezeu e sfânt pentru că e cu totul altfel decât
+tot ce e creat. Etimologia rădăcinii nu e sigură.
+
+@H1285
+Un legământ nu se „făcea”, ci se „tăia”: expresia ebraică e „a tăia un
+legământ”. La încheiere se despicau animale, iar părțile treceau printre
+bucăți, ca semn că, dacă își calcă cuvântul, să pățească la fel (Ieremia
+34:18). În Geneza 15, printre bucăți trece numai Dumnezeu: El își ia asupra
+Lui toată greutatea jurământului. Legământul nu era un contract, ci o legătură
+pe viață și pe moarte.
+
+@H1350a H1353
+Go'el era ruda cea mai apropiată, cu datorii precise față de familie: să
+răscumpere pământul vândut de o rudă săracă, să răscumpere ruda vândută ca
+rob, să ia apărarea sângelui vărsat („răzbunătorul sângelui” e tot go'el).
+Boaz e go'el pentru Rut. Când Dumnezeu se numește „Răscumpărătorul” lui
+Israel, se numește ruda lui cea mai apropiată, care are dreptul și datoria să-l
+scoată din necaz.
+
+@H7725
+Un verb de mișcare foarte obișnuit: a te întoarce din drum, a veni înapoi
+acasă. Profeții îl folosesc pentru pocăință („Întoarce-te, Israele!”), iar
+același verb descrie și abaterea, și revenirea. Pocăința e deci, literal, o
+schimbare de drum, nu doar un sentiment de remușcare.
+
+@H0530
+Rădăcina אמן înseamnă „a fi ferm, stabil, de nădejde”. În lupta cu Amalec,
+mâinile lui Moise, sprijinite de Aaron și Hur, „au rămas întinse până la
+asfințitul soarelui” (Exod 17:12): literal, au fost emunah, stabile. Credința
+biblică are această formă: fermitatea de a te ține de Dumnezeu până la capăt,
+nu doar a accepta ceva ca adevărat.
+
+@H0539 H0543
+Rădăcina אמן înseamnă „a fi ferm, a sprijini”. Verbul descrie doica care
+poartă un copil, stâlpii unei uși și un țăruș înfipt „într-un loc tare”
+(Isaia 22:23). „A crede” (forma he'emin) înseamnă a te sprijini pe cineva ca pe
+ceva solid. Tot de aici vine „amin”: „e sigur, așa este”.
+
+@H0571
+Din aceeași rădăcină cu „amin”: ce e ferm, de încredere. Adevărul nu e doar o
+afirmație corectă, ci ceva pe care te poți bizui, la fel ca un om „al
+adevărului”, care își ține cuvântul. De aceea înseamnă și „credincioșie”.
+
+@H3722a H3724a
+E legat de kofer, „prețul de răscumpărare”, și de kaporet, „capacul
+ispășirii”. Imaginea exactă e discutată. Unii o leagă de „a acoperi” (Noe
+acoperă corabia cu smoală cu un verb asemănător), alții de „a șterge, a
+curăța”, ca verbul akkadian înrudit, iar alții de „a plăti prețul unei vieți”.
+Toate trei duc la aceeași idee: vina e îndepărtată, ca omul să poată sta iar
+înaintea lui Dumnezeu. De aici vine Iom Kipur, Ziua Ispășirii.
+
+@H3727
+Capacul de aur curat de pe chivotul legământului, cu doi heruvimi deasupra.
+De acolo vorbea Dumnezeu cu Moise, iar în Ziua Ispășirii marele preot stropea
+pe el sângele jertfei. Numele vine de la כִּפֶּר, „a face ispășire”. Locul unde
+Legea era acoperită de sânge era chiar locul întâlnirii cu Dumnezeu.
+
+@H8451
+Cei mai mulți cercetători o leagă de verbul יָרָה, care înseamnă „a arunca, a
+trage (cu arcul)” și „a arăta cu mâna, a îndruma”. Tora e deci, literal,
+îndrumarea, direcția arătată. Pentru evreu nu era în primul rând un cod
+juridic, ci îndrumarea unui părinte: în Proverbe 1:8, sfatul mamei e tot
+„tora”.
+
+@H0120 H0127
+Adam (om) și adamah (pământ) sunt jocul de cuvinte din Geneza 2: omul e făcut
+din țărâna pământului și e numit după ea. Ambele sunt înrudite și cu adom,
+„roșu”, culoarea pământului. Omul e „pământeanul”, legat de pământul din care
+a fost luat și la care se întoarce.
+
+@H0430
+Forma e de plural (-im), dar când e vorba de Dumnezeul lui Israel e folosită
+cu verbe la singular: „La început Dumnezeu a făcut” (verbul e la singular).
+Pluralul arată probabil măreția și plinătatea, „pluralul de majestate”. Același
+cuvânt, cu verbe la plural, înseamnă „dumnezei”, zeii neamurilor.
+
+@H0410
+„El” e cuvântul semitic vechi pentru „Dumnezeu”, folosit și de alte popoare
+din Canaan. Apare în multe nume: Israel, Samuel, Daniel, Mihail. Se leagă
+probabil de ideea de putere. În Biblie e folosit des în expresii: „El Șadai”,
+„El Elion” (Dumnezeul Preaînalt).
+
+@H0136
+Literal „Domnii mei”, o formă de respect folosită numai pentru Dumnezeu. Din
+evlavie, evreii au început să citească „Adonai” ori de câte ori apărea în text
+numele YHWH, ca să nu-l rostească. De aceea Septuaginta pune „Kyrios” (Domnul),
+iar traducerile românești pun „Domnul”.
+
+@H3068 H3069
+Numele propriu al Dumnezeului lui Israel, scris cu patru consoane (YHWH). E
+legat de verbul „a fi”: la rugul aprins, Dumnezeu spune „Eu sunt Cel ce sunt”
+(Exod 3:14). Numele spune că El este, că e mereu prezent și credincios. Din
+respect, evreii n-au mai rostit numele și citeau în loc „Adonai”, „Domnul”.
+„Iehova” e o formă greșită, rezultată din amestecul consoanelor YHWH cu
+vocalele lui Adonai. Pronunția cea mai probabilă e „Iahve”.
+
+@H3050
+Forma scurtă a numelui YHWH, folosită mai ales în psalmi și poezie. O auzim în
+„Aleluia” (hallelu-Iah, „lăudați pe Iah”) și în multe nume: Ilie (Eli-iahu,
+„Dumnezeul meu e Iah”), Isaia, Ieremia.
+
+@H7706
+Sensul exact al lui Șadai nu e sigur. Septuaginta și tradiția au înțeles „Cel
+Atotputernic”. Unii îl leagă de un cuvânt pentru „munte” („Cel de pe munte”),
+alții de „sân”, „Cel care hrănește”. E numele cu care Dumnezeu s-a făcut
+cunoscut lui Avraam (Exod 6:3).
+
+@H5945b
+Din verbul „a se sui”: „Cel de sus, Cel mai înalt”. Era un titlu folosit și
+pentru zeul suprem al altor popoare, dar în Biblie îl arată pe Dumnezeul lui
+Israel ca stăpân peste toți și peste tot. Melhisedec era „preot al Dumnezeului
+Celui Preaînalt” (El Elion).
+
+@H6635b H6635a
+Țava înseamnă „oștire, armată”. „Domnul oștirilor” (YHWH Țevaot) îl arată pe
+Dumnezeu ca pe comandantul tuturor oștirilor: îngerii, stelele (oștirea
+cerului) și oștile lui Israel. E un titlu de putere și de victorie. În Noul
+Testament e păstrat ca „Sabaot”.
+
+@H5315
+Sensul concret e „gât, gâtlej”, locul pe unde respiri și înghiți (Iona 2:5:
+„apele m-au acoperit până la gât”, literal „până la nefeș”). De aici „suflare”,
+„viață”, „ființă vie”. Omul nu are un nefeș, ci este un nefeș viu (Geneza
+2:7). Nu e o parte nevăzută a omului, ci omul viu, cu foamea, setea și
+dorințele lui.
+
+@H7307
+Același cuvânt înseamnă „vânt”, „suflare” și „duh”. La creație, „Duhul lui
+Dumnezeu se mișca pe deasupra apelor”. În valea oaselor uscate (Ezechiel 37),
+cuvântul trece de la „vânt” la „suflare” și la „Duhul” Domnului. Duhul e
+suflarea de viață care vine de la Dumnezeu.
+
+@H3820a H3824
+Inima era centrul întregului om: gânduri, voință, hotărâri, nu doar
+sentimente. Ebraica nu are un cuvânt separat pentru „minte”, iar „a vorbi în
+inima sa” înseamnă a gândi. „O inimă nouă” înseamnă un om nou pe dinăuntru, cu
+alte gânduri și altă voință.
+
+@H1320
+Carnea, trupul, dar și omul în slăbiciunea și trecerea lui: „orice făptură
+(literal: orice carne) este ca iarba”. „Os din oasele mele și carne din carnea
+mea” înseamnă rudenie apropiată. Carnea nu e rea în sine, ci fragilă.
+
+@H3629
+Rinichii erau socotiți locul cel mai ascuns al omului, sediul sentimentelor și
+al gândurilor tainice. De aceea Dumnezeu „cercetează inimile și rărunchii”
+(Ieremia 17:10): vede tot ce e mai adânc în om.
+
+@H4578
+Măruntaiele erau locul emoțiilor puternice: mila, durerea, dorul. „Mi se
+zbuciumă măruntaiele” înseamnă o emoție adâncă, sfâșietoare.
+
+@H7356b H7358 H7355 H7349
+Aceeași rădăcină ca rehem, „pântece, uter”. Mila lui Dumnezeu e, ca imagine,
+dragostea unei mame pentru copilul pe care l-a purtat în pântece. „Poate o
+femeie să uite copilul pe care-l alăptează?” (Isaia 49:15). Este o milă
+lăuntrică, din adânc, nu o simplă compasiune.
+
+@H0639
+Sensul concret e „nas, nări”. Pentru că omul mânios respiră greu pe nas și i se
+înroșește fața, nasul a devenit cuvântul pentru „mânie”. „S-a aprins mânia
+Domnului” e literal „s-a aprins nasul Domnului”.
+
+@H0750
+„Încet la mânie” e literal „lung de nări”: nasul nu se aprinde repede. E una
+dintre descrierile lui Dumnezeu din Exod 34:6, repetată de multe ori în Biblie:
+un Dumnezeu care are răbdare mult timp înainte să se mânie.
+
+@H2734
+Sensul de bază e „a arde, a se aprinde”. Folosit aproape mereu pentru mânie:
+„s-a aprins (mânia)”. Mânia e văzută ca un foc care se aprinde înăuntru.
+
+@H5771
+Rădăcina are probabil sensul „a îndoi, a strâmba”: vina e o strâmbătate, ceva
+sucit. Cuvântul cuprinde păcatul, vina pe care o atrage și pedeapsa care
+urmează, toate trei. Cain spune: „Pedeapsa (avon) mea e prea mare”.
+
+@H6588 H6586
+Pesha nu e o greșeală oarecare, ci o răzvrătire: cuvântul era folosit pentru
+un vasal care se ridică împotriva stăpânului sau un popor care rupe un tratat
+(2 Împărați 8:20, Edomul „s-a răsculat”). Păcatul e, ca imagine, o răscoală
+împotriva Împăratului.
+
+@H7563
+„Cel vinovat”, mai ales în sens juridic: cel găsit vinovat la judecată. Opusul
+lui țadik, „cel drept, nevinovat”. În Psalmi, „cel rău” e omul care trăiește
+ca și cum n-ar exista Dumnezeu și asuprește pe cei slabi.
+
+@H6662 H6664 H6666 H6663
+Țedek înseamnă ce e drept, ce corespunde normei corecte, ca „cântare drepte” și
+„greutăți drepte” la piață (Levitic 19:36). Cel drept (țadik) trăiește în
+acord cu legământul și cu ceilalți. Țedaka e și fapta dreaptă, inclusiv
+ajutorul pentru săraci: în ebraica de mai târziu, țedaka înseamnă chiar
+„milostenie”.
+
+@H4941
+Mișpat e decizia judecătorului și, mai larg, dreptatea făcută. Mai ales
+dreptatea pentru cei slabi: văduva, orfanul, străinul. Profeții cer ca
+„dreptatea să curgă ca apele” (Amos 5:24). Mai înseamnă și „rânduială,
+obicei”: felul cum se fac lucrurile drept.
+
+@H3467 H3444 H3468 H8668
+„A mântui, a salva” din primejdie, mai ales din mâna dușmanilor. Rădăcina e
+legată adesea de ideea de „a fi larg”, adică a scoate pe cineva din
+strâmtoare la loc larg, deși legătura nu e sigură. Din această rădăcină vin
+numele Iosua, Isaia, Osea și Ieșua (Isus): „Domnul mântuiește”.
+
+@H6299
+„A răscumpăra” prin plata unui preț: întâiul născut, un rob sau un animal. Când
+Dumnezeu „a răscumpărat” Israelul din Egipt, imaginea e a celui care plătește
+pentru eliberarea unui sclav, deși acolo prețul a fost puterea Lui.
+
+@H0982
+„A se încrede, a fi în siguranță”. Imaginea e a celui care se sprijină cu
+toată greutatea pe ceva și se simte în siguranță. Profeții avertizează:
+ai grijă pe ce te sprijini, pe Egipt, pe ziduri, pe idoli sau pe Dumnezeu.
+
+@H2620
+„A se adăposti, a se ascunde la loc sigur”, ca puii sub aripile mamei sau ca
+fugarul într-o stâncă. „Mă adăpostesc la umbra aripilor Tale” (Psalmul 57:1).
+
+@H6960a H8615b H8615a
+Rădăcina are sensul de „a întinde, a încorda”, ca o frânghie întinsă. Tikva
+înseamnă și „nădejde”, și „funie”: funia stacojie pe care Rahav a legat-o la
+fereastră (Iosua 2:18) e tot tikva. A nădăjdui înseamnă a aștepta încordat,
+ținând strâns funia.
+
+@H3176
+„A aștepta cu răbdare”, cu încredere că ce aștepți va veni. Noe „a mai așteptat
+alte șapte zile” după porumbel. E așteptarea liniștită, nu neliniștea.
+
+@H1697 H1696
+Davar înseamnă și „cuvânt”, și „lucru, faptă, întâmplare”. Pentru evreu,
+cuvântul și fapta erau legate: cuvântul lui Dumnezeu face ce spune. „Cuvintele
+lui Solomon” (Dibrei Șlomo) înseamnă faptele lui, istoria lui. Cartea
+Cronicilor se numește în ebraică „Cuvintele zilelor”.
+
+@H8085
+„A auzi” și „a asculta (de)” sunt același verb. În ebraică, cine a auzit cu
+adevărat a și făcut. Mărturisirea de credință a lui Israel începe cu acest
+verb: „Ascultă (Șema), Israele: Domnul Dumnezeul nostru este singurul Domn”
+(Deuteronom 6:4).
+
+@H3045
+Nu doar a ști ceva în minte, ci a cunoaște din experiență, din apropiere. De
+aceea același verb descrie și unirea dintre soț și soție („Adam a cunoscut pe
+Eva”). Când Dumnezeu „cunoaște” pe cineva, înseamnă că îl are aproape, că i-a
+dat atenție.
+
+@H2142 H2143
+„A-și aduce aminte” nu înseamnă doar a-ți reaminti, ci a acționa în baza
+amintirii. Când „Dumnezeu Și-a adus aminte de Noe”, a făcut să scadă apele.
+Când Israel e chemat să-și amintească de Sabat, e chemat să-l țină.
+
+@H1288 H1293
+Același cuvânt e folosit pentru „a binecuvânta” și „a îngenunchea”, iar berekh
+înseamnă „genunchi”. Legătura dintre ele e discutată. Binecuvântarea lui
+Dumnezeu e puterea Lui care dă viață, rod și belșug. Când omul Îl binecuvântează
+pe Dumnezeu, Îl laudă, recunoscând că de la El vine totul.
+
+@H1984b H8416
+Hallel înseamnă „a lăuda, a se lăuda cu”, a vorbi tare despre măreția cuiva.
+De aici vine „Aleluia” (hallelu-Iah, „lăudați pe Iah”). Cartea Psalmilor se
+numește în ebraică „Tehilim”, adică „Laude”.
+
+@H3034 H8426
+Iada înseamnă „a lăuda” și „a mărturisi” în același timp: a recunoaște public
+ce a făcut Dumnezeu, sau ce ai greșit tu. Toda e jertfa de mulțumire și cântarea
+de mulțumire. Numele Iuda vine din aceeași rădăcină: „lăudat”.
+
+@H7812
+Gestul de a se pleca până la pământ, cu fața în jos, înaintea unui rege sau a
+lui Dumnezeu. Închinarea era întâi un gest al trupului care arăta supunere
+totală.
+
+@H5647 H5656 H5650
+Aceeași rădăcină înseamnă „a munci”, „a sluji” și „a se închina”. Adam e pus în
+grădină s-o lucreze, iar Israel e eliberat din Egipt ca să-I „slujească”
+Domnului. Ebed („robul, slujitorul”) putea fi un sclav sau un ministru al
+regelui. „Robul Domnului” era un titlu de onoare (Moise, David).
+
+@H5030
+Navi e cel care vorbește în numele lui Dumnezeu, purtătorul Lui de cuvânt.
+Despre Aaron, Dumnezeu spune că va fi „prorocul” lui Moise (Exod 7:1): va vorbi
+pentru el. Prorocul nu e întâi cel care prezice viitorul, ci cel care transmite
+ce spune Dumnezeu.
+
+@H7203a H2374
+Înainte de „proroc”, oamenii lui Dumnezeu se numeau „văzători” (1 Samuel 9:9):
+cei care văd ce alții nu văd, prin vedenii. Accentul cade pe faptul că primesc
+descoperirea, în timp ce „proroc” pune accentul pe transmiterea ei.
+
+@H3548
+Preotul era cel care stătea între Dumnezeu și popor: aducea jertfele, învăța
+Legea și binecuvânta poporul. În Israel, preoții erau din neamul lui Aaron și
+nu primeau pământ ca moștenire: Domnul era moștenirea lor.
+
+@H4899 H4886
+Mașiah înseamnă „cel uns”. Împăratul era uns cu untdelemn ca semn că Dumnezeu
+l-a ales și i-a dat Duhul. David nu voia să-l atingă pe Saul, pentru că era
+„unsul Domnului”. Profeții așteptau un Uns, un Împărat din neamul lui David. În
+greacă, același cuvânt e „Hristos”.
+
+@H8081
+Untdelemnul de măsline era hrană, lumină (în candele), medicament și cosmetic.
+Era folosit și la ungerea împăraților și preoților, ca semn al alegerii și al
+Duhului. Era și semnul belșugului și al bucuriei: „mi-ai uns capul cu
+untdelemn”.
+
+@H4908
+Din verbul șakhan, „a locui, a-și așeza cortul”. Cortul Întâlnirii era casa în
+care Dumnezeu locuia în mijlocul poporului, mutându-se odată cu el prin
+pustie. Din aceeași rădăcină vine cuvântul de mai târziu „Șekina”, prezența lui
+Dumnezeu.
+
+@H4150
+Din verbul „a fixa, a hotărî”: un loc sau un timp stabilit dinainte pentru o
+întâlnire. „Cortul Întâlnirii” e locul unde Dumnezeu își dăduse întâlnire cu
+poporul. Sărbătorile sunt „vremuri hotărâte”, întâlniri fixate de Dumnezeu.
+
+@H4720
+Din rădăcina „sfânt”: „locul pus deoparte”, sanctuarul. Locul unde Dumnezeu
+își face locuința în mijlocul poporului: întâi Cortul, apoi Templul.
+
+@H0727
+Aron înseamnă „ladă, cutie” (același cuvânt numește și sicriul lui Iosif în
+Egipt). Chivotul era o ladă de lemn de salcâm îmbrăcată în aur, în care stăteau
+tablele Legii. Era tronul nevăzut al lui Dumnezeu pe pământ.
+
+@H7133a H7126
+Korban vine din verbul karav, „a se apropia, a aduce aproape”. Jertfa e ceea
+ce aduci aproape de Dumnezeu și, prin ea, te apropii tu însuți. Isus menționează
+„Corban” (Marcu 7:11), un dar închinat Templului.
+
+@H5930a
+Din verbul „a se sui”: jertfa care „se suie” în întregime spre Dumnezeu, în fum,
+pentru că tot animalul se ardea pe altar. Nimic nu era păstrat pentru preot
+sau pentru cel care o aducea: era o dăruire totală.
+
+@H2077 H2076
+Zevah e jertfa adusă prin junghiere, adesea urmată de o masă comună. Din
+aceeași rădăcină vine mizbeah, „altarul”, locul de junghiere. Jertfa era
+deseori o masă la care Dumnezeu și oamenii „mâncau” împreună.
+
+@H0817
+Jertfa pentru vină se aducea când cineva luase ceva ce nu-i aparținea, lui
+Dumnezeu sau aproapelui. Pe lângă jertfă, trebuia să dea înapoi ce luase, plus
+a cincea parte. Era o jertfă a despăgubirii. Isaia 53:10 spune că Robul
+Domnului își va da viața ca „jertfă pentru vină” (așam).
+
+@H4503
+Minha însemna la început orice „dar” sau tribut dat unui stăpân (Iacov îi
+trimite Esaului o minha). În lege a devenit jertfa de mâncare, de obicei făină
+cu untdelemn și tămâie, un dar din rodul muncii.
+
+@H5262 H5258a
+Jertfa de băutură era vin turnat pe altar alături de alte jertfe. Pavel
+folosește imaginea despre sine: „sunt turnat ca o jertfă de băutură” (Filipeni
+2:17), adică viața lui e vărsată până la capăt.
+
+@H7004
+Tămâia era un amestec sfânt de miresme care se ardea dimineața și seara pe
+altarul de aur. Fumul ei care se înălța a devenit imaginea rugăciunii: „Să fie
+rugăciunea mea ca tămâia înaintea Ta” (Psalmul 141:2).
+
+@H7676 H7673a
+Șabat vine din verbul șavat, „a înceta, a se opri”. E ziua în care încetezi
+lucrul, după pilda lui Dumnezeu care „S-a odihnit” (a încetat) în ziua a
+șaptea. Nu era doar o zi liberă, ci un semn al legământului și o zi de
+libertate: și robii și animalele se odihneau.
+
+@H3104
+Iovel înseamnă „corn de berbec”, trâmbița care vestea începutul anului al
+cincizecilea. În acest an, „anul de veselie” (iubileul), pământurile vândute se
+întorceau la familiile lor, iar robii evrei erau eliberați. Era un nou început
+pentru toți.
+
+@H7782
+Șofarul era cornul de berbec folosit ca trâmbiță. Suna la războaie, la
+încoronări și la sărbători, ca semnal sau ca alarmă. La Sinai a sunat
+„foarte tare” înaintea glasului lui Dumnezeu.
+
+@H6453 H6452a
+Pesah vine din verbul „a trece pe deasupra, a cruța”. În noaptea ieșirii din
+Egipt, Domnul „a trecut pe lângă” casele însemnate cu sângele mielului și le-a
+cruțat. Paștele amintea această eliberare și se sărbătorea cu mielul junghiat
+și cu azimă.
+
+@H4682
+Azima era pâinea nedospită. La ieșirea din Egipt, poporul a plecat în grabă, fără
+să aștepte să crească aluatul. De aceea, la Paști se mânca azimă o săptămână
+și se scotea tot aluatul din casă.
+
+@H5521
+Coliba făcută din ramuri. La Sărbătoarea Corturilor (Sucot), toamna, israeliții
+locuiau o săptămână în colibe, ca să-și amintească de anii din pustie, când
+Dumnezeu i-a purtat de grijă. Era și sărbătoarea strângerii roadelor.
+
+@H8641
+Din verbul „a ridica”: partea „ridicată”, pusă deoparte din tot ce aveai
+pentru Dumnezeu sau pentru preoți. Darurile pentru Cort se numeau tot așa:
+fiecare a „ridicat” o parte din avere pentru Domnul.
+
+@H8573
+Jertfa legănată: preotul punea partea din jertfă în mâinile celui care o
+aducea și o legăna înainte și înapoi înaintea Domnului. Era un gest prin care
+darul era prezentat lui Dumnezeu și apoi primit înapoi de preot.
+
+@H2763a H2764a
+Herem e lucrul „închinat” lui Dumnezeu în mod definitiv: scos din folosința
+omului și dat Lui, fie pentru Templu, fie pentru nimicire. În războaiele din
+Canaan, cetățile puse sub herem nu puteau fi jefuite. Ahan a murit pentru că a
+luat din lucrurile închinate (Iosua 7). Din aceeași rădăcină vine „harem”:
+locul închis, interzis străinilor.
+
+@H2931 H2930a
+Necurăția nu era neapărat păcat, ci o stare care te făcea nepotrivit să te
+apropii de lucrurile sfinte: atingerea unui mort, o boală de piele, scurgerile
+trupului. Se trecea prin curățire și apă. Ideea de fond: Dumnezeu e viața, iar
+tot ce ține de moarte și stricăciune trebuie ținut departe de El.
+
+@H2889 H2891
+Curat, potrivit să te apropii de Dumnezeu, fără nicio necurăție. Cuvântul se
+folosea și pentru aurul curat, fără amestec. Curăția trupului era imaginea
+curăției inimii („Fă-mi o inimă curată”, Psalmul 51:10).
+
+@H6883
+Nu e lepra modernă (boala lui Hansen), ci un nume general pentru mai multe
+boli de piele, dar și pentru mucegaiul de pe haine și de pe zidurile caselor
+(Levitic 13–14). Cel bolnav era necurat și trăia în afara taberei, ca
+mort printre vii. De aceea atingerea leproșilor de către Isus era atât de
+puternică.
+
+@H5139
+Din verbul „a pune deoparte”: cel consacrat. Nazireul făcea o juruință
+specială: nu bea vin, nu se tundea și nu se atingea de morți, pentru o vreme
+sau pentru toată viața (Numeri 6). Samson era nazireu din naștere. Părul
+netuns era semnul vizibil al consacrării.
+
+@H1060
+Întâiul născut îi aparținea lui Dumnezeu, în amintirea nopții când întâii
+născuți ai Egiptului au murit, iar ai lui Israel au fost cruțați. Fiii erau
+răscumpărați printr-o plată. Întâiul născut primea parte dublă din moștenire
+și conducea familia după tată.
+
+@H1471a
+Goi înseamnă „neam, națiune”. La plural, goiim, înseamnă „neamurile”, adică
+popoarele care nu sunt Israel. Cuvântul era folosit și pentru Israel la început
+(„un neam mare”), dar cu timpul a ajuns să însemne „păgânii”.
+
+@H5971a
+Am e poporul ca familie mare, legată prin rudenie și legământ. „Poporul Meu”
+e expresia iubirii lui Dumnezeu față de Israel: „Voi fi Dumnezeul vostru și voi
+veți fi poporul Meu”.
+
+@H6951 H5712
+Kahal e adunarea convocată, mai ales a întregului popor înaintea lui Dumnezeu
+(la Sinai, la sărbători). Septuaginta îl traduce cu ἐκκλησία, iar de aici vine
+cuvântul pentru Biserică. Eda e comunitatea lui Israel ca întreg, organizată.
+
+@H2205 H2206
+Zaken înseamnă „bătrân”, dar e înrudit cu zakan, „barbă”: cel cu barbă, omul
+matur. Bătrânii cetății stăteau la poartă și judecau pricinile (Rut 4).
+Erau conducătorii comunității, respectați pentru experiența lor.
+
+@H8199
+Șofet, „judecătorul”, nu era doar cel care hotăra la tribunal, ci și
+conducătorul care făcea dreptate scăpând poporul de asupritori. „Judecătorii”
+din cartea cu acest nume (Ghedeon, Debora, Samson) erau eliberatori și
+conducători, nu magistrați.
+
+@H5057
+Nagid înseamnă „cel pus în față”: conducătorul desemnat de Dumnezeu. Saul și
+David sunt unși ca „nagid” peste poporul Domnului, înainte să fie numiți
+„împărat”. Accentul cade pe faptul că sunt numiți de Dumnezeu.
+
+@H1167 H1168a
+Baal înseamnă „stăpân, proprietar, soț”. Era și numele zeului canaanit al
+furtunii și al fertilității, care trebuia să aducă ploaia. Profeții luptă cu
+închinarea la Baal, iar Osea joacă pe dublul sens: Israel nu-L va mai numi pe
+Dumnezeu „Baal (stăpânul) meu”, ci „Bărbatul meu” (Osea 2:16).
+
+@H0842
+Așera era o zeiță canaanită a fertilității, socotită soția lui El sau a lui
+Baal. Cuvântul numea și stâlpul sau copacul de lemn care o reprezenta, pus lângă
+altare. Israel era chemat să taie aceste „idoli ai Astarteei”.
+
+@H1116
+Bama înseamnă „înălțime”: un loc de închinare pe un deal, cu altar și adesea cu
+stâlpi și idoli. La început, chiar și Domnul era adorat pe înălțimi, dar ele au
+devenit locuri ale idolatriei. Împărații buni le-au dărâmat.
+
+@H4676
+Un stâlp de piatră ridicat ca semn: de aducere aminte (Iacov la Betel), de
+legământ sau de mormânt. Stâlpii puși la altarele lui Baal erau idoli, de aceea
+Legea cerea ca ei să fie dărâmați.
+
+@H0224 H8550
+Urim și Tumim erau două obiecte puse în pieptarul marelui preot, prin care se
+cerea voia lui Dumnezeu în hotărâri importante. Cum funcționau exact nu știm,
+probabil ca sorți care dădeau răspuns „da” sau „nu”. Numele înseamnă probabil
+„lumini” și „desăvârșiri”.
+
+@H0646
+Efodul era un veșmânt preoțesc, un fel de șorț sau vestă scurtă, purtat pe
+deasupra hainelor. Efodul marelui preot era țesut cu aur și pietre scumpe și
+ținea pieptarul cu Urim și Tumim. Cu timpul, unii au făcut efoduri idoli (ca
+Ghedeon).
+
+@H7585
+Șeol era locuința morților: un loc întunecos, „sub pământ”, unde ajung toți,
+buni și răi. Nu e iadul de foc al pedepsei, ci lumea umbrelor, a tăcerii.
+Grecește e redat „Hades”. Psalmii mărturisesc că Dumnezeu e acolo și poate
+scoate de acolo (Psalmul 139:8; 16:10).
+
+@H0011
+Literal „pierzare, nimicire”, de la verbul „a pieri”. Apare în poezie alături de
+Șeol, ca nume al locului morților. În Apocalipsa 9:11 devine numele îngerului
+adâncului.
+
+@H0953a
+Bor era groapa săpată în stâncă pentru a strânge apa de ploaie. Când era goală,
+servea drept închisoare (Iosif, Ieremia). În psalmi, „groapa” e imaginea
+morții și a disperării din care Dumnezeu scoate.
+
+@H6757
+Tradiția l-a citit „umbra morții” (țel + mavet), de unde „valea umbrei morții”
+din Psalmul 23. Mulți cercetători cred că înseamnă de fapt „întuneric adânc”.
+Oricum ar fi, imaginea e aceeași: întunericul cel mai gros, unde nu se vede
+nicio ieșire.
+
+@H8414 H0922
+„Tohu va-vohu” (Geneza 1:2) înseamnă „pustiu și gol”, o stare fără formă și
+fără nimic în ea. Tohu apare și despre pustia fără cărări sau despre idolii
+„deșerți”. Creația e povestea lui Dumnezeu care pune formă și umple golul.
+
+@H8415
+Tehom e adâncul apelor primordiale, oceanul de dedesubt. La creație,
+„întunericul era deasupra adâncului”. Pentru popoarele vechi, apele adânci
+erau haosul amenințător. În Biblie, adâncul ascultă de Dumnezeu.
+
+@H7549
+Din verbul „a bate, a întinde” (ca o foaie de metal bătută cu ciocanul).
+Rakia e „întinderea”, bolta cerului, văzută ca o suprafață întinsă care
+desparte apele de sus de apele de jos.
+
+@H3999
+Cuvântul e folosit numai pentru potopul din vremea lui Noe și în Psalmul 29:10
+(„Domnul șade pe tron la potop”). E un termen special pentru marea judecată prin
+ape.
+
+@H7198
+Keșet e arcul de război. După potop, Dumnezeu își pune „arcul” în nori ca semn
+al legământului (Geneza 9:13). Imaginea poate fi a unui războinic care își
+atârnă arcul și nu mai trage, un semn de pace.
+
+@H5542
+Sensul exact nu e cunoscut. E un termen muzical sau liturgic, poate o pauză,
+un semn ca vocile să se ridice sau o repetare. Apare de 71 de ori în psalmi și
+de 3 ori în Habacuc. Sensul popular „oprește-te și cugetă” e doar o presupunere.
+
+@H4210
+Mizmor e un cântec însoțit de instrument cu coarde, din verbul „a ciupi
+coardele, a cânta”. Apare în titlurile psalmilor („Un psalm al lui David”).
+Grecește a devenit „psalmos”, de unde „psalm”.
+
+@H4905
+Un termen din titlurile unor psalmi. Vine din verbul „a fi înțelept, a
+înțelege”: poate fi un psalm de învățătură sau un cântec iscusit. Sensul exact
+nu e sigur.
+
+@H4387
+Un termen din titlurile psalmilor 16 și 56–60. Sensul nu e cunoscut: s-a
+presupus „inscripție”, „poem de aur” sau „cântec tainic”. E bine să-l lăsăm
+netradus.
+
+@H7692
+Termen din titlul Psalmului 7 și din Habacuc 3. Vine probabil din verbul „a
+rătăci”: poate un cântec cu ritm schimbător, plin de emoție, un fel de
+bocet. Sensul exact nu e sigur.
+
+@H5329
+În titlurile psalmilor apare „lam'națeah”, tradus „către mai-marele
+cântăreților”. Verbul înseamnă „a conduce, a supraveghea”, deci psalmul era
+dat dirijorului corului de la Templu.
+
+@H1473 H1546
+Gola e exilul și cei exilați. După căderea Ierusalimului (586 î.Hr.), o mare
+parte din popor a fost dusă în Babilon. Exilul a fost marea criză a lui Israel,
+dar și locul unde s-au născut sinagoga și o credință nouă în Dumnezeu.
+
+@H7611
+Rămășița e partea care scapă dintr-o catastrofă. Profeții promit că, după
+judecată, Dumnezeu va păstra o „rămășiță” credincioasă, din care va crește din
+nou poporul. E o imagine a nădejdii după prăbușire.
+
+@H1616 H8453a
+Gher era străinul care locuia statornic în Israel, fără drepturile depline ale
+unui israelit (nu avea pământ). Legea cere des să fie ocrotit: „Să iubiți pe
+străin, căci și voi ați fost străini în țara Egiptului”. Avraam se numește
+„străin și venetic” printre hetiți.
+
+@H3490 H0490
+Orfanul și văduva, adesea împreună cu străinul, sunt cei fără ocrotitor în
+societatea veche: n-aveau bărbat sau tată care să le apere drepturile și să le
+dea pâine. De aceea Dumnezeu se numește „Tatăl orfanilor și Apărătorul
+văduvelor” și le cere oamenilor să-i ocrotească.
+
+@H6041 H6035
+Ani e omul apăsat, umilit, sărac. Anav, din aceeași familie, e omul smerit,
+care se bizuie pe Dumnezeu. În psalmi, „săracul” e adesea omul credincios și
+asuprit, care nu are pe nimeni în afară de Dumnezeu.
+
+@H0034 H1800
+Evion e săracul care cere, care nu are ce-i trebuie ca să trăiască. Dal e omul
+slab, sărac, fără putere. Legea și profeții cer de multe ori dreptate și
+ajutor pentru ei.
+
+@H2451
+Hohma e întâi o pricepere practică: meșteșugul artizanilor care au lucrat la
+Cort (Exod 31:3), arta conducerii, iscusința de a trăi bine. Înțelepciunea
+biblică nu e teoretică, ci arta de a trăi corect înaintea lui Dumnezeu.
+
+@H0998
+Din verbul bin, legat de prepoziția bein, „între”: puterea de a face deosebire,
+de a vedea diferența dintre lucruri. Priceperea e capacitatea de a deosebi
+binele de rău și ce e înțelept de ce e nebunesc.
+
+@H1847
+Din verbul „a cunoaște” (iada), care înseamnă o cunoaștere din relație, nu doar
+din cărți. „Cunoștința lui Dumnezeu” e o relație cu El, nu doar informații
+despre El.
+
+@H4148
+Din verbul „a disciplina, a corecta”: educația prin corectare, ca a unui tată
+care își crește copilul. Include învățătura, dar și pedeapsa. Proverbele îl
+pun alături de înțelepciune.
+
+@H4912
+Mașal înseamnă „asemănare, comparație” și de aici proverb, pildă, ghicitoare
+sau cântec de batjocură. Proverbele (Mișlei) sunt „asemănări” care arată ceva
+adevărat prin imagini.
+
+@H5036
+Naval nu e un om fără minte, ci un om fără Dumnezeu și fără rușine, care
+trăiește ca și cum Dumnezeu n-ar exista. „Nebunul zice în inima lui: «Nu este
+Dumnezeu!»” (Psalmul 14:1). Nabal, omul lui Abigail, poartă chiar acest nume.
+
+@H3684 H0191
+Proverbele au mai multe cuvinte pentru „nebun”. Kesil e omul încăpățânat, care
+nu vrea să învețe și se încrede în sine. Evil e cel care respinge învățătura și
+pe cel care îl corectează. Nebunia biblică e o problemă morală, nu de inteligență.
+
+@H3887 H3944
+Leț e batjocoritorul: omul îngâmfat care râde de tot ce e sfânt și nu
+primește mustrarea. E ultima treaptă din Psalmul 1:1 („nu se așază pe scaunul
+celor batjocoritori”).
+
+@H3372 H3374
+„Frica Domnului” înseamnă respect profund, uimire și ascultare înaintea lui
+Dumnezeu, nu groază de El. Este „începutul înțelepciunii” (Proverbe 9:10). Cel
+care se teme de Domnul nu mai trebuie să se teamă de nimic altceva.
+
+@H6343
+Pahad e frica ce te cutremură, groaza care vine brusc. Dumnezeu e numit „Frica
+lui Isaac” (Geneza 31:42): Cel înaintea căruia Isaac se cutremura.
+
+@H1935 H1926
+Hod și hadar înseamnă „măreție, strălucire, podoabă”: ce face pe cineva
+impunător. Sunt atribuite regilor, dar mai ales lui Dumnezeu, care se îmbracă
+cu „slavă și măreție” (Psalmul 104:1).
+
+@H8597
+Tiferet înseamnă „frumusețe, podoabă, mândrie”: ce te face frumos și de care
+ești mândru. Veșmintele marelui preot erau făcute „spre slavă și podoabă” (Exod
+28:2).
+
+@H8034
+Numele nu era doar o etichetă, ci exprima ființa și caracterul cuiva. De aceea
+Dumnezeu schimbă nume (Avram în Avraam, Iacov în Israel). „Numele Domnului” e
+Domnul însuși, așa cum S-a descoperit. A chema numele Lui înseamnă a-L chema pe
+El.
+
+@H6440
+Panim înseamnă „față”, dar e mereu la plural. Fața arată prezența: „a sta
+înaintea feței cuiva” înseamnă a fi în prezența lui. „Fața Mea va merge cu
+tine” (Exod 33:14) înseamnă că Dumnezeu însuși va fi cu poporul. Binecuvântarea
+preoțească cere ca Domnul „să-Și întoarcă fața spre tine”.
+
+@H3027
+Mâna e imaginea puterii, a lucrării și a stăpânirii. „Mâna Domnului” e puterea
+Lui care lucrează, care ocrotește sau pedepsește. „A da în mâna cuiva” înseamnă
+a da în puterea lui.
+
+@H2220
+Brațul e imaginea forței. Dumnezeu a scos Israelul din Egipt „cu mână tare și
+cu braț întins”. „Brațul Domnului” e puterea Lui care mântuiește (Isaia 53:1).
+
+@H7161a
+Cornul animalului e imaginea puterii și a forței lui. „A înălța cornul cuiva”
+înseamnă a-i da putere și onoare. Coarnele altarului erau locul de scăpare.
+Pentru Dumnezeu, „cornul mântuirii mele” (Psalmul 18:2) înseamnă puterea care
+mă salvează.
+
+@H6697 H5553
+Țur e stânca mare, masivă, iar sela e stânca înaltă, cu crăpături în care te
+poți ascunde. Dumnezeu e numit „Stânca” lui Israel: neclintit, de încredere,
+un adăpost sigur. În pustie, stânca din care a curs apa era o imagine a Lui.
+
+@H4581
+Maoz e cetățuia, locul întărit unde se refugiau oamenii în vreme de primejdie.
+„Domnul este cetățuia vieții mele” (Psalmul 27:1).
+
+@H4043
+Maghen era scutul mic și rotund, purtat în mână. Dumnezeu îi spune lui Avraam:
+„Eu sunt scutul tău” (Geneza 15:1). Împărații se numeau și ei „scuturi” ale
+poporului lor, adică ocrotitori.
+
+@H6738
+Umbra era, în arșița Orientului, ocrotire și viață. „A sta la umbra
+Celui Atotputernic” înseamnă a fi ocrotit de El. „Umbra aripilor Tale” e
+imaginea mamei-pasăre care își acoperă puii.
+
+@H3671
+Kanaf înseamnă „aripă”, dar și „colțul, poala hainei”. Boaz îi spune lui Rut
+că a venit „să se adăpostească sub aripile” Domnului (Rut 2:12). Apoi Rut îi
+cere lui Boaz: „întinde-ți poala hainei (aripa) peste slujnica ta” (Rut 3:9).
+Același cuvânt: ocrotirea lui Dumnezeu vine prin ocrotirea lui Boaz.
+
+@H7462b
+Păstorul păzea, hrănea și conducea turma. Era imaginea conducătorului: împărații
+erau „păstorii” poporului, iar Dumnezeu e Păstorul lui Israel. Profeții îi
+mustră pe păstorii răi care se hrănesc pe ei înșiși și nu turma (Ezechiel 34).
+
+@H5159
+Moștenirea era bucata de pământ primită de fiecare familie, care nu putea fi
+vândută pentru totdeauna. Era legată de identitate. De aceea Nabot refuză să-și
+vândă via: „Să mă ferească Domnul să-ți dau moștenirea părinților mei!”.
+Israel însuși e „moștenirea” lui Dumnezeu.
+
+@H2506a
+Partea primită la împărțire (din pradă, din pământ). Leviții nu aveau parte de
+pământ: „Domnul este partea lor”. Psalmistul spune: „Domnul este partea mea de
+moștenire” (Psalmul 16:5).
+
+@H1486
+Sorțul era o piatră sau un bețișor aruncat ca să se ia o hotărâre. Țara a fost
+împărțită prin sorț, ca să fie Dumnezeu cel care hotărăște. „Sorțul îmi este
+căzut în locuri plăcute” (Psalmul 16:6) înseamnă „partea mea e bună”.
+
+@H5731b H5730a
+Edenul înseamnă probabil „desfătare, plăcere”, ca și cuvântul înrudit eden,
+„desfătare, belșug”. Grădina Edenului era grădina desfătării, unde omul trăia
+în prezența lui Dumnezeu.
+
+@H2706 H2708
+Hok vine din verbul „a săpa, a grava”: ce e scris în piatră, o lege stabilită
+pentru totdeauna. Sunt poruncile fixe ale lui Dumnezeu, chiar și „rânduielile”
+pentru cer și pământ (Ieremia 33:25).
+
+@H4687
+Din verbul „a porunci”: un ordin dat de un superior. Mițvot sunt poruncile
+lui Dumnezeu, iar în iudaism „a face o mițva” a ajuns să însemne a face o faptă
+bună.
+
+@H5715
+Mărturia: tablele Legii puse în chivot, numit de aceea „chivotul mărturiei”.
+Legea mărturisește despre legământ și despre voia lui Dumnezeu.
+
+@H1870
+Derekh e drumul bătut, pe care umbli. În Biblie e și felul de a trăi: „calea
+celor drepți” și „calea celor răi” (Psalmul 1:6). Viața e un drum, iar
+Dumnezeu îl arată.
+
+@H1980
+„A umbla” înseamnă și „a trăi, a se purta”. Enoh „a umblat cu Dumnezeu”, adică
+a trăit în apropierea Lui. Halaha, din aceeași rădăcină, e în iudaism numele
+legii practice: „calea pe care umbli”.
+
+@H8549
+Tamim e ce e întreg, fără cusur: animalul pentru jertfă trebuia să fie tamim,
+fără defect. Noe era „fără prihană” (tamim) și Avraam e chemat: „Umblă
+înaintea Mea și fii fără prihană”. Nu înseamnă fără greșeală, ci întreg, sincer,
+cu inima nedespărțită.
+
+@H3477
+Iașar înseamnă „drept” ca un drum drept, neted, fără cotituri. Omul drept nu
+umblă pe căi strâmbe. Israel e numit poetic „Ieșurun”, „cel drept”.
+
+@H2587 H2580
+Hanun vine din aceeași rădăcină cu hen, „har, bunăvoință”: cel care se apleacă
+spre altul cu bunăvoință, care dă fără plată. „A găsi har în ochii cuiva”
+înseamnă a primi bunăvoința lui. E unul dintre numele lui Dumnezeu din Exod
+34:6.
+
+@H5162
+Naham are două sensuri: „a mângâia” și „a-i părea rău, a se răzgândi”. Când
+„Domnului I-a părut rău” (de exemplu, că a făcut pe Saul împărat), nu înseamnă
+că a greșit, ci că S-a mâhnit și Și-a schimbat purtarea. Numele Neemia („Domnul mângâie”) și
+Naum („mângâiere”) vin din această rădăcină.
+
+@H6817 H2199
+Strigătul celui asuprit după ajutor, un strigăt de durere sau de dreptate.
+„Strigătul fiilor lui Israel a ajuns până la Mine” (Exod 3:9). Dumnezeu aude
+strigătul celor nedreptățiți.
+
+@H8605 H6419
+Tefila e rugăciunea. Verbul înrudit, palal, înseamnă și „a judeca, a
+interveni” (1 Samuel 2:25). Rugăciunea e și o mijlocire: a te pune între om și
+Dumnezeu sau a-I cere lui Dumnezeu să judece cauza ta.
+
+@H5088
+Juruința era o promisiune făcută lui Dumnezeu, de obicei: „Dacă mă vei ajuta,
+Îți voi da…”. Era sacră și trebuia împlinită: „Mai bine să nu faci nicio
+juruință decât să faci și să n-o împlinești” (Eclesiastul 5:5).
+
+@H7621
+Jurământul. Verbul „a jura” e legat de cuvântul pentru „șapte” (șeva),
+poate pentru că la jurăminte se foloseau șapte lucruri ca martori. Avraam dă
+șapte mielușele drept mărturie la Beer-Șeba, „fântâna jurământului” sau
+„fântâna celor șapte” (Geneza 21:28-31).
+
+@H0779 H7043
+Ebraica are mai multe cuvinte pentru „a blestema”. Arar e blestemul solemn,
+legat de moarte și de excludere. Kalal înseamnă literal „a fi ușor, a face
+ușor”: a blestema înseamnă a-l face pe cineva fără greutate, fără valoare.
+Opusul lui kavod, „greutate, slavă”.
+
+@H0835
+Așrei înseamnă „ferice de”, „cât de fericit e cel care…”. Rădăcina înseamnă și
+„a merge drept înainte”, deci poate avea și sensul „pe drumul cel bun”. Cartea
+Psalmilor începe cu acest cuvânt.
+
+@H7854 H7853
+Satan înseamnă „potrivnicul, acuzatorul”. Cuvântul e folosit și pentru oameni
+(un dușman în război) și chiar pentru îngerul Domnului care i-a ieșit înainte
+lui Balaam „ca potrivnic”. În Iov și Zaharia, „Satana” e acuzatorul ceresc care
+pârăște pe oameni înaintea lui Dumnezeu.
+
+@H3882
+Un monstru uriaș al mării, un șarpe de ape, cunoscut din poveștile vechi
+din Canaan ca simbol al haosului. Biblia îl folosește ca să arate că și cea mai
+mare forță a haosului e în mâna lui Dumnezeu: El l-a făcut „ca să se joace
+în mare” (Psalmul 104:26).
+
+@H8577b
+Tanin e monstrul mării, șarpele uriaș. Egiptul e numit „balaurul cel mare care
+stă în mijlocul râurilor” (Ezechiel 29:3). Ca și leviatanul, e imaginea
+haosului și a puterilor potrivnice, pe care Dumnezeu le biruie.
+
+@H7294
+Rahav (alt cuvânt decât numele femeii din Ierihon) e un monstru al haosului
+din mare și un nume poetic pentru Egipt. „Tu ai zdrobit pe Rahav” (Psalmul
+89:10) amintește de biruința lui Dumnezeu asupra haosului și a Egiptului.
+
+@H3742
+Heruvimii erau ființe cerești înaripate, păzitori ai sfințeniei lui Dumnezeu.
+Ei păzesc drumul spre pomul vieții, stau pe capacul chivotului și poartă tronul
+lui Dumnezeu. Nu semănau cu îngerașii din arta occidentală, ci erau ființe
+impunătoare, ca paznicii de la porțile templelor din Orient.
+
+@H8314b H8314a
+Din verbul saraf, „a arde”: serafimii sunt „cei arzători”. Isaia îi vede în jurul
+tronului lui Dumnezeu, strigând „Sfânt, sfânt, sfânt” (Isaia 6). Același cuvânt
+numește și „șerpii înfocați” din pustie (Numeri 21), probabil din pricina
+mușcăturii arzătoare.
+
+@H4397
+Malakh înseamnă „sol, mesager”, oricine e trimis cu o veste. Același cuvânt
+e folosit pentru solii trimiși de oameni și pentru îngerii lui Dumnezeu.
+„Maleahi” înseamnă „solul meu”. „Îngerul Domnului” e uneori chiar Domnul care
+vorbește în persoana întâi.
+
+@H0226 H4159
+Ot e un semn care arată spre altceva: curcubeul, tăierea împrejur, Sabatul.
+Mofet e o minune care uimește și dovedește ceva. Adesea apar împreună: „semne
+și minuni” în Egipt.
+
+@H5251
+Nes e steagul sau semnalul ridicat pe un stâlp, pe un deal, ca să adune oamenii.
+După lupta cu Amalec, Moise zidește un altar și îl numește „Domnul este
+steagul meu” (Exod 17:15). Mesia va fi „un steag pentru popoare” (Isaia 11:10).
+Același cuvânt numește stâlpul pe care Moise a pus șarpele de aramă.
+
+@H6382 H6381
+Pele e minunea, ce e prea înalt pentru puterea și înțelegerea omului. „Este
+ceva prea greu pentru Domnul?” (Geneza 18:14) folosește verbul înrudit.
+Mesia e numit „Minunat (Pele) Sfetnic” (Isaia 9:6).
+
+@H2377
+Hazon e vedenia primită de proroc, ce a „văzut” de la Dumnezeu. Cartea lui
+Isaia începe: „Vedenia lui Isaia”. „Când nu este nicio descoperire (hazon),
+poporul este fără frâu” (Proverbe 29:18).
+
+@H4853a H4853b
+Masa vine din verbul „a ridica, a purta”: o povară. În profeți, înseamnă un
+mesaj greu de la Dumnezeu, mai ales de judecată („Proorocia împotriva
+Babilonului”). Prorocul purta cuvântul ca pe o povară.
+
+@H5002
+Neum e formula solemnă cu care profeții își semnează mesajul: „zice Domnul”,
+literal „rostirea Domnului”. Arată că cuvântul nu e al prorocului.
+
+@H1945
+Hoi e strigătul de jale la înmormântare („Vai, frate!”, 1 Împărați 13:30).
+Când profeții încep cu „Vai de cei…”, țin deja bocetul la mormântul celor care
+merg spre judecată.
+
+@H5769
+Olam înseamnă o durată lungă, ale cărei margini nu se văd: trecutul îndepărtat
+sau viitorul fără sfârșit. Poate fi tradus „veșnic” sau „din vechime”. „De la
+olam la olam” (din veșnicie în veșnicie) descrie pe Dumnezeu.
+
+@H8548
+Tamid înseamnă „mereu, necontenit”. Jertfa de dimineață și de seară se numea
+„jertfa necurmată” (tamid), iar focul de pe altar trebuia să ardă „necontenit”.
+
+@H4496
+Menuha e odihna, locul liniștit unde te așezi după drum. „Mă duce la ape de
+odihnă” (Psalmul 23:2), literal „ape ale odihnei”. Țara promisă era „odihna”
+dată poporului.
+
+@H5337
+Națal înseamnă „a smulge, a trage afară”: ciobanul smulge din gura leului o
+bucată din oaie (Amos 3:12). Dumnezeu „izbăvește” smulgându-i pe ai Săi din
+mâna dușmanului.
+
+@H5828
+Ezer înseamnă „ajutor”, iar în Biblie e folosit mai ales despre Dumnezeu („Domnul
+este ajutorul meu”). Când femeia e numită „ajutor potrivit” pentru Adam (Geneza
+2:18), nu e un rol de inferioritate: e același cuvânt folosit pentru ajutorul
+lui Dumnezeu. „Potrivit” înseamnă literal „ca în fața lui”, pereche egală.
+
+@H6763
+Țela înseamnă „coastă”, dar mai des „latură, parte” (laturile chivotului,
+camerele laterale ale Templului). Femeia e făcută din „partea” lui Adam: nu
+din cap sau din picioare, ci de lângă el.
+
+@H0376 H0802
+Iș (bărbat) și ișa (femeie) sunt jocul de cuvinte din Geneza 2:23: „ea se va
+numi femeie (ișa), pentru că a fost luată din om (iș)”. Legătura de sunet
+arată legătura de ființă dintre ei.
+
+@H1330 H5959
+Betula e de obicei fecioara, tânăra necăsătorită. Alma e tânăra femeie la
+vârsta căsătoriei. Isaia 7:14 folosește alma, iar Septuaginta l-a tradus prin
+παρθένος („fecioară”), cum citează Matei. Diferența de nuanță e o discuție
+veche între evrei și creștini.
+
+@H6172
+Ervah înseamnă „goliciune”, partea care trebuie acoperită. „A descoperi
+goliciunea cuiva” e o expresie pentru relațiile sexuale interzise (Levitic 18).
+Goliciunea era legată de rușine după cădere (Geneza 3).
+
+@H1818
+Sângele era purtătorul vieții: „viața trupului este în sânge” (Levitic 17:11).
+De aceea nu se mânca sânge, iar sângele jertfelor era dat lui Dumnezeu pe
+altar. Sângele vărsat „strigă” din pământ (Abel).
+
+@H2459
+Grăsimea era socotită partea cea mai bună a animalului. Era arsă pe altar
+pentru Dumnezeu și nu se mânca. „Grăsimea pământului” înseamnă cele mai bune
+roade ale lui.
+
+@H6734
+Ciucurii pe care israeliții îi puneau la colțurile hainelor, cu un fir albastru,
+ca să-și aducă aminte de poruncile lui Dumnezeu (Numeri 15:38-39). Femeia
+bolnavă s-a atins de „poala” hainei lui Isus, probabil de acești ciucuri.
+
+@H4201
+Stâlpul ușii. Pe ușorii ușii s-a pus sângele mielului de Paști și tot pe ei
+trebuiau scrise cuvintele Legii (Deuteronom 6:9). De aici vine obiceiul
+evreiesc al „mezuzei”, o cutiuță cu versete fixată pe ușorul ușii.
+
+@H2903
+Fruntarele: „să fie ca niște fruntare între ochii tăi” (Deuteronom 6:8). Evreii
+au înțeles porunca literal și au făcut filacterii (tefilin), cutiuțe cu
+versete legate pe frunte și pe braț la rugăciune.
+
+@H0259
+Ehad înseamnă „unu, unic”. Apare în Șema: „Domnul Dumnezeul nostru este
+singurul Domn” (Deuteronom 6:4), care se poate traduce și „Domnul este Unul”.
+Același cuvânt e folosit pentru „un singur trup” (Geneza 2:24), unde doi devin
+unul.
+
+@H4733
+Cetățile de scăpare erau șase cetăți unde putea fugi cel care ucisese pe cineva
+fără voie, ca să nu fie omorât de răzbunătorul sângelui până la judecată
+(Numeri 35). Erau așezate astfel încât să poată fi ajunse ușor din toată țara.
+
+@H6016b H0374
+Omerul era o măsură pentru grâne (cam 2,2 litri), cât mana adunată de fiecare om
+pe zi. Efa era de zece ori mai mare (cam 22 de litri), cât un coș de grâu.
+
+@H8255
+Siclul era la început o greutate (cam 11 grame), nu o monedă. Banii se
+cântăreau: Avraam „a cântărit” 400 de sicli de argint pentru peștera Macpela.
+Abia mai târziu au apărut monede numite sicli.
+
+@H1626
+Ghera era cea mai mică greutate, a douăzecea parte dintr-un siclu (cam o
+jumătate de gram). Numele înseamnă probabil „boabă”, ca o boabă folosită la
+cântărire.
+
+@H0520a
+Cotul era lungimea de la cot până la vârful degetului mijlociu, cam 45 de
+centimetri. Exista și un „cot mare”, mai lung cu o palmă, folosit la Templu.
+
+@H1969
+Hinul era o măsură pentru lichide (vin, untdelemn), cam 3,5–4 litri.
+
+@H3117
+Iom e ziua, dar și o perioadă de timp („în ziua când a făcut Domnul pământul și
+cerurile”). Ziua evreiască începea seara, la apusul soarelui: „A fost o seară,
+și apoi a fost o dimineață”. „Ziua Domnului” e vremea în care Dumnezeu
+intervine în judecată.
+
+@H2320
+Hodeș înseamnă „lună” și „lună nouă”, din adjectivul hadaș, „nou”. Luna
+începea la apariția lunii noi pe cer, care era sărbătorită cu trâmbițe și
+jertfe.
+
+@H6256
+Et e momentul potrivit pentru ceva, nu timpul care curge. „Toate își au vremea
+lor” (Eclesiastul 3:1): vreme să plângi și vreme să râzi. E timpul ca prilej.
+
+@H7093 H0319
+Keț e sfârșitul, capătul unui timp, mai ales în profeți („vremea sfârșitului”).
+Aharit e „partea de la urmă”: viitorul, urmarea, „zilele din urmă”.
+
+@H7225
+Reșit e începutul, dar și partea dintâi, cea mai bună (pârga roadelor). Biblia
+începe cu „La început” (bereșit). „Frica Domnului este începutul (reșit)
+înțelepciunii”: partea dintâi și cea mai importantă.
+
+@H1254a
+Bara e un verb folosit în Biblie numai cu Dumnezeu ca subiect. Doar Dumnezeu
+„creează” în acest sens, fără material dat și fără ajutor. Apare la început
+(Geneza 1:1), la crearea omului și la „cerurile noi” ale profeților.
+
+@H3335 H3336
+Iațar înseamnă „a forma, a modela”, ca olarul care frământă lutul. Dumnezeu „a
+întocmit” pe om din țărână ca un olar (Geneza 2:7). Ieremia vede olarul la
+roată și înțelege că Israel e ca lutul în mâna lui Dumnezeu (Ieremia 18).
+
+@H4057b
+Midbar nu e neapărat un deșert de nisip, ci ținutul nelocuit, de stepă, cu
+puțină iarbă, unde se pășteau turmele. Pustia e locul încercării, dar și locul
+unde Dumnezeu se întâlnește cu poporul (Sinai) și vorbește inimii lui (Osea
+2:14).
+
+@H8179
+Poarta cetății era centrul vieții publice: piața, tribunalul și locul unde se
+adunau bătrânii. „A sta la poartă” înseamnă a avea autoritate. Boaz rezolvă
+problema răscumpărării la poartă (Rut 4).
+
+@H8242 H0665
+Sacul era o pânză aspră din păr de capră, purtată la jale și la pocăință, adesea
+împreună cu cenușa pusă pe cap. Era un semn vizibil al durerii și al smeririi.
+
+@H6083
+Afar e țărâna, praful pământului. Omul e făcut din țărână și se întoarce în
+țărână (Geneza 3:19). „A sta în țărână” sau „a-ți pune țărână pe cap” era un
+semn de jale și umilință.
+
+@H4196
+Mizbeah vine din verbul „a junghia”: locul unde se junghiau jertfele. Altarul
+de jertfe era făcut din pământ sau din pietre necioplite și avea coarne la
+colțuri. Cine se apuca de coarnele altarului cerea adăpost.
+
+@H2181
+„A se prostitua”. Profeții folosesc imaginea pentru Israel care Îl părăsește pe
+Dumnezeu și aleargă după idoli, ca o soție necredincioasă după alți bărbați.
+Osea a trăit chiar această imagine în căsnicia lui.
+
+@H7068 H7065
+Kina e o pasiune arzătoare, legată de o culoare roșie ca focul. Poate fi
+gelozie, invidie sau râvnă. Când Dumnezeu se numește „Dumnezeu gelos”, e
+vorba de dragostea exclusivă a soțului care nu acceptă să-și împartă soția cu
+alții (idolii).
+
+@H2530a
+„A pofti, a dori cu ardoare”. Porunca a zecea: „Să nu poftești casa aproapelui
+tău”. Același verb e folosit și pozitiv: pomii din Eden erau „plăcuți”
+(nehmad) la vedere.
+
+@H7686 H7684
+Șagag e greșeala făcută fără să știi, din neatenție sau neștiință. Legea făcea
+deosebire între păcatul „din greșeală”, pentru care exista jertfă, și păcatul
+făcut „cu mână ridicată”, cu bună știință.
+
+@H8582
+„A rătăci”, ca oile care se pierd. „Toți eram rătăciți ca niște oi” (Isaia
+53:6). Imaginea e a unui animal care a pierdut drumul și nu mai știe cum să se
+întoarcă.
+
+@H4603 H4604
+Maal e trădarea încrederii, ca o soție necredincioasă sau un administrator care
+fură din ce i s-a încredințat. Folosit despre lucrurile sfinte luate de Ahan
+sau de împăratul Ozia, care a intrat în Templu.
+
+@H5637
+„A fi încăpățânat, răzvrătit”, ca o juncă îndărătnică ce nu vrea să meargă sub
+jug (Osea 4:16). Fiul „neascultător și răzvrătit” din Deuteronom 21 poartă
+acest nume.
+
+@H4135a H6190
+Tăierea împrejur, mila, era semnul legământului cu Avraam, făcut în trup la a
+opta zi. Profeții vorbesc despre „inimi netăiate împrejur” și „urechi netăiate
+împrejur”: inimi și urechi închise, care nu ascultă.
+
+@H5288
+Naar e băiatul, tânărul, dar și slujitorul, scutierul unui războinic sau
+omul de încredere al cuiva. Sensul depinde de context: Iosif e „naar” la 17
+ani, iar slujitorii care merg cu Avraam la Moria sunt numiți tot așa (Geneza 22:3).
+
+@H1004b
+Bait e casa, dar și familia, gospodăria și dinastia. Dumnezeu îi promite lui
+David că îi va face o „casă” (o dinastie), după ce David voia să-I facă o
+„casă” (Templul) (2 Samuel 7). Același cuvânt, două sensuri.
+
+@H0001
+Av înseamnă „tată”, dar și strămoș, întemeietor sau inițiator al unui meșteșug:
+Iubal e „tatăl tuturor celor ce cântă cu harpa” (Geneza 4:21). Avraam e „tatăl
+multor neamuri”.
+
+@H0251
+Ah înseamnă „frate”, dar și rudă, om din același neam sau compatriot. Avraam îi
+spune lui Lot, nepotul lui, „suntem frați”. „Fratele tău” din Lege e aproapele
+din poporul tău.
+
+@H1121a
+Ben înseamnă „fiu”, dar e folosit și ca să arate apartenența sau o calitate:
+„fiu al morții” (vrednic de moarte), „fiu de un an” (în vârstă de un an), „fiii
+lui Belial” (oameni netrebnici). „Fiul omului” înseamnă, în ebraică, „om”.
+
+@H3899
+Lehem înseamnă „pâine”, dar și „hrană” în general. Betleem (Beit-Lehem) înseamnă
+„casa pâinii”. Isus, născut în Betleem, spune: „Eu sunt Pâinea vieții”.
+
+@H1612
+Vița de vie e una dintre imaginile pentru Israel: Dumnezeu e vierul care a sădit
+o vie aleasă și așteaptă roade (Isaia 5). „A sta sub vița și sub smochinul
+său” înseamnă pace și siguranță.
+
+@H8384
+Smochinul era pomul cel mai obișnuit din Israel. „Fiecare sub vița și sub
+smochinul lui” (Mica 4:4) e imaginea păcii. Smochinul fără rod devine o
+imagine a poporului care nu aduce rodul așteptat.
+
+@H5175
+Nahaș e șarpele. În Eden e ispititorul, cel mai „șiret” dintre animale. Același
+cuvânt (sau unul foarte apropiat) înseamnă „a ghici, a vrăji”, poate din
+pricina sâsâitului. Șarpele de aramă din pustie, înălțat pe un stâlp, aducea
+vindecare (Numeri 21; Ioan 3:14).

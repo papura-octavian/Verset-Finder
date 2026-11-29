@@ -89,6 +89,13 @@ export default function WordPanel({ word, onClose, onOpenLemma = null }) {
             )}
           </Section>
 
+          {/* Explicația: fondul cuvântului (imaginea, de unde vine) */}
+          {e?.expl && (
+            <Section label="Explicație">
+              <p className="whitespace-pre-line text-[0.95rem] leading-relaxed text-slate-700 dark:text-slate-200">{e.expl}</p>
+            </Section>
+          )}
+
           {/* Prefixele ebraice (ו „și", ה articol, ל „la"…) */}
           {d.prefixes.length > 0 && (
             <Section label={d.prefixes.length === 1 ? 'Prefix' : 'Prefixe'}>

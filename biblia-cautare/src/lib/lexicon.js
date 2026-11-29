@@ -6,7 +6,7 @@
 //     chapters: [["idx idx idx …", …]] }] } — pentru fiecare cuvânt din verset,
 //     indexul (bază 36) perechii lemă+morfologie din `table`.
 //   - lexicon.json: { "G0026": [lemă, transliterare, sens RO, sens EN,
-//     definiție EN, nume propriu (0/1)] }.
+//     definiție EN, nume propriu (0/1), explicație RO (opțional)] }.
 // Cuvintele unui verset = bucățile dintre spații / maqaf care conțin litere
 // (aceeași regulă ca în convertor), deci se potrivesc numărând.
 
@@ -46,7 +46,7 @@ export function splitWords(text) {
 export function lexEntry(key) {
   const e = lexicon[key];
   if (!e) return null;
-  return { key, lemma: e[0], translit: e[1], ro: e[2], en: e[3], def: e[4], name: !!e[5] };
+  return { key, lemma: e[0], translit: e[1], ro: e[2], en: e[3], def: e[4], name: !!e[5], expl: e[6] ?? '' };
 }
 
 // De câte ori apare fiecare lemă (calculat o singură dată, la prima cerere).

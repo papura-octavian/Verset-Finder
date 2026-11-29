@@ -248,6 +248,13 @@ function DexEntry({ entryKey, onBack, onOpenVerse }) {
         </p>
       </section>
 
+      {e.expl && (
+        <section className="mt-7">
+          <Label>Explicație</Label>
+          <p className="max-w-prose whitespace-pre-line text-[1.05rem] leading-relaxed text-slate-800 dark:text-slate-200">{e.expl}</p>
+        </section>
+      )}
+
       {e.def && (
         <section className="mt-7">
           <Label>Definiție (engleză)</Label>
