@@ -10,13 +10,24 @@
 //     sincronizare (după `updated_at`, pus de server), apoi TRIMITEM coada.
 //   - Conflict (același lucru schimbat pe două dispozitive): câștigă modificarea
 //     mai recentă, separat pentru fiecare predică / verset / setări.
-//   - Ștergerile se trimit ca „deleted" (predici) sau ca rând gol (versete).
+//   - Ștergerile ȘTERG rândul din cont (DELETE): o predică ștearsă, un verset
+//     rămas fără semn de carte, culoare și notă. Nu rămân rânduri goale.
+//   - Cum află celelalte dispozitive de o ștergere (rândul nu mai există, deci
+//     nu apare la „ce s-a schimbat"): fiecare dispozitiv ține lista a ce știe că
+//     e în cont (`meta.known`). La fiecare sincronizare compară numărul de rânduri
+//     din cont cu lista; dacă diferă (și o dată la fiecare pornire a paginii)
+//     cere lista completă de id-uri / chei. Ce lipsește din cont dar era în listă
+//     a fost șters pe alt dispozitiv → se șterge și aici (nu se mai trimite
+//     înapoi). Ce lipsește din cont și NU era în listă (o modificare care n-a
+//     apucat să intre în coadă) se trimite, ca să nu se piardă.
+//   - Ștergere pe un dispozitiv + modificare nesincronizată a aceluiași lucru pe
+//     altul: câștigă modificarea (se trimite din nou) — nu pierdem text.
 //   - Prima conectare pe un dispozitiv: tot ce e local se adaugă în cont; la
 //     setări câștigă cele din cont, dacă există.
 //
 // Securitate: cheia de mai jos e cea PUBLICĂ (făcută să stea în browser).
 // Accesul la date e oprit de regulile RLS din baza de date: fiecare utilizator
-// vede și modifică doar rândurile lui (vezi supabase/schema.sql).
+// vede, modifică și șterge doar rândurile lui (vezi supabase/schema.sql).
 
 import { createClient } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
@@ -48,8 +59,9 @@ export const supabase = AUTH_AVAILABLE
     })
   : null;
 
-const META_KEY = 'biblia:sync:meta'; // { userId, cursors: { s, a, t }, offset, firstSettings }
+const META_KEY = 'biblia:sync:meta'; // { userId, cursors: { s, a, t }, offset, firstSettings, known: { s: [id], a: [cheie] } }
 const RETURN_KEY = 'biblia:auth-return'; // hash-ul paginii de dinaintea conectării
+let fullCheckDone = false; // lista completă din cont s-a verificat de la pornirea paginii
 
 // --- Starea afișată în interfață ---
 
@@ -144,6 +156,7 @@ function resetDeviceSync() {
     /* ignoră */
   }
   replaceQueue({});
+  fullCheckDone = false;
   setStatus({ user: null, state: 'signedOut', lastSync: null, error: null });
 }
 
@@ -175,6 +188,9 @@ function cleanAuthUrl() {
 // --- Sincronizarea ---
 
 const PAGE = 1000;
+
+/** Versetul nu mai are nimic (semn de carte, culoare, notă) → rândul lui se șterge. */
+const isEmptyAnnotation = (r) => !r.bookmarked_at && !r.highlight && !r.note;
 const iso = (ms) => new Date(ms).toISOString();
 
 async function fetchChanged(table, since) {
@@ -211,6 +227,9 @@ async function pull(meta) {
   }
   await applyRemoteSermons(applyS);
   meta.cursors.s = maxCursor(meta.cursors.s, sermons);
+  const knownS = new Set(meta.known.s);
+  for (const r of sermons) (r.deleted ? knownS.delete(r.id) : knownS.add(r.id)); // `deleted`: versiuni vechi ale aplicației
+  meta.known.s = [...knownS];
 
   // Semnele de carte / evidențierile / notițele.
   const ann = await fetchChanged('annotations', sinceOf(meta.cursors.a));
@@ -224,6 +243,9 @@ async function pull(meta) {
   }
   applyRemoteAnnotations(applyA);
   meta.cursors.a = maxCursor(meta.cursors.a, ann);
+  const knownA = new Set(meta.known.a);
+  for (const r of ann) (isEmptyAnnotation(r) ? knownA.delete(r.verse_key) : knownA.add(r.verse_key));
+  meta.known.a = [...knownA];
 
   // Setările.
   let lostT = false;
@@ -270,6 +292,83 @@ function localSettings() {
   return data;
 }
 
+// --- Ștergerile făcute pe alte dispozitive ---
+// Un rând șters nu mai apare la „ce s-a schimbat", așa că ștergerile le aflăm
+// comparând ce e în cont cu `meta.known` (ce știm că e în cont). Ieftin: de
+// obicei doar numărul rândurilor; lista completă doar când numărul diferă
+// (sau o dată la pornirea paginii, ca plasă de siguranță).
+
+
+// Rândurile „vii": fără predicile marcate `deleted` și fără versetele goale lăsate
+// de versiunile vechi ale aplicației (se curăță cu supabase/schema.sql, Partea 3).
+const LIVE = {
+  sermons: { col: 'id', filter: (q) => q.eq('deleted', false) },
+  annotations: { col: 'verse_key', filter: (q) => q.or('bookmarked_at.not.is.null,highlight.not.is.null,note.not.is.null') },
+};
+
+async function countRows(table) {
+  const { col, filter } = LIVE[table];
+  const { count, error } = await filter(supabase.from(table).select(col, { count: 'exact', head: true }));
+  if (error) throw error;
+  return count ?? 0;
+}
+
+async function listKeys(table) {
+  const { col, filter } = LIVE[table];
+  const keys = new Set();
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await filter(supabase.from(table).select(col))
+      .order(col, { ascending: true })
+      .range(from, from + PAGE - 1);
+    if (error) throw error;
+    data.forEach((r) => keys.add(r[col]));
+    if (data.length < PAGE) return keys;
+  }
+}
+
+/**
+ * Compară un tabel cu `known`. Întoarce { gone, missing, server } sau null dacă
+ * nu e nimic de făcut: `gone` = era în cont, acum nu mai e, iar aici nu e
+ * modificat (→ se șterge local); `missing` = e local, nu e în cont, nu e în
+ * coadă și nu știam de el (→ se trimite).
+ */
+async function diffTable(table, known, queued, localKeys, full) {
+  if (!full && (await countRows(table)) === known.size) return null;
+  const server = await listKeys(table);
+  const gone = [...known].filter((k) => !server.has(k) && !queued(k));
+  const missing = localKeys.filter((k) => !server.has(k) && !known.has(k) && !queued(k));
+  return { gone, missing, server };
+}
+
+async function reconcile(meta, full) {
+  const q = readQueue();
+  const requeue = { s: {}, a: {} };
+
+  const localS = await localSermonsForSync();
+  const s = await diffTable('sermons', new Set(meta.known.s), (id) => !!q.s[id], localS.map((x) => x.id), full);
+  if (s) {
+    await applyRemoteSermons(s.gone.map((id) => ({ id, deleted: true })));
+    for (const id of s.missing) requeue.s[id] = { at: localS.find((x) => x.id === id)?.updatedAt || 1, del: false };
+    meta.known.s = [...s.server];
+  }
+
+  const a = await diffTable('annotations', new Set(meta.known.a), (k) => k in q.a, annotationKeys(), full);
+  if (a) {
+    applyRemoteAnnotations(a.gone.map((k) => ({ verse_key: k, bookmarked_at: null, collection: null, highlight: null, note: null })));
+    for (const k of a.missing) requeue.a[k] = annotationTime(k) || 1;
+    meta.known.a = [...a.server];
+  }
+
+  if (Object.keys(requeue.s).length || Object.keys(requeue.a).length) {
+    const cur = readQueue();
+    for (const [id, e] of Object.entries(requeue.s)) cur.s[id] ??= e;
+    for (const [k, at] of Object.entries(requeue.a)) cur.a[k] ??= at;
+    replaceQueue(cur);
+  }
+}
+
+// --- Trimiterea cozii ---
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function push(meta, userId) {
@@ -280,39 +379,68 @@ async function push(meta, userId) {
   const sent = JSON.parse(JSON.stringify(q));
   const clientStart = Date.now();
   let serverSample = null;
+  const knownS = new Set(meta.known.s);
+  const knownA = new Set(meta.known.a);
 
-  // Predicile, câte 20 (un text poate fi mare).
-  const rows = Object.entries(q.s).map(([id, e]) => {
+  // Predicile: cele șterse se șterg din cont (câte 100), restul se trimit câte 20 (un text poate fi mare).
+  const rows = [];
+  const delS = [];
+  for (const [id, e] of Object.entries(q.s)) {
     const s = e.del ? null : localSermon(id);
-    return s
-      ? {
-          id,
-          user_id: userId,
-          title: s.title ?? '',
-          body: s.body ?? '',
-          print_note: s.printNote || null,
-          sort_order: s.order ?? 0,
-          created_at: iso(s.createdAt || Date.now()),
-          deleted: false,
-        }
-      : { id, user_id: userId, title: '', body: '', print_note: null, sort_order: 0, created_at: iso(Date.now()), deleted: true };
-  });
-  for (let i = 0; i < rows.length; i += 20) {
-    const { data, error } = await supabase.from('sermons').upsert(rows.slice(i, i + 20), { onConflict: 'id' }).select('updated_at');
+    if (!s) {
+      delS.push(id);
+      continue;
+    }
+    rows.push({
+      id,
+      user_id: userId,
+      title: s.title ?? '',
+      body: s.body ?? '',
+      print_note: s.printNote || null,
+      sort_order: s.order ?? 0,
+      created_at: iso(s.createdAt || Date.now()),
+    });
+  }
+  for (let i = 0; i < delS.length; i += 100) {
+    const ids = delS.slice(i, i + 100);
+    const { error } = await supabase.from('sermons').delete().eq('user_id', userId).in('id', ids);
     if (error) throw error;
+    ids.forEach((id) => knownS.delete(id));
+  }
+  for (let i = 0; i < rows.length; i += 20) {
+    const batch = rows.slice(i, i + 20);
+    const { data, error } = await supabase.from('sermons').upsert(batch, { onConflict: 'id' }).select('updated_at');
+    if (error) throw error;
+    batch.forEach((r) => knownS.add(r.id));
     if (data?.[0]) serverSample = data[0].updated_at;
   }
+  meta.known.s = [...knownS];
 
-  // Versetele, câte 500.
-  const arows = Object.keys(q.a).map((k) => ({ user_id: userId, ...annotationRow(k) }));
+  // Versetele: cele rămase fără nimic se șterg din cont (câte 200), restul se trimit câte 500.
+  const arows = [];
+  const delA = [];
+  for (const k of Object.keys(q.a)) {
+    const r = annotationRow(k);
+    if (isEmptyAnnotation(r)) delA.push(k);
+    else arows.push({ user_id: userId, ...r });
+  }
+  for (let i = 0; i < delA.length; i += 200) {
+    const keys = delA.slice(i, i + 200);
+    const { error } = await supabase.from('annotations').delete().eq('user_id', userId).in('verse_key', keys);
+    if (error) throw error;
+    keys.forEach((k) => knownA.delete(k));
+  }
   for (let i = 0; i < arows.length; i += 500) {
+    const batch = arows.slice(i, i + 500);
     const { data, error } = await supabase
       .from('annotations')
-      .upsert(arows.slice(i, i + 500), { onConflict: 'user_id,verse_key' })
+      .upsert(batch, { onConflict: 'user_id,verse_key' })
       .select('updated_at');
     if (error) throw error;
+    batch.forEach((r) => knownA.add(r.verse_key));
     if (data?.[0]) serverSample = data[0].updated_at;
   }
+  meta.known.a = [...knownA];
 
   // Setările.
   if (q.t) {
@@ -339,9 +467,20 @@ async function runSync() {
     for (const s of await localSermonsForSync()) q.s[s.id] ??= { at: s.updatedAt || 1, del: false };
     for (const k of annotationKeys()) q.a[k] ??= annotationTime(k) || 1;
     replaceQueue(q);
-    meta = { userId: user.id, cursors: {}, offset: 0, firstSettings: true };
+    meta = { userId: user.id, cursors: {}, offset: 0, firstSettings: true, known: { s: [], a: [] } };
+  } else if (!meta.known) {
+    // Dispozitiv sincronizat cu o versiune mai veche: tot ce e local și nu așteaptă
+    // în coadă a ajuns deja în cont (coada se golește doar după trimitere).
+    const q = readQueue();
+    meta.known = {
+      s: (await localSermonsForSync()).map((s) => s.id).filter((id) => !q.s[id]),
+      a: annotationKeys().filter((k) => !(k in q.a)),
+    };
+    fullCheckDone = false;
   }
   await pull(meta);
+  await reconcile(meta, !fullCheckDone);
+  fullCheckDone = true;
   writeMeta(meta);
   await push(meta, user.id);
   writeMeta(meta);

@@ -7,6 +7,8 @@
 -- Partea 1 (tabelele, RLS, ștergerea contului) a fost rulată la crearea
 -- proiectului. Partea 2 (updated_at pus de server) s-a adăugat apoi, pentru
 -- sincronizare — vezi lib/sync.js în aplicație.
+-- Partea 3 (ștergeri reale + curățenia rândurilor goale + verificarea RLS)
+-- trebuie rulată după actualizarea aplicației din 2026-11-29.
 
 -- ============================== Partea 1 ==============================
 
@@ -79,3 +81,63 @@ create or replace function public.touch_updated_at() returns trigger
 create trigger sermons_touch     before insert or update on public.sermons     for each row execute function public.touch_updated_at();
 create trigger annotations_touch before insert or update on public.annotations for each row execute function public.touch_updated_at();
 create trigger settings_touch    before insert or update on public.settings    for each row execute function public.touch_updated_at();
+
+-- ============================== Partea 3 ==============================
+-- Ștergeri reale (2026-11-29). Aplicația nu mai lasă în urmă rânduri „moarte":
+-- o predică ștearsă și un verset rămas fără semn de carte, culoare și notă se
+-- ȘTERG din tabel (DELETE). Celelalte dispozitive află de ștergere comparând
+-- lista lor cu ce e în cont (vezi lib/sync.js) — nu mai e nevoie de „tombstones".
+-- Se rulează o dată în SQL Editor; e sigur de rulat din nou.
+
+-- 3a. Plasă de siguranță pentru versiunile vechi ale aplicației (tab-uri rămase
+--     deschise): dacă trimit încă o predică cu deleted = true sau un verset gol,
+--     serverul șterge rândul în loc să-l salveze. Rulează cu drepturile celui
+--     conectat (NU security definer), deci regulile RLS se aplică și aici:
+--     nimeni nu poate șterge rândurile altcuiva prin acest mecanism.
+create or replace function public.sermons_drop_deleted() returns trigger
+  language plpgsql set search_path = ''
+  as $$
+  begin
+    if new.deleted then
+      delete from public.sermons where id = new.id and user_id = new.user_id;
+      return null; -- rândul nu se mai scrie
+    end if;
+    return new;
+  end; $$;
+
+create or replace function public.annotations_drop_empty() returns trigger
+  language plpgsql set search_path = ''
+  as $$
+  begin
+    if new.bookmarked_at is null and new.highlight is null and new.note is null then
+      delete from public.annotations where user_id = new.user_id and verse_key = new.verse_key;
+      return null;
+    end if;
+    return new;
+  end; $$;
+
+drop trigger if exists sermons_drop_deleted on public.sermons;
+create trigger sermons_drop_deleted before insert on public.sermons
+  for each row execute function public.sermons_drop_deleted();
+drop trigger if exists annotations_drop_empty on public.annotations;
+create trigger annotations_drop_empty before insert on public.annotations
+  for each row execute function public.annotations_drop_empty();
+
+-- 3b. Curățenia rândurilor rămase de la versiunea veche (o singură dată).
+delete from public.sermons where deleted;
+delete from public.annotations where bookmarked_at is null and highlight is null and note is null;
+
+-- 3c. Verificare RLS (doar citește). Trebuie să apară, pentru fiecare tabel,
+--     politica „doar ale mele" cu cmd = ALL (acoperă și DELETE) și
+--     qual = (( SELECT auth.uid() AS uid) = user_id).
+select tablename, policyname, cmd, roles, qual, with_check
+  from pg_policies
+ where schemaname = 'public' and tablename in ('sermons', 'annotations', 'settings');
+
+-- Doar dacă verificarea de mai sus NU arată politica „doar ale mele" (cmd ALL)
+-- pe un tabel, adaugă regula de ștergere pentru el (scoate „--" din față):
+-- create policy "sterg doar ale mele" on public.sermons     for delete to authenticated using ((select auth.uid()) = user_id);
+-- create policy "sterg doar ale mele" on public.annotations for delete to authenticated using ((select auth.uid()) = user_id);
+--
+-- Coloana `deleted` din `sermons` rămâne deocamdată (o trimit versiunile vechi);
+-- aplicația nouă n-o mai folosește. Se poate scoate mai târziu.
