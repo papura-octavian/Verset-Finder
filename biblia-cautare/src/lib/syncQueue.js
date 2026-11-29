@@ -3,8 +3,8 @@
 // storage.js), și motorul de sincronizare (sync.js) — fără importuri circulare.
 //
 // Formă (localStorage „biblia:sync:queue"), comună tuturor tab-urilor:
-//   { s: { [idPredică]: { at, del } },   // del = predica a fost ștearsă
-//     a: { [cheieVerset]: at },           // semn de carte / evidențiere / notă
+//   { s: { [idPredică]: { at, del } },   // del = predica a fost ștearsă (→ DELETE în cont)
+//     a: { [cheieVerset]: at },           // semn de carte / evidențiere / notă (gol → DELETE)
 //     t: at | null }                      // setările
 // `at` = momentul modificării (ceasul dispozitivului, ms).
 // Coada se ține mereu, chiar și fără cont — la prima conectare tot ce e local
