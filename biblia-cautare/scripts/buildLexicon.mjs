@@ -9,6 +9,9 @@
 //     https://github.com/STEPBible/STEPBible-Data/tree/master/Lexicons
 //   - scripts/data/glosses-ro.tsv — sensurile scurte în română (traduse din
 //     glosele STEPBible), pentru lemmele frecvente: „cheie<TAB>sens".
+//   - scripts/data/explicatii-ro.txt — „Explicație": fondul cuvintelor bogate
+//     (imaginea concretă, de unde vine cuvântul). Blocuri „@CHEIE [CHEIE…]"
+//     urmate de text; o linie goală desparte paragrafele.
 //   - src/data/people.json, places.json — numele românești ale personajelor și
 //     locurilor (pentru numele proprii).
 //
@@ -25,6 +28,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const SRC = join(here, '..', '..', 'data-src', 'stepbible');
 const DATA = join(here, '..', 'src', 'data');
 const RO_FILE = join(here, 'data', 'glosses-ro.tsv');
+const EXPL_FILE = join(here, 'data', 'explicatii-ro.txt');
 
 // --- Lexiconul STEPBible: cheia de bază (col. 1) → intrarea principală ---
 function loadTbes(file) {
@@ -99,6 +103,33 @@ if (existsSync(RO_FILE)) {
   }
 }
 
+// Explicațiile: „@G0266 G0264" + paragrafe (rândurile consecutive se unesc).
+const expl = new Map();
+if (existsSync(EXPL_FILE)) {
+  let keys = null;
+  let paras = [];
+  let cur = [];
+  const flush = () => {
+    if (cur.length) paras.push(cur.join(' '));
+    cur = [];
+  };
+  const save = () => {
+    flush();
+    if (keys && paras.length) for (const k of keys) expl.set(k, paras.join('\n'));
+    paras = [];
+  };
+  for (const raw of readFileSync(EXPL_FILE, 'utf8').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (line.startsWith('#')) continue;
+    if (line.startsWith('@')) {
+      save();
+      keys = line.slice(1).split(/\s+/).filter(Boolean);
+    } else if (!line) flush();
+    else cur.push(line);
+  }
+  save();
+}
+
 const isName = (e) => /^N:/.test(e.pos);
 
 // --todo N: ce mai e de tradus, în ordinea frecvenței.
@@ -114,7 +145,7 @@ if (todoArg > 0) {
   process.exit(0);
 }
 
-// lexicon.json: cheie → [lemă, transliterare, sens RO, sens EN, definiție EN, nume?]
+// lexicon.json: cheie → [lemă, transliterare, sens RO, sens EN, definiție EN, nume?, explicație RO?]
 const out = {};
 let missing = 0;
 let withRo = 0;
@@ -134,8 +165,12 @@ for (const [key, f] of freq) {
     tokensRo += f;
   }
   out[key] = [e.lemma, e.translit, glossRo || '', e.gloss, name ? '' : cleanDef(e.def, key[0] === 'G' ? 320 : 420), name ? 1 : 0];
+  if (expl.has(key)) out[key].push(expl.get(key));
 }
+const unknownExpl = [...expl.keys()].filter((k) => !out[k]);
+if (unknownExpl.length) console.warn(`Explicații pentru chei inexistente: ${unknownExpl.join(', ')}`);
 writeFileSync(join(DATA, 'lexicon.json'), JSON.stringify(out));
 console.log(`Lexicon: ${Object.keys(out).length} leme (${missing} negăsite), ${withRo} cu sens în română`);
+console.log(`  Explicații: ${[...expl.keys()].filter((k) => out[k]).length} leme`);
 console.log(`  Acoperire în text cu sens românesc: ${((tokensRo / tokens) * 100).toFixed(1)}% din cuvinte`);
 console.log('Gata: src/data/lexicon.json');
