@@ -51,10 +51,40 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
   const [selected, setSelected] = useState(null);
   // Cuvântul apăsat în textul Original (panoul cu sensul lui).
   const [word, setWord] = useState(null);
+
+  // Drumul prin trimiteri: fiecare salt dintr-o trimitere pune aici versetul de
+  // pornire, iar „← Înapoi la …” te întoarce la el (pas cu pas, dacă ai sărit
+  // de mai multe ori). Rămâne valabil și dacă între timp schimbi capitolul.
+  const [trail, setTrail] = useState([]);
+  const restoreRef = useRef(null); // poziția spre care tocmai ne întoarcem
+  const [reopenRefs, setReopenRefs] = useState(null); // versetul cu trimiterile de redeschis
+
   useEffect(() => {
-    setSelected(null);
+    const r = restoreRef.current;
+    restoreRef.current = null;
+    if (r && r.abbrev === abbrev && r.chapter === chapter && r.verse === verse) {
+      // Înapoi dintr-o trimitere: versetul de pornire rămâne selectat, cu lista deschisă.
+      setSelected(verse);
+      setReopenRefs(verse);
+    } else {
+      setSelected(null);
+      setReopenRefs(null);
+    }
     setWord(null);
   }, [abbrev, chapter, verse]);
+
+  function followCrossRef(fromVerse, pos) {
+    setTrail((t) => [...t.slice(-19), { abbrev, chapter, verse: fromVerse }]);
+    onNavigate(pos);
+  }
+
+  function goBack() {
+    const last = trail[trail.length - 1];
+    if (!last) return;
+    setTrail((t) => t.slice(0, -1));
+    restoreRef.current = last;
+    onNavigate(last);
+  }
 
   // Marcajul versetului țintă e doar de orientare: pâlpâie la sosire și se stinge,
   // ca să nu fie confundat cu o evidențiere personală (galbenă, persistentă).
@@ -187,7 +217,10 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
   }, [prefs.rate]);
 
   // Atingerea unui verset deschide/închide bara de acțiuni de sub el.
-  const toggleSelected = (n) => setSelected((s) => (s === n ? null : n));
+  const toggleSelected = (n) => {
+    setReopenRefs(null);
+    setSelected((s) => (s === n ? null : n));
+  };
 
   // Bara de acțiuni pentru versetul n (salvează / culori / notă / copiază).
   const actionsFor = (n) => {
@@ -201,10 +234,11 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
         note={ann.notes[k] || null}
         copyPayload={`${bookName(translation, abbrev)} ${chapter}:${n} — „${verses?.[n - 1] ?? ''}” (${translation.attribution})`}
         translation={translation}
-        onGoTo={onNavigate}
+        onGoTo={(pos) => followCrossRef(n, pos)}
         onOpenPerson={onOpenPerson}
         onOpenPlace={onOpenPlace}
         onListen={speechSupported ? () => startListening(n) : null}
+        refsInitiallyOpen={reopenRefs === n}
       />
     );
   };
@@ -367,6 +401,34 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
             <ChevronRight />
           </button>
         </div>
+
+        {trail.length > 0 && (() => {
+          const back = trail[trail.length - 1];
+          return (
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={goBack}
+                title="Înapoi la versetul de unde ai deschis trimiterea"
+                className="inline-flex min-w-0 items-center gap-1 rounded-full bg-amber-100 py-1 pl-1.5 pr-3 text-sm font-medium text-amber-900 transition hover:bg-amber-200 dark:bg-amber-400/15 dark:text-amber-200 dark:hover:bg-amber-400/25"
+              >
+                <ChevronLeft />
+                <span className="truncate">
+                  Înapoi la {bookName(translation, back.abbrev)} {back.chapter}:{back.verse}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTrail([])}
+                title="Renunță la drumul înapoi"
+                aria-label="Renunță la drumul înapoi"
+                className="rounded-full p-1 text-slate-400 transition hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              >
+                <SmallCloseIcon />
+              </button>
+            </div>
+          );
+        })()}
 
         {listen && (
           <div className="flex flex-wrap items-center gap-2 rounded-lg bg-sky-50 px-2 py-1.5 text-sm text-sky-900 dark:bg-sky-950/40 dark:text-sky-100" role="region" aria-label="Citire cu voce tare">
@@ -650,6 +712,14 @@ function LinkIcon() {
 function CloseIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M18 6 6 18M6 6l12 12" />
+    </svg>
+  );
+}
+
+function SmallCloseIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="M18 6 6 18M6 6l12 12" />
     </svg>
   );
