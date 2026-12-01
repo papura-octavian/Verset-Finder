@@ -20,6 +20,9 @@ const RATES = [0.8, 1, 1.2, 1.5];
 
 // Preferințe de afișare ale cititorului (persistate).
 const READER_PREFS_KEY = 'biblia:reader';
+// Drumul înapoi prin trimiteri (doar local, nu se sincronizează cu contul).
+const TRAIL_KEY_READ = 'biblia:trail:read';
+const TRAIL_KEY_OVERLAY = 'biblia:trail:overlay';
 const SIZES = ['text-sm', 'text-base', 'text-lg', 'text-xl', 'text-2xl'];
 const DEFAULT_SIZE = 2; // text-lg, confortabil pentru citit
 
@@ -54,8 +57,17 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
 
   // Drumul prin trimiteri: fiecare salt dintr-o trimitere pune aici versetul de
   // pornire, iar „← Înapoi la …” te întoarce la el (pas cu pas, dacă ai sărit
-  // de mai multe ori). Rămâne valabil și dacă între timp schimbi capitolul.
-  const [trail, setTrail] = useState([]);
+  // de mai multe ori). Rămâne valabil și dacă între timp schimbi capitolul,
+  // treci pe alt tab (Hartă, Predici, Salvate) sau reîncarci pagina: e salvat
+  // local, separat pentru pagina Citește și pentru cititorul-overlay.
+  const trailKey = pageMode ? TRAIL_KEY_READ : TRAIL_KEY_OVERLAY;
+  const [trail, setTrail] = useState(() => {
+    const t = loadJSON(trailKey, []);
+    return Array.isArray(t) ? t.filter((p) => p && p.abbrev && p.chapter && p.verse) : [];
+  });
+  useEffect(() => {
+    saveJSON(trailKey, trail);
+  }, [trail, trailKey]);
   const restoreRef = useRef(null); // poziția spre care tocmai ne întoarcem
   const [reopenRefs, setReopenRefs] = useState(null); // versetul cu trimiterile de redeschis
 
