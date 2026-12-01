@@ -34,7 +34,7 @@ export default function VerseActions({ verseKey: k, bookmarked, collection = nul
   const copyTimer = useRef(null);
   const textareaRef = useRef(null);
 
-  // Trimiterile acestui verset (openbible.info / TSK), gata sortate după relevanță.
+  // Trimiterile acestui verset (din Cornilescu), în ordinea semnelor din text.
   const pos = parseVerseKey(k);
   const refs = getCrossRefs(pos.abbrev, pos.chapter, pos.verse);
   const refLabel = `${bookName(translation, pos.abbrev)} ${pos.chapter}:${pos.verse}`;

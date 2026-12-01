@@ -32,7 +32,7 @@ Sursele brute stau local în `../data-src/` (nu intră în git — vezi
 node scripts/convertBibles.mjs    # ron-rccv.usfx.xml + eng-asv.zefania.xml → src/data/{rccv,asv}.json
 node scripts/convertOriginal.mjs  # wlc/*.xml (OSHB) + Nestle1904.csv → src/data/original.json + original-words.json
 node scripts/buildLexicon.mjs     # stepbible/tbes*.txt + scripts/data/glosses-ro.tsv → src/data/lexicon.json
-node scripts/buildCrossRefs.mjs   # cross_references.txt (openbible.info) → src/data/crossrefs.json
+node scripts/buildCrossRefs.mjs   # trimiteri_cornilescu_VT.txt + trimiteri_cornilescu.tsv (Cornilescu, RomCor) → src/data/crossrefs.json
 node scripts/buildPeople.mjs      # theographic/{people,verses}.json → src/data/people.json
 node scripts/buildPlaces.mjs      # theographic + naturalearth → src/data/{places,events,basemap}.json
 ```
@@ -41,7 +41,7 @@ node scripts/buildPlaces.mjs      # theographic + naturalearth → src/data/{pla
 
 - `src/data/rccv.json` / `src/data/asv.json` — textele Bibliei RO / EN (generate).
 - `src/data/original.json` — textul original: VT ebraică/aramaică (WLC), NT greacă (Nestle 1904).
-- `src/data/crossrefs.json` — trimiterile, top ~10 per verset (generate).
+- `src/data/crossrefs.json` — trimiterile din Cornilescu (VT + NT), grupate pe cuvânt (generate).
 - `src/data/books.js` — mapări `abbrev → { nume, testament, ordine }` RO + EN (66 cărți).
 - `src/lib/translations.js` — registrul traducerilor selectabile.
 - `src/lib/hash.js` — schema URL cu hash (`#rccv/jo.3.16`, `#rccv/r/jo.3`, `#rccv/q=...`),
@@ -65,5 +65,5 @@ node scripts/buildPlaces.mjs      # theographic + naturalearth → src/data/{pla
 ## Licență / atribuire
 
 Codul aplicației: **MIT** (vezi `../LICENSE`). Sursele și licențele datelor
-(texte biblice — domeniu public; trimiteri — CC-BY openbible.info):
+(texte biblice — domeniu public; trimiteri — Biblia Cornilescu):
 `../THIRD_PARTY_NOTICES.md`.
