@@ -1,31 +1,39 @@
-// Convertește setul de trimiteri de la openbible.info în formatul aplicației.
+// Convertește trimiterile din Biblia Cornilescu în formatul aplicației.
 //
-// Sursa (descărcată manual, NU intră în git):
-//   https://a.openbible.info/data/cross-references.zip
-//   → dezarhivat ca <repo>/data-src/cross_references.txt
-//   Format TSV cu antet: "From Verse  To Verse  Votes", id-uri OSIS (Gen.1.1),
-//   intervale "Rom.5.8-Rom.5.9". Licență CC-BY (atribuire: openbible.info).
+// Surse (locale, NU intră în git) — trimiterile marginale ale ediției
+// Cornilescu, exportate din modulul SWORD „RomCor” (CrossWire) cu scriptul
+// export_trimiteri.py (pysword):
+//   <repo>/data-src/trimiteri_cornilescu_VT.txt — Vechiul Testament, forma
+//     text („Gen. 1:1 | *[început] Ioan 1:1,2. Evr. 1:10.”), citită cu
+//     scripts/lib/cornilescuTxt.mjs (verificat pe NT: identic cu TSV-ul).
+//   <repo>/data-src/trimiteri_cornilescu.tsv — Noul Testament.
+//     TSV cu antet: carte capitol verset semn cuvant_romanesc trimiteri_osis trimiteri
+//     — un rând per semn (*, **, †, ...) pus după un cuvânt din verset; țintele
+//     sunt id-uri OSIS (Gen.1.1), cu intervale „Rom.5.8-Rom.5.9”.
 //
 // Rulare (din biblia-cautare/):  node scripts/buildCrossRefs.mjs
-// Ieșire: src/data/crossrefs.json — { "jo.3.16": "rm.5.8 1jo.4.9-10 ..." }
-//   (cheie = versetul-sursă; valoare = țintele top-MAX_PER_VERSE după voturi,
-//    separate prin spațiu; intervalele doar în același capitol).
+// Ieșire: src/data/crossrefs.json —
+//   { "mt.1.1": "neamului:lk.3.23|fiul:ps.132.11 is.11.1|fiul:gn.12.3" }
+//   (cheie = versetul-sursă; grupuri separate prin „|”, în ordinea semnelor
+//    din Cornilescu; fiecare grup = cuvântul marcat + țintele, separate prin
+//    spațiu; intervalele doar în același capitol).
 //
-// Validare pe numerotarea ASV (TSK e construit pe linia KJV/ASV): referințele
-// către capitole/versete inexistente în asv.json se aruncă.
+// Validare pe numerotarea RCCV: referințele către capitole/versete inexistente
+// în rccv.json se aruncă.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-
-const MAX_PER_VERSE = 10;
+import { parseCornilescuTxt } from './lib/cornilescuTxt.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const INPUT = join(here, '..', '..', 'data-src', 'cross_references.txt');
-const ASV = join(here, '..', 'src', 'data', 'asv.json');
+const DATA_SRC = join(here, '..', '..', 'data-src');
+const INPUT_VT = join(DATA_SRC, 'trimiteri_cornilescu_VT.txt');
+const INPUT_NT = join(DATA_SRC, 'trimiteri_cornilescu.tsv');
+const RCCV = join(here, '..', 'src', 'data', 'rccv.json');
 const OUTPUT = join(here, '..', 'src', 'data', 'crossrefs.json');
 
-// OSIS (openbible.info) → abrevierile aplicației (src/data/books.js).
+// OSIS → abrevierile aplicației (src/data/books.js).
 const OSIS = {
   Gen: 'gn', Exod: 'ex', Lev: 'lv', Num: 'nm', Deut: 'dt', Josh: 'js',
   Judg: 'jud', Ruth: 'rt', '1Sam': '1sm', '2Sam': '2sm', '1Kgs': '1kgs',
@@ -42,35 +50,37 @@ const OSIS = {
 };
 
 // Hartă abbrev → [nr. versete per capitol], pentru validare.
-const asv = JSON.parse(readFileSync(ASV, 'utf8'));
+const rccv = JSON.parse(readFileSync(RCCV, 'utf8'));
 const sizes = {};
-for (const book of asv) sizes[book.abbrev] = book.chapters.map((c) => c.length);
+for (const book of rccv) sizes[book.abbrev] = book.chapters.map((c) => c.length);
 
 const unmapped = new Set();
 
-/** "Gen.1.1" → { abbrev, chapter, verse } valid, sau null. */
-function parseId(raw) {
-  const m = raw.match(/^(.+)\.(\d+)\.(\d+)$/);
-  if (!m) return null;
-  const abbrev = OSIS[m[1]];
+/** (carte OSIS, capitol, verset) → { abbrev, chapter, verse } valid, sau null. */
+function resolve(osisBook, chapter, verse) {
+  const abbrev = OSIS[osisBook];
   if (!abbrev) {
-    unmapped.add(m[1]);
+    unmapped.add(osisBook);
     return null;
   }
-  const chapter = Number(m[2]);
-  const verse = Number(m[3]);
   const ch = sizes[abbrev]?.[chapter - 1];
   if (!ch || verse < 1 || verse > ch) return null;
   return { abbrev, chapter, verse };
 }
 
-/** O coloană (poate fi interval "A-B") → cheia-sursă sau ținta codificată. */
-function parseColumn(raw, asTarget) {
+/** "Gen.1.1" → poziție validă sau null. */
+function parseId(raw) {
+  const m = raw.match(/^(.+)\.(\d+)\.(\d+)$/);
+  return m ? resolve(m[1], Number(m[2]), Number(m[3])) : null;
+}
+
+/** Țintă OSIS (poate fi interval "A-B") → codul compact „abbrev.c.v[-v2]”. */
+function encodeTarget(raw) {
   const [a, b] = raw.split('-');
   const start = parseId(a);
   if (!start) return null;
   const key = `${start.abbrev}.${start.chapter}.${start.verse}`;
-  if (!asTarget || !b) return key;
+  if (!b) return key;
   const end = parseId(b);
   // Interval păstrat doar în același capitol; altfel rămâne primul verset.
   if (end && end.abbrev === start.abbrev && end.chapter === start.chapter && end.verse > start.verse) {
@@ -79,52 +89,71 @@ function parseColumn(raw, asTarget) {
   return key;
 }
 
-const lines = readFileSync(INPUT, 'utf8').split('\n');
-const byFrom = new Map();
-let total = 0;
-let dropped = 0;
+/** TSV-ul NT → aceleași rânduri ca parserul text: { book, chapter, verse, word, targets }. */
+function readTsv(path) {
+  const rows = [];
+  for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
+    const cols = line.split('\t');
+    if (cols.length < 6 || cols[0] === 'carte') continue;
+    rows.push({
+      book: cols[0],
+      chapter: Number(cols[1]),
+      verse: Number(cols[2]),
+      word: cols[4],
+      targets: cols[5].split(' ').filter(Boolean),
+    });
+  }
+  return rows;
+}
 
-for (const line of lines) {
-  const cols = line.trim().split('\t');
-  if (cols.length < 3 || cols[0].startsWith('From')) continue;
-  total++;
-  const votes = Number(cols[2]);
-  if (!Number.isFinite(votes) || votes < 0) {
-    dropped++;
+const sources = [
+  ...parseCornilescuTxt(readFileSync(INPUT_VT, 'utf8')),
+  ...readTsv(INPUT_NT),
+];
+
+const byFrom = new Map(); // cheie → [{ word, targets[] }]
+let droppedRows = 0;
+let droppedTargets = 0;
+let kept = 0;
+
+for (const row of sources) {
+  const from = resolve(row.book, row.chapter, row.verse);
+  if (!from) {
+    droppedRows++;
     continue;
   }
-  const from = parseColumn(cols[0], false);
-  const to = parseColumn(cols[1], true);
-  if (!from || !to || to === from || to.startsWith(from + '-')) {
-    dropped++;
+  const fromKey = `${from.abbrev}.${from.chapter}.${from.verse}`;
+  const word = row.word.replace(/[|:\s]/g, '');
+  const targets = [];
+  for (const raw of row.targets) {
+    const t = encodeTarget(raw);
+    if (!t || t === fromKey || t.startsWith(fromKey + '-')) {
+      droppedTargets++;
+      continue;
+    }
+    if (!targets.includes(t)) targets.push(t);
+  }
+  if (!targets.length) {
+    droppedRows++;
     continue;
   }
-  if (!byFrom.has(from)) byFrom.set(from, []);
-  byFrom.get(from).push({ to, votes });
+  if (!byFrom.has(fromKey)) byFrom.set(fromKey, []);
+  byFrom.get(fromKey).push({ word, targets });
+  kept += targets.length;
 }
 
 const out = {};
-let kept = 0;
-for (const [from, refs] of byFrom) {
-  refs.sort((a, b) => b.votes - a.votes);
-  const top = [];
-  const seen = new Set();
-  for (const r of refs) {
-    if (seen.has(r.to)) continue; // dublurile (același țintă listată de 2 ori)
-    seen.add(r.to);
-    top.push(r.to);
-    if (top.length === MAX_PER_VERSE) break;
-  }
-  out[from] = top.join(' ');
-  kept += top.length;
+for (const [from, groups] of byFrom) {
+  out[from] = groups.map((g) => `${g.word}:${g.targets.join(' ')}`).join('|');
 }
 
 const json = JSON.stringify(out);
 writeFileSync(OUTPUT, json);
 
-console.log(`Rânduri în sursă:    ${total}`);
-console.log(`Aruncate (invalide/negative): ${dropped}`);
-console.log(`Versete cu trimiteri: ${byFrom.size}`);
-console.log(`Trimiteri păstrate:   ${kept} (max ${MAX_PER_VERSE}/verset)`);
-console.log(`Mărime ieșire:        ${(json.length / 1024 / 1024).toFixed(2)} MB → ${OUTPUT}`);
-if (unmapped.size) console.log(`ATENȚIE — id-uri OSIS nemapate: ${[...unmapped].join(', ')}`);
+console.log(`Rânduri (semne) în surse:  ${sources.length}`);
+console.log(`Semne aruncate:            ${droppedRows}`);
+console.log(`Ținte aruncate (invalide): ${droppedTargets}`);
+console.log(`Versete cu trimiteri:      ${byFrom.size}`);
+console.log(`Trimiteri păstrate:        ${kept}`);
+console.log(`Mărime ieșire:             ${(json.length / 1024).toFixed(0)} KB → ${OUTPUT}`);
+if (unmapped.size) console.log(`ATENȚIE — cărți OSIS nemapate: ${[...unmapped].join(', ')}`);

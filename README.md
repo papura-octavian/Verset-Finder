@@ -43,8 +43,8 @@ ebraică/aramaică (Westminster Leningrad Codex) și greacă koine (Nestle 1904)
 - **Semne de carte** cu colecții (ex. „predica duminică"), **evidențieri pe
   5 culori** și **note personale** pe orice verset — totul salvat local,
   organizat în pagina **Salvate**.
-- **Trimiteri (cross-references)**: la fiecare verset, cele mai relevante
-  versete înrudite (date openbible.info / Treasury of Scripture Knowledge),
+- **Trimiteri (cross-references)**: trimiterile marginale din Biblia
+  Cornilescu (Vechiul și Noul Testament), grupate pe cuvântul la care apar în text,
   vizibile și în cititor, și direct pe rezultatele căutării, cu salt la pasaj.
 
 ### 👥 Personaje
@@ -123,7 +123,7 @@ Datele biblice se generează din surse brute (locale, în `data-src/`, nu intră
 - `convertOriginal.mjs` — textul original: VT ebraică/aramaică (WLC) + NT
   greacă (Nestle 1904) → `original.json` + lema/morfologia fiecărui cuvânt.
 - `buildLexicon.mjs` — lexiconul cuvintelor (STEPBible + sensuri în română) → `lexicon.json`.
-- `buildCrossRefs.mjs` — trimiterile openbible.info → top 10 per verset.
+- `buildCrossRefs.mjs` — trimiterile din Cornilescu (export din modulul SWORD RomCor: VT text + NT TSV) → `crossrefs.json`.
 - `buildPeople.mjs` — personajele din Theographic → `people.json`, cu numele
   românești deduse din RCCV.
 - `buildPlaces.mjs` — locurile, evenimentele (Theographic) și harta de fundal
@@ -134,6 +134,6 @@ Detalii tehnice: [biblia-cautare/README.md](biblia-cautare/README.md).
 ## Licență / surse
 
 Codul: **MIT** ([LICENSE](LICENSE)). Textele biblice (domeniu public),
-trimiterile (CC-BY openbible.info), personajele, locurile și evenimentele (CC BY-SA 4.0,
+trimiterile (Biblia Cornilescu), personajele, locurile și evenimentele (CC BY-SA 4.0,
 Theographic) și harta (Natural Earth, domeniu public): vezi
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

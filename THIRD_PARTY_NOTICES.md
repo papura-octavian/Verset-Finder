@@ -64,14 +64,23 @@ variantele convertite din `biblia-cautare/src/data/`.
 
 ## 3. Trimiterile biblice (cross-references)
 
-- **Sursă:** OpenBible.info — „Bible Cross References"
-  (https://www.openbible.info/labs/cross-references/), set derivat în principal
-  din Treasury of Scripture Knowledge (domeniu public), cu voturi de relevanță.
-- **Licență:** Creative Commons Attribution (CC-BY). Atribuirea apare și în
-  aplicație, în panoul de trimiteri: „Trimiteri: openbible.info (CC-BY)".
+- **Sursă:** trimiterile marginale ale Bibliei Cornilescu (Vechiul și Noul
+  Testament), exportate din modulul SWORD „RomCor” (CrossWire Bible Society,
+  https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=RomCor) cu
+  `pysword`: VT ca text (`data-src/trimiteri_cornilescu_VT.txt`), NT ca TSV
+  (`data-src/trimiteri_cornilescu.tsv`).
+- **Statut:** modulul RomCor declară: „Copyright of the Cornilescu Bible © 1924
+  belongs to British and Foreign Bible Society”, ediția revizuită fiind ©
+  Societatea Biblică Interconfesională din România, iar licența de distribuire
+  a modulului este „Copyrighted. Distribution permitted to CrossWire”.
+  Atribuirea apare și în aplicație, în panoul de trimiteri: „Trimiteri: Biblia
+  Cornilescu”.
+- **Modificări:** referințele convertite la abrevierile aplicației, validate pe
+  numerotarea RCCV; intervalele păstrate doar în același capitol.
 - **Fișier în repository:** `biblia-cautare/src/data/crossrefs.json`
-  (convertit cu `biblia-cautare/scripts/buildCrossRefs.mjs`, păstrând cele mai
-  relevante ~10 trimiteri per verset).
+  (convertit cu `biblia-cautare/scripts/buildCrossRefs.mjs`).
+- Versiunile anterioare foloseau trimiterile OpenBible.info (CC-BY, derivate din
+  Treasury of Scripture Knowledge); acestea au fost eliminate.
 
 ## 4. Personajele Bibliei (pagina „Personaje")
 
