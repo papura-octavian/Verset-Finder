@@ -21,7 +21,7 @@ const BTN_DARK = 'border-slate-900 bg-slate-900 text-white dark:border-slate-100
  * Starea curentă vine ca props (părintele e abonat la store prin useAnnotations);
  * acțiunile scriu direct în store (annotations.js).
  */
-export default function VerseActions({ verseKey: k, bookmarked, collection = null, color, note, copyPayload, translation, onGoTo, onOpenPerson = null, onOpenPlace = null, onListen = null }) {
+export default function VerseActions({ verseKey: k, bookmarked, collection = null, color, note, copyPayload, translation, onGoTo, onOpenPerson = null, onOpenPlace = null, onListen = null, refsInitiallyOpen = false }) {
   const [imageOpen, setImageOpen] = useState(false);
   // Personajele numite în verset (fără Dumnezeu, care e aproape peste tot), cu link spre pagina lor.
   const people = onOpenPerson ? peopleInVerse(k).filter((p) => p.en !== 'God') : [];
@@ -29,7 +29,8 @@ export default function VerseActions({ verseKey: k, bookmarked, collection = nul
   const [noteOpen, setNoteOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const [copied, setCopied] = useState(false);
-  const [refsOpen, setRefsOpen] = useState(false);
+  // Deschisă direct la întoarcerea dintr-o trimitere (ca să alegi următoarea).
+  const [refsOpen, setRefsOpen] = useState(refsInitiallyOpen);
   const [collOpen, setCollOpen] = useState(false);
   const copyTimer = useRef(null);
   const textareaRef = useRef(null);
