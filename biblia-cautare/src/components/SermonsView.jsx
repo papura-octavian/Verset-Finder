@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Markdown from './Markdown.jsx';
 import {
   useSermons,
@@ -20,7 +20,7 @@ import { norm } from '../lib/search.js';
 import { loadJSON, saveJSON } from '../lib/storage.js';
 import { downloadDocx } from '../lib/exportDocx.js';
 import PrintDialog from './PrintDialog.jsx';
-import { parseReference, referenceVerses } from '../lib/reference.js';
+import { parseReference, referenceVerses, formatVerseList } from '../lib/reference.js';
 import { useAnnotations, parseVerseKey, collectionNames, HIGHLIGHT_COLORS } from '../lib/annotations.js';
 import { getChapterVerses, bookName } from '../lib/reader.js';
 import { useScrollLock } from '../lib/useScrollLock.js';
@@ -199,6 +199,37 @@ export default function SermonsView({ translation }) {
   );
 }
 
+// Unde ajunge poziția `p` din textul `old` în textul `now`: rămâne pe loc dacă
+// ce e înainte n-a fost atins, se mută cu diferența dacă doar începutul s-a
+// schimbat, altfel se caută textul din jurul cursorului (cea mai apropiată apariție).
+function mapCaret(old, now, p) {
+  if (old.slice(0, p) === now.slice(0, p)) return p;
+  const after = old.slice(p);
+  if (now.endsWith(after)) return now.length - after.length;
+  for (const span of [40, 16, 6]) {
+    const before = old.slice(Math.max(0, p - span), p);
+    const needle = before + old.slice(p, p + span);
+    let best = -1;
+    for (let i = now.indexOf(needle); i !== -1; i = now.indexOf(needle, i + 1)) {
+      const at = i + before.length;
+      if (best < 0 || Math.abs(at - p) < Math.abs(best - p)) best = at;
+    }
+    if (best >= 0) return best;
+  }
+  return Math.min(p, now.length);
+}
+
+// Versetele găsite, grupate în intervale continue: [10, 13, 14] → [[10,10],[13,14]].
+function contiguous(nums) {
+  const out = [];
+  for (const n of nums) {
+    const last = out[out.length - 1];
+    if (last && n === last[1] + 1) last[1] = n;
+    else out.push([n, n]);
+  }
+  return out;
+}
+
 function SermonEditor({ sermon, translation, isNew = false, onBack, onDelete, onDuplicate }) {
   const taRef = useRef(null);
   const titleRef = useRef(null);
@@ -280,6 +311,36 @@ function SermonEditor({ sermon, translation, isNew = false, onBack, onDelete, on
 
   // La părăsirea editorului, scrie pe disc orice salvare amânată.
   useEffect(() => () => flushSermon(sermon.id), [sermon.id]);
+
+  // Textul schimbat din afara textarea-ului (ex. o modificare venită din cont de
+  // pe alt dispozitiv): browserul mută cursorul la final și derulează acolo.
+  // Reținem cursorul și derularea dinainte (DOM-ul încă are valoarea veche la
+  // randare) și le punem la loc după commit, ajustate cu diferența de text.
+  // La tastare valoarea din DOM e deja cea nouă, deci nu se întâmplă nimic.
+  const outsideEdit = useRef(null);
+  {
+    const ta = taRef.current;
+    if (ta && ta.value !== sermon.body && !outsideEdit.current) {
+      outsideEdit.current = {
+        old: ta.value,
+        s: ta.selectionStart,
+        e: ta.selectionEnd,
+        top: ta.scrollTop,
+        y: window.scrollY,
+        focused: document.activeElement === ta,
+      };
+    }
+  }
+  useLayoutEffect(() => {
+    const snap = outsideEdit.current;
+    outsideEdit.current = null;
+    const ta = taRef.current;
+    if (!snap || !ta) return;
+    const now = ta.value;
+    if (snap.focused) ta.setSelectionRange(mapCaret(snap.old, now, snap.s), mapCaret(snap.old, now, snap.e));
+    ta.scrollTop = snap.top;
+    if (window.scrollY !== snap.y) window.scrollTo({ top: snap.y });
+  }, [sermon.body]);
 
   // --- Istoric propriu de undo/redo (Ctrl+Z / Ctrl+Y) ---
   // Textarea e controlată din store și toolbar-ul îi rescrie valoarea programatic,
@@ -476,7 +537,7 @@ function SermonEditor({ sermon, translation, isNew = false, onBack, onDelete, on
     const label =
       ref.verseStart == null
         ? `${name} ${ref.chapter}`
-        : `${name} ${ref.chapter}:${verses[0].verse}-${verses[verses.length - 1].verse}`;
+        : `${name} ${ref.chapter}:${formatVerseList(contiguous(verses.map((v) => v.verse)))}`;
     return (
       `> **${label}** (${translation.attribution})\n` +
       verses.map((v) => `> ${v.verse}. ${v.text}`).join('\n') +
@@ -488,7 +549,7 @@ function SermonEditor({ sermon, translation, isNew = false, onBack, onDelete, on
   function insertVerse() {
     const ref = parseReference(verseQuery, translation);
     if (!ref || ref.error) {
-      setVerseError('Referință nevalidă. Ex: ioan 3:16, isaia 1:1-10, psalmii 23');
+      setVerseError('Referință nevalidă. Ex: ioan 3:16, isaia 1:1-10, exod 14:10,13-14, psalmii 23');
       return;
     }
     const md = verseMarkdown(verseQuery);

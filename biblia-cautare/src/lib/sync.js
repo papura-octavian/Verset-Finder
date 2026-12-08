@@ -59,7 +59,7 @@ export const supabase = AUTH_AVAILABLE
     })
   : null;
 
-const META_KEY = 'biblia:sync:meta'; // { userId, cursors: { s, a, t }, offset, firstSettings, known: { s: [id], a: [cheie] } }
+const META_KEY = 'biblia:sync:meta'; // { userId, cursors: { s, a, t }, offset, firstSettings, known: { s: [id], a: [cheie] }, echo: { [idPredică]: updated_at } }
 const RETURN_KEY = 'biblia:auth-return'; // hash-ul paginii de dinaintea conectării
 let fullCheckDone = false; // lista completă din cont s-a verificat de la pornirea paginii
 
@@ -211,15 +211,23 @@ const maxCursor = (cursor, rows) =>
   rows.reduce((m, r) => (!m || r.updated_at > m ? r.updated_at : m), cursor || null);
 
 async function pull(meta) {
-  const q = readQueue();
   // Momentul local, adus la ceasul serverului (ceasurile dispozitivelor pot fi decalate).
   const localAt = (at) => at + (meta.offset || 0);
 
   // Predicile.
   const sermons = await fetchChanged('sermons', sinceOf(meta.cursors.s));
+  // Coada se citește DUPĂ descărcare: ce s-a tastat cât a durat cererea contează.
+  let q = readQueue();
+  const echo = meta.echo || (meta.echo = {});
   const applyS = [];
   const lostS = [];
   for (const r of sermons) {
+    // Ecoul propriei trimiteri (același updated_at primit la upsert): nu e o
+    // modificare de pe alt dispozitiv. Aplicat, ar rescrie textul din editor cu
+    // versiunea trimisă, fără literele tastate cât a fost cererea pe drum —
+    // cursorul sărea la final și se pierdeau cuvinte (issue #6).
+    if (echo[r.id] === r.updated_at) continue;
+    delete echo[r.id];
     const d = q.s[r.id];
     if (d && localAt(d.at) > Date.parse(r.updated_at)) continue; // local e mai nou: îl trimitem
     applyS.push(r);
@@ -230,9 +238,13 @@ async function pull(meta) {
   const knownS = new Set(meta.known.s);
   for (const r of sermons) (r.deleted ? knownS.delete(r.id) : knownS.add(r.id)); // `deleted`: versiuni vechi ale aplicației
   meta.known.s = [...knownS];
+  // Ecourile rămase cu mult în urma cursorului nu mai pot reveni într-un pull.
+  const cut = Date.parse(meta.cursors.s) - 10_000;
+  for (const id of Object.keys(echo)) if (Date.parse(echo[id]) < cut) delete echo[id];
 
   // Semnele de carte / evidențierile / notițele.
   const ann = await fetchChanged('annotations', sinceOf(meta.cursors.a));
+  q = readQueue();
   const applyA = [];
   const lostA = [];
   for (const r of ann) {
@@ -407,12 +419,16 @@ async function push(meta, userId) {
     if (error) throw error;
     ids.forEach((id) => knownS.delete(id));
   }
+  const echo = meta.echo || (meta.echo = {});
   for (let i = 0; i < rows.length; i += 20) {
     const batch = rows.slice(i, i + 20);
-    const { data, error } = await supabase.from('sermons').upsert(batch, { onConflict: 'id' }).select('updated_at');
+    const { data, error } = await supabase.from('sermons').upsert(batch, { onConflict: 'id' }).select('id, updated_at');
     if (error) throw error;
     batch.forEach((r) => knownS.add(r.id));
     if (data?.[0]) serverSample = data[0].updated_at;
+    // Ținem minte ce updated_at a primit fiecare predică trimisă, ca la următorul
+    // pull să recunoaștem rândul ca ecou al nostru (vezi pull).
+    for (const r of data || []) echo[r.id] = r.updated_at;
   }
   meta.known.s = [...knownS];
 

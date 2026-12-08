@@ -47,10 +47,34 @@ export function resolveBook(token, translation) {
   return pref.size === 1 ? [...pref][0] : null;
 }
 
+// Coada numerică a unei referințe: „cap[:listă]", unde lista are segmente
+// „v" sau „v-v" despărțite prin virgulă („14:10,13-14"). Separatorul
+// capitol/verset poate fi „:", „." sau „," (Ioan 3:16 / 3.16 / 3,16).
+const SEG = String.raw`\d+(?:\s*[-–]\s*\d+)?`;
+const TAIL = String.raw`(\d+)(?:\s*[:.,]\s*(${SEG}(?:\s*,\s*${SEG})*))?\.?`;
+const REF_RE = new RegExp(String.raw`^(.*?[^\d\s].*?)\s*${TAIL}$`);
+
+/** „10,13-14" → [[10,10],[13,14]] (intervalele inversate se îndreaptă). */
+function parseVerseList(list) {
+  return list.split(',').map((seg) => {
+    const [a, b] = seg.split(/[-–]/).map((x) => parseInt(x, 10));
+    const end = Number.isNaN(b) || b == null ? a : b;
+    return a <= end ? [a, end] : [end, a];
+  });
+}
+
+/** [[10,10],[13,14]] → „10, 13-14" (pentru etichete). */
+export function formatVerseList(ranges) {
+  return ranges.map(([a, b]) => (a === b ? `${a}` : `${a}-${b}`)).join(', ');
+}
+
 /**
  * Parsează o referință (cu sau fără „@").
- * Capitolul e obligatoriu; versetul/­intervalul sunt opționale.
- * @returns {{abbrev,chapter,verseStart,verseEnd}|{error:string}|null}
+ * Capitolul e obligatoriu; versetele sunt opționale: unul, un interval sau o
+ * listă de segmente din același capitol („Exod 14:10,13-14").
+ * @returns {{abbrev,chapter,verseStart,verseEnd,ranges?}|{error:string}|null}
+ *   `ranges` apare doar pentru liste cu mai multe segmente; verseStart/verseEnd
+ *   sunt atunci primul și ultimul verset din listă.
  */
 export function parseReference(input, translation) {
   if (!input) return null;
@@ -58,29 +82,31 @@ export function parseReference(input, translation) {
   if (s.startsWith('@')) s = s.slice(1).trim();
   if (!s) return { error: 'empty' };
 
-  // Numele cărții = totul înainte de coada numerică „cap[:vers[-vers]]".
-  // Separatorul capitol/verset poate fi „:", „." sau „," (Ioan 3:16 / 3.16 / 3,16),
-  // iar spațiul dintre carte și capitol e opțional („ioan3:16").
-  const m = s.match(/^(.*?[^\d\s].*?)\s*(\d+)(?:\s*[:.,]\s*(\d+)(?:\s*[-–]\s*(\d+))?)?\.?$/);
+  // Numele cărții = totul înainte de coada numerică; spațiul dintre carte și
+  // capitol e opțional („ioan3:16").
+  const m = s.match(REF_RE);
   if (!m) return { error: 'format' };
 
   const abbrev = resolveBook(m[1], translation);
   if (!abbrev) return { error: 'book' };
 
   let chapter = parseInt(m[2], 10);
-  let verseStart = m[3] != null ? parseInt(m[3], 10) : null;
-  let verseEnd = m[4] != null ? parseInt(m[4], 10) : null;
+  let ranges = m[3] != null ? parseVerseList(m[3]) : null;
   // Cărțile cu un singur capitol (Obadia, Filimon, 2-3 Ioan, Iuda) se citează
   // de obicei doar cu versetul: „Iuda 3" = Iuda 1:3.
-  if (verseStart == null && chapter > 1 && translation?.data?.find((b) => b.abbrev === abbrev)?.chapters.length === 1) {
-    verseStart = chapter;
+  if (!ranges && chapter > 1 && translation?.data?.find((b) => b.abbrev === abbrev)?.chapters.length === 1) {
+    ranges = [[chapter, chapter]];
     chapter = 1;
   }
-  if (verseStart != null && verseEnd != null && verseEnd < verseStart) {
-    [verseStart, verseEnd] = [verseEnd, verseStart];
+  if (!ranges) return { abbrev, chapter, verseStart: null, verseEnd: null };
+  if (ranges.length === 1) {
+    const [a, b] = ranges[0];
+    return { abbrev, chapter, verseStart: a, verseEnd: b === a ? null : b };
   }
-  return { abbrev, chapter, verseStart, verseEnd };
+  return { abbrev, chapter, verseStart: ranges[0][0], verseEnd: ranges[ranges.length - 1][1], ranges };
 }
+
+const DETECT_RE = new RegExp(String.raw`^(\d\s*)?[\p{L}][\p{L}.\s]*\s*${TAIL}$`, 'u');
 
 /**
  * Recunoaște o referință tastată fără „@" („ioan 3:16", „Ps 23", „1 Ioan 1,9").
@@ -89,7 +115,7 @@ export function parseReference(input, translation) {
  */
 export function detectReference(input, translation) {
   const s = (input || '').trim();
-  if (s.startsWith('@') || !/^(\d\s*)?[\p{L}][\p{L}.\s]*\s*\d+(\s*[:.,]\s*\d+(\s*[-–]\s*\d+)?)?\.?$/u.test(s)) return null;
+  if (s.startsWith('@') || !DETECT_RE.test(s)) return null;
   const ref = parseReference(s, translation);
   if (!ref || ref.error) return null;
   return referenceVerses(translation, ref).length ? ref : null;
@@ -106,29 +132,29 @@ export function referenceVerses(translation, ref) {
   if (!all) return [];
 
   const name = bookName(translation, abbrev);
-  let from = 1;
-  let to = all.length;
-  if (verseStart != null) {
-    from = verseStart;
-    to = verseEnd != null ? verseEnd : verseStart;
-  }
-  from = Math.max(1, from);
-  to = Math.min(all.length, to);
+  const ranges =
+    ref.ranges ??
+    (verseStart != null ? [[verseStart, verseEnd != null ? verseEnd : verseStart]] : [[1, all.length]]);
 
+  // Segmentele în ordinea scrisă; un verset prins în două segmente apare o dată.
+  const seen = new Set();
   const out = [];
-  for (let v = from; v <= to; v++) {
-    const text = all[v - 1];
-    if (text == null) continue;
-    out.push({
-      abbrev,
-      book: name,
-      chapter,
-      verse: v,
-      ref: `${name} ${chapter}:${v}`,
-      text,
-      norm: norm(text),
-      matches: [],
-    });
+  for (const [a, b] of ranges) {
+    for (let v = Math.max(1, a); v <= Math.min(all.length, b); v++) {
+      const text = all[v - 1];
+      if (text == null || seen.has(v)) continue;
+      seen.add(v);
+      out.push({
+        abbrev,
+        book: name,
+        chapter,
+        verse: v,
+        ref: `${name} ${chapter}:${v}`,
+        text,
+        norm: norm(text),
+        matches: [],
+      });
+    }
   }
   return out;
 }

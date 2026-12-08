@@ -366,7 +366,7 @@ export default function App() {
   const emptyHint = useMemo(() => {
     if (!refInfo) return null;
     if (refInfo.error === 'book') return 'Carte negăsită sau ambiguă. Ex: @ioan 3:16';
-    if (refInfo.error) return 'Referință nevalidă. Ex: @ioan 3:16, @isaia 1, @isaia 1:1-10';
+    if (refInfo.error) return 'Referință nevalidă. Ex: @ioan 3:16, @isaia 1, @isaia 1:1-10, @exod 14:10,13-14';
     return 'Capitolul sau versetul nu există în această carte.';
   }, [refInfo]);
 
