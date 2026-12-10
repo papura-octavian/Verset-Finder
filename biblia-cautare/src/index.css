@@ -228,7 +228,18 @@
   html,
   body {
     background: #fff !important;
+    margin: 0 !important;
   }
+}
+/* Cadrul paginilor tipărite (vezi PrintDialog): thead/tfoot se repetă pe
+   fiecare pagină și țin locul marginilor de sus/jos. */
+.print-frame {
+  width: 100%;
+  border-collapse: collapse;
+}
+.print-frame td {
+  padding: 0;
+  vertical-align: top;
 }
 
 /* Tipografia foii: alb-negru (fără fundaluri — economie de tuș, arată bine și

@@ -5,8 +5,12 @@
 //
 // Cum funcționează: documentul de tipărit stă într-un portal `#print-root`,
 // copil direct al <body>; la tipar, CSS-ul din index.css ascunde restul
-// aplicației. Formatul paginii (@page: A4/A5, margini, antet, numere de pagină)
-// se injectează ca <style> după opțiunile alese.
+// aplicației. Formatul paginii (@page: A4/A5) se injectează ca <style>.
+//
+// Pagina are margine 0: altfel browserul își pune în margini antetul lui
+// (data + titlul documentului) și subsolul (adresa paginii). Marginile reale
+// vin dintr-un tabel-cadru: <thead>/<tfoot> goale se repetă pe fiecare pagină
+// și lasă spațiu sus/jos, iar celula din mijloc are spațiu stânga/dreapta.
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -17,11 +21,12 @@ import { useScrollLock } from '../lib/useScrollLock.js';
 
 const PREFS_KEY = 'biblia:print';
 
-export const SIZES = [
-  { id: 'normal', label: 'Normală', pt: 12 },
-  { id: 'large', label: 'Mare', pt: 14 },
-  { id: 'xlarge', label: 'Foarte mare', pt: 16 },
-];
+// Mărimea literei (pt), aleasă cu A− / A+.
+const MIN_PT = 10;
+const MAX_PT = 24;
+const DEFAULT_PT = 14;
+// Preferințele vechi țineau o mărime cu nume (normal / large / xlarge).
+const OLD_SIZES = { normal: 12, large: 14, xlarge: 16 };
 
 // Dimensiunile paginii și marginile (mm): sus, dreapta, jos, stânga.
 const PAGES = {
@@ -36,16 +41,17 @@ const FONTS = {
   sans: { label: 'Fără serife', stack: "PrintGreekSans, PrintHebrew, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif" },
 };
 
-const DEFAULT_PREFS = { size: 'large', page: 'A4', font: 'serif', notes: false, header: true };
+const DEFAULT_PREFS = { pt: DEFAULT_PT, page: 'A4', font: 'serif', notes: false };
+
+const clampPt = (n) => Math.min(MAX_PT, Math.max(MIN_PT, Math.round(n)));
 
 function loadPrefs() {
   const p = loadJSON(PREFS_KEY, null) || {};
   return {
-    size: SIZES.some((s) => s.id === p.size) ? p.size : DEFAULT_PREFS.size,
+    pt: Number.isFinite(p.pt) ? clampPt(p.pt) : OLD_SIZES[p.size] ?? DEFAULT_PREFS.pt,
     page: PAGES[p.page] ? p.page : DEFAULT_PREFS.page,
     font: FONTS[p.font] ? p.font : DEFAULT_PREFS.font,
     notes: typeof p.notes === 'boolean' ? p.notes : DEFAULT_PREFS.notes,
-    header: typeof p.header === 'boolean' ? p.header : DEFAULT_PREFS.header,
   };
 }
 
@@ -55,23 +61,9 @@ function pageMargins(prefs) {
   return [t, prefs.notes ? page.notes : r, b, l];
 }
 
-/** Șir CSS sigur pentru `content: "..."`. */
-function cssString(s) {
-  return '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]+/g, ' ') + '"';
-}
-
-// @page: format, margini, antet (de la pagina 2) și „pagina / total" jos.
-function pageCss(prefs, title) {
-  const [t, r, b, l] = pageMargins(prefs);
-  const box = `font-family: ${FONTS[prefs.font].stack}; font-size: 8.5pt; color: #555;`;
-  return `
-@page {
-  size: ${prefs.page};
-  margin: ${t}mm ${r}mm ${b}mm ${l}mm;
-  ${prefs.header ? `@top-left { content: ${cssString(title)}; ${box} vertical-align: bottom; padding-bottom: 3mm; }` : ''}
-  @bottom-center { content: counter(page) " / " counter(pages); ${box} vertical-align: top; padding-top: 4mm; }
-}
-@page :first { @top-left { content: none; } }`;
+// @page: doar formatul; marginile le face cadrul (vezi sus).
+function pageCss(prefs) {
+  return `@page { size: ${prefs.page}; margin: 0; }`;
 }
 
 export default function PrintDialog({ sermon, onClose }) {
@@ -85,10 +77,10 @@ export default function PrintDialog({ sermon, onClose }) {
   useEffect(() => {
     const style = document.createElement('style');
     style.id = 'print-page-style';
-    style.textContent = pageCss(prefs, title);
+    style.textContent = pageCss(prefs);
     document.head.appendChild(style);
     return () => style.remove();
-  }, [prefs, title]);
+  }, [prefs]);
 
   // Titlul documentului devine numele propus la „Salvează ca PDF".
   function print() {
@@ -161,7 +153,29 @@ export default function PrintDialog({ sermon, onClose }) {
             </div>
 
             <Field label="Mărimea literei">
-              <Segmented value={prefs.size} onChange={(size) => set({ size })} options={SIZES.map((s) => [s.id, s.label])} />
+              <div className="flex items-center rounded-lg border border-slate-300 bg-paper p-0.5 dark:border-slate-700 dark:bg-slate-950">
+                <button
+                  type="button"
+                  onClick={() => set({ pt: clampPt(prefs.pt - 1) })}
+                  disabled={prefs.pt <= MIN_PT}
+                  aria-label="Literă mai mică"
+                  className="rounded-md px-3 py-1 text-xs text-slate-600 transition hover:bg-slate-100 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-800"
+                >
+                  A−
+                </button>
+                <span className="flex-1 text-center text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100" aria-live="polite">
+                  {prefs.pt} pt
+                </span>
+                <button
+                  type="button"
+                  onClick={() => set({ pt: clampPt(prefs.pt + 1) })}
+                  disabled={prefs.pt >= MAX_PT}
+                  aria-label="Literă mai mare"
+                  className="rounded-md px-3 py-1 text-base text-slate-600 transition hover:bg-slate-100 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-800"
+                >
+                  A+
+                </button>
+              </div>
             </Field>
             <Field label="Font">
               <Segmented value={prefs.font} onChange={(font) => set({ font })} options={Object.entries(FONTS).map(([id, f]) => [id, f.label])} />
@@ -180,13 +194,6 @@ export default function PrintDialog({ sermon, onClose }) {
               <span>
                 Margine lată pentru notițe
                 <span className="block text-xs text-slate-500 dark:text-slate-400">Loc liber în dreapta, pentru scris de mână.</span>
-              </span>
-            </label>
-            <label className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
-              <input type="checkbox" className="mt-0.5" checked={prefs.header} onChange={(e) => set({ header: e.target.checked })} />
-              <span>
-                Titlul sus pe fiecare pagină
-                <span className="block text-xs text-slate-500 dark:text-slate-400">Numărul paginii apare mereu jos.</span>
               </span>
             </label>
 
@@ -230,7 +237,28 @@ export default function PrintDialog({ sermon, onClose }) {
           </div>
         </div>
       </div>
-      {createPortal(<div id="print-root">{doc}</div>, document.body)}
+      {createPortal(
+        <div id="print-root">
+          <table className="print-frame">
+            <thead>
+              <tr>
+                <td style={{ height: `${t}mm` }} />
+              </tr>
+            </thead>
+            <tfoot>
+              <tr>
+                <td style={{ height: `${b}mm` }} />
+              </tr>
+            </tfoot>
+            <tbody>
+              <tr>
+                <td style={{ padding: `0 ${r}mm 0 ${l}mm` }}>{doc}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>,
+        document.body
+      )}
     </>
   );
 }
@@ -269,7 +297,7 @@ function Segmented({ value, onChange, options }) {
 
 /** Documentul tipărit (același în previzualizare și pe hârtie). */
 export function PrintDocument({ sermon, prefs }) {
-  const size = SIZES.find((s) => s.id === prefs.size)?.pt ?? 14;
+  const size = prefs.pt ?? DEFAULT_PT;
   const blocks = parseBlocks(sermon.body);
   // Titlul predicii: dacă textul începe deja cu un „# Titlu", nu-l repetăm.
   const ownH1 = blocks[0]?.type === 'h' && blocks[0].level === 1;
