@@ -56,7 +56,6 @@ node scripts/buildPlaces.mjs      # theographic + naturalearth → src/data/{pla
 - `src/data/places.json` / `src/lib/places.js` — locurile; `src/data/basemap.json` — harta.
 - `src/data/events.json` / `src/lib/events.js` — evenimentele cronologiei, pe epoci.
 - `scripts/lib/roNames.mjs` — deducerea numelor românești din RCCV (comună scripturilor).
-- `src/lib/speech.js` — citirea cu voce tare (Web Speech API).
 - `src/lib/backup.js` — backup / restaurare pentru datele personale.
 - `src/components/` — UI: căutare (`SearchBar`, `ResultList`, `VerseCard`),
   cititor (`Reader`, `ChapterView`, `VerseActions`, `CrossRefsList`),

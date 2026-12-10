@@ -7,25 +7,37 @@
 //   · paragrafe separate prin linii goale; o linie nouă simplă rămâne linie nouă,
 //     ca în editor (cine scrie o predică nu se așteaptă ca rândurile să se lipească).
 
-// **bold**, *italic*, _italic_ — fără imbricare (suficient pentru editor).
-const INLINE_RE = /\*\*([^*]+)\*\*|\*([^*]+)\*|_([^_]+)_/;
+// **bold**, *italic*, _italic_, ***bold și italic*** — și imbricate:
+// „**bold cu *italic* în el**", „*italic cu **bold** în el*".
+// Ordinea alternativelor contează: la aceeași poziție câștigă prima.
+const INLINE_RE = new RegExp(
+  [
+    String.raw`\*\*\*(?=\S)(.+?)\*\*\*`, // ***bold + italic***
+    String.raw`\*\*(?=\S)((?:[^*]|\*[^*]+\*)+?)\*\*`, // **bold** (poate conține *italic*)
+    String.raw`\*(?=\S)((?:[^*]|\*\*[^*]+\*\*)+?)\*(?!\*)`, // *italic* (poate conține **bold**)
+    String.raw`_([^_]+)_`, // _italic_
+  ].join('|')
+);
 
 /**
- * Textul unei linii → secvență de „runs":
+ * Textul unei linii → secvență de „runs" (un run poate fi și bold și italic):
  *   „**b** și *i*" → [{text:'b',bold:true}, {text:' și '}, {text:'i',italic:true}]
+ *   „***bi***"     → [{text:'bi',bold:true,italic:true}]
  */
-export function parseInline(text) {
+export function parseInline(text, style = {}) {
   const runs = [];
+  const push = (t, st) => t && runs.push({ text: t, ...(st.bold ? { bold: true } : {}), ...(st.italic ? { italic: true } : {}) });
   let rest = text;
   while (rest) {
     const m = rest.match(INLINE_RE);
     if (!m) {
-      runs.push({ text: rest });
+      push(rest, style);
       break;
     }
-    if (m.index > 0) runs.push({ text: rest.slice(0, m.index) });
-    if (m[1] != null) runs.push({ text: m[1], bold: true });
-    else runs.push({ text: m[2] ?? m[3], italic: true });
+    if (m.index > 0) push(rest.slice(0, m.index), style);
+    if (m[1] != null) runs.push(...parseInline(m[1], { bold: true, italic: true }));
+    else if (m[2] != null) runs.push(...parseInline(m[2], { ...style, bold: true }));
+    else runs.push(...parseInline(m[3] ?? m[4], { ...style, italic: true }));
     rest = rest.slice(m.index + m[0].length);
   }
   return runs;

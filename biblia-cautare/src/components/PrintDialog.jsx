@@ -332,6 +332,10 @@ function runs(inlines) {
   return inlines.map((r, k) =>
     r.br ? (
       <br key={k} />
+    ) : r.bold && r.italic ? (
+      <strong key={k}>
+        <em>{withHebrew(r.text, k)}</em>
+      </strong>
     ) : r.bold ? (
       <strong key={k}>{withHebrew(r.text, k)}</strong>
     ) : r.italic ? (

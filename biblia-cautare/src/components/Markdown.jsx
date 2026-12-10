@@ -5,6 +5,7 @@
 // Titlurile au mărimi relative (em), ca totul să scaleze cu font-size-ul
 // containerului (previzualizare normală vs. modul prezentare).
 
+import { Fragment } from 'react';
 import { parseBlocks } from '../lib/mdBlocks.js';
 
 export default function Markdown({ text, className = '' }) {
@@ -74,6 +75,14 @@ function renderBlocks(text) {
 
 function runs(inlines) {
   return inlines.map((r, k) =>
-    r.br ? <br key={k} /> : r.bold ? <strong key={k}>{r.text}</strong> : r.italic ? <em key={k}>{r.text}</em> : r.text
+    r.br ? <br key={k} /> : styled(r, r.text, k)
   );
+}
+
+// Un run poate fi și bold și italic (***text***): <strong><em>…</em></strong>.
+function styled(r, content, k) {
+  if (r.bold && r.italic) return <strong key={k}><em>{content}</em></strong>;
+  if (r.bold) return <strong key={k}>{content}</strong>;
+  if (r.italic) return <em key={k}>{content}</em>;
+  return <Fragment key={k}>{content}</Fragment>;
 }

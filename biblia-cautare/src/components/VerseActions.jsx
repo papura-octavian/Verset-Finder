@@ -21,7 +21,7 @@ const BTN_DARK = 'border-slate-900 bg-slate-900 text-white dark:border-slate-100
  * Starea curentă vine ca props (părintele e abonat la store prin useAnnotations);
  * acțiunile scriu direct în store (annotations.js).
  */
-export default function VerseActions({ verseKey: k, bookmarked, collection = null, color, note, copyPayload, translation, onGoTo, onOpenPerson = null, onOpenPlace = null, onListen = null, refsInitiallyOpen = false }) {
+export default function VerseActions({ verseKey: k, bookmarked, collection = null, color, note, copyPayload, translation, onGoTo, onOpenPerson = null, onOpenPlace = null, refsInitiallyOpen = false }) {
   const [imageOpen, setImageOpen] = useState(false);
   // Personajele numite în verset (fără Dumnezeu, care e aproape peste tot), cu link spre pagina lor.
   const people = onOpenPerson ? peopleInVerse(k).filter((p) => p.en !== 'God') : [];
@@ -164,13 +164,6 @@ export default function VerseActions({ verseKey: k, bookmarked, collection = nul
           </button>
         )}
 
-        {onListen && (
-          <button type="button" onClick={onListen} title="Citește cu voce tare de la acest verset" className={BTN + BTN_OFF}>
-            <SpeakerIcon />
-            Ascultă de aici
-          </button>
-        )}
-
         <button type="button" onClick={() => setImageOpen(true)} title="Fă o imagine cu versetul (pentru WhatsApp, Instagram…)" className={BTN + BTN_OFF}>
           <ImageIcon />
           Imagine
@@ -274,15 +267,6 @@ export default function VerseActions({ verseKey: k, bookmarked, collection = nul
         </div>
       )}
     </div>
-  );
-}
-
-function SpeakerIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M11 5 6 9H2v6h4l5 4V5Z" />
-      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-    </svg>
   );
 }
 

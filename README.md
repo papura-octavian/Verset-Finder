@@ -72,10 +72,7 @@ ebraică/aramaică (Westminster Leningrad Codex) și greacă koine (Nestle 1904)
 - Personajele și locurile au și ele lista lor de evenimente; în cititor, la fiecare
   verset apar personajele și locurile numite în el.
 
-### 🔊 Ascultă și distribuie
-- **Citire cu voce tare** a capitolului sau de la un verset, cu versetul curent
-  evidențiat, pauză, viteză și continuare automată la capitolul următor (vocile
-  dispozitivului — funcționează și offline).
+### 🖼️ Distribuie
 - **Imagine cu versetul** (pătrat pentru postări sau vertical pentru story, 5 teme),
   de descărcat sau trimis direct din telefon.
 
