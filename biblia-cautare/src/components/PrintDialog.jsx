@@ -41,7 +41,7 @@ const FONTS = {
   sans: { label: 'Fără serife', stack: "PrintGreekSans, PrintHebrew, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif" },
 };
 
-const DEFAULT_PREFS = { pt: DEFAULT_PT, page: 'A4', font: 'serif', notes: false };
+const DEFAULT_PREFS = { pt: DEFAULT_PT, page: 'A4', font: 'serif', notes: false, pageNumbers: true };
 
 const clampPt = (n) => Math.min(MAX_PT, Math.max(MIN_PT, Math.round(n)));
 
@@ -52,6 +52,7 @@ function loadPrefs() {
     page: PAGES[p.page] ? p.page : DEFAULT_PREFS.page,
     font: FONTS[p.font] ? p.font : DEFAULT_PREFS.font,
     notes: typeof p.notes === 'boolean' ? p.notes : DEFAULT_PREFS.notes,
+    pageNumbers: typeof p.pageNumbers === 'boolean' ? p.pageNumbers : DEFAULT_PREFS.pageNumbers,
   };
 }
 
@@ -62,8 +63,16 @@ function pageMargins(prefs) {
 }
 
 // @page: doar formatul; marginile le face cadrul (vezi sus).
+// Cu numerotare, doar marginea de JOS e a paginii (acolo stă „1 / 3");
+// sus rămâne 0, deci antetul browserului (data + titlul) tot nu are loc.
 function pageCss(prefs) {
-  return `@page { size: ${prefs.page}; margin: 0; }`;
+  if (!prefs.pageNumbers) return `@page { size: ${prefs.page}; margin: 0; }`;
+  const b = PAGES[prefs.page].margins[2];
+  return `@page {
+  size: ${prefs.page};
+  margin: 0 0 ${b}mm 0;
+  @bottom-center { content: counter(page) " / " counter(pages); font-family: ${FONTS[prefs.font].stack}; font-size: 8.5pt; color: #555; vertical-align: top; padding-top: 4mm; }
+}`;
 }
 
 export default function PrintDialog({ sermon, onClose }) {
@@ -197,6 +206,14 @@ export default function PrintDialog({ sermon, onClose }) {
               </span>
             </label>
 
+            <label className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
+              <input type="checkbox" className="mt-0.5" checked={prefs.pageNumbers} onChange={(e) => set({ pageNumbers: e.target.checked })} />
+              <span>
+                Numerotare pagini
+                <span className="block text-xs text-slate-500 dark:text-slate-400">„1 / 3” jos, la mijlocul fiecărei pagini.</span>
+              </span>
+            </label>
+
             <Field label="Sub titlu (opțional)">
               <input
                 type="text"
@@ -247,7 +264,7 @@ export default function PrintDialog({ sermon, onClose }) {
             </thead>
             <tfoot>
               <tr>
-                <td style={{ height: `${b}mm` }} />
+                <td style={{ height: prefs.pageNumbers ? 0 : `${b}mm` }} />
               </tr>
             </tfoot>
             <tbody>
