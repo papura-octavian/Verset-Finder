@@ -33,9 +33,12 @@ import { createClient } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
 import { readQueue, clearSent, dropFromQueue, replaceQueue, onQueueChange } from './syncQueue.js';
 import { SYNCED_SETTINGS } from './storage.js';
+import { LIMITS, safeText } from './limits.js';
+import { isForeign, isFull, sendRows } from './sendRows.js';
 import {
   localSermonsForSync,
   localSermon,
+  renewSermonId,
   applyRemoteSermons,
   clearLocalSermons,
 } from './sermons.js';
@@ -61,6 +64,10 @@ export const supabase = AUTH_AVAILABLE
 
 const META_KEY = 'biblia:sync:meta'; // { userId, cursors: { s, a, t }, offset, firstSettings, known: { s: [id], a: [cheie] }, echo: { [idPredică]: updated_at } }
 const RETURN_KEY = 'biblia:auth-return'; // hash-ul paginii de dinaintea conectării
+// Refused by the server: they stay in the queue for the next round, but do not
+// start one by themselves. { s: { [id]: at }, a: { [verse key]: at } }
+let held = { s: {}, a: {} };
+const renewed = new Set(); // sermons that got a new id since the page was opened
 let fullCheckDone = false; // lista completă din cont s-a verificat de la pornirea paginii
 
 // --- Starea afișată în interfață ---
@@ -155,6 +162,7 @@ function resetDeviceSync() {
   } catch {
     /* ignoră */
   }
+  held = { s: {}, a: {} };
   replaceQueue({});
   fullCheckDone = false;
   setStatus({ user: null, state: 'signedOut', lastSync: null, error: null });
@@ -383,6 +391,7 @@ async function reconcile(meta, full) {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** Sends the queue. @returns {Promise<string[]>} what could not be saved, in words */
 async function push(meta, userId) {
   // Id-urile vechi (ne-UUID) au fost înlocuite local; intrările lor din coadă nu mai au rost.
   const stale = Object.keys(readQueue().s).filter((id) => !UUID_RE.test(id));
@@ -397,18 +406,25 @@ async function push(meta, userId) {
   // Predicile: cele șterse se șterg din cont (câte 100), restul se trimit câte 20 (un text poate fi mare).
   const rows = [];
   const delS = [];
+  const problems = new Set(); // what the user should know
+  const heldNow = { s: {}, a: {} };
   for (const [id, e] of Object.entries(q.s)) {
     const s = e.del ? null : localSermon(id);
     if (!s) {
       delS.push(id);
       continue;
     }
+    if ((s.body ?? '').length > LIMITS.body) {
+      heldNow.s[id] = e.at;
+      problems.add(`Predica „${safeText(s.title, 60) || 'fără titlu'}” e prea mare pentru cont și rămâne doar pe acest dispozitiv.`);
+      continue;
+    }
     rows.push({
       id,
       user_id: userId,
-      title: s.title ?? '',
-      body: s.body ?? '',
-      print_note: s.printNote || null,
+      title: safeText(s.title, LIMITS.title),
+      body: safeText(s.body),
+      print_note: safeText(s.printNote, LIMITS.printNote) || null,
       sort_order: s.order ?? 0,
       created_at: iso(s.createdAt || Date.now()),
     });
@@ -420,15 +436,21 @@ async function push(meta, userId) {
     ids.forEach((id) => knownS.delete(id));
   }
   const echo = meta.echo || (meta.echo = {});
-  for (let i = 0; i < rows.length; i += 20) {
-    const batch = rows.slice(i, i + 20);
-    const { data, error } = await supabase.from('sermons').upsert(batch, { onConflict: 'id' }).select('id, updated_at');
-    if (error) throw error;
+  const saveSermons = (batch) => supabase.from('sermons').upsert(batch, { onConflict: 'id' }).select('id, updated_at');
+  const refusedS = await sendRows(saveSermons, rows, 20, (batch, data) => {
     batch.forEach((r) => knownS.add(r.id));
     if (data?.[0]) serverSample = data[0].updated_at;
     // Ținem minte ce updated_at a primit fiecare predică trimisă, ca la următorul
     // pull să recunoaștem rândul ca ecou al nostru (vezi pull).
     for (const r of data || []) echo[r.id] = r.updated_at;
+  });
+  for (const { row, error } of refusedS) {
+    if (isForeign(error) && !renewed.has(row.id)) {
+      renewed.add(renewSermonId(row.id)); // sent in the next round, under its own id
+      continue;
+    }
+    heldNow.s[row.id] = q.s[row.id].at;
+    problems.add(isFull(error) ? 'Spațiul contului pentru predici e plin. Șterge câteva predici vechi.' : `Predica „${row.title.slice(0, 60)}” a fost refuzată de server.`);
   }
   meta.known.s = [...knownS];
 
@@ -446,15 +468,15 @@ async function push(meta, userId) {
     if (error) throw error;
     keys.forEach((k) => knownA.delete(k));
   }
-  for (let i = 0; i < arows.length; i += 500) {
-    const batch = arows.slice(i, i + 500);
-    const { data, error } = await supabase
-      .from('annotations')
-      .upsert(batch, { onConflict: 'user_id,verse_key' })
-      .select('updated_at');
-    if (error) throw error;
+  const saveAnnotations = (batch) =>
+    supabase.from('annotations').upsert(batch, { onConflict: 'user_id,verse_key' }).select('updated_at');
+  const refusedA = await sendRows(saveAnnotations, arows, 500, (batch, data) => {
     batch.forEach((r) => knownA.add(r.verse_key));
     if (data?.[0]) serverSample = data[0].updated_at;
+  });
+  for (const { row, error } of refusedA) {
+    heldNow.a[row.verse_key] = q.a[row.verse_key];
+    problems.add(isFull(error) ? 'Spațiul contului pentru note e plin.' : `Nota de la ${row.verse_key} a fost refuzată de server.`);
   }
   meta.known.a = [...knownA];
 
@@ -470,12 +492,16 @@ async function push(meta, userId) {
 
   // Diferența dintre ceasul serverului și al dispozitivului (pentru conflicte).
   if (serverSample) meta.offset = Date.parse(serverSample) - Math.round((clientStart + Date.now()) / 2);
+  held = heldNow;
+  Object.keys(held.s).forEach((id) => delete sent.s[id]);
+  Object.keys(held.a).forEach((k) => delete sent.a[k]);
   clearSent(sent);
+  return [...problems];
 }
 
 async function runSync() {
   const user = status.user;
-  if (!user) return;
+  if (!user) return [];
   let meta = readMeta();
   if (!meta || meta.userId !== user.id) {
     // Prima sincronizare a acestui cont pe acest dispozitiv: tot ce e local intră în cont.
@@ -498,8 +524,9 @@ async function runSync() {
   await reconcile(meta, !fullCheckDone);
   fullCheckDone = true;
   writeMeta(meta);
-  await push(meta, user.id);
+  const problems = await push(meta, user.id);
   writeMeta(meta);
+  return problems;
 }
 
 let running = false;
@@ -518,12 +545,12 @@ export async function syncNow() {
     return;
   }
   running = true;
-  setStatus({ state: 'syncing', error: null });
+  setStatus({ state: 'syncing', error: null, partial: false });
   try {
     // Un singur tab sincronizează odată.
-    if (navigator.locks?.request) await navigator.locks.request('biblia-sync', runSync);
-    else await runSync();
-    setStatus({ state: 'synced', lastSync: Date.now() });
+    const problems = navigator.locks?.request ? await navigator.locks.request('biblia-sync', runSync) : await runSync();
+    if (problems.length) setStatus({ state: 'error', error: problems.join(' '), partial: true, lastSync: Date.now() });
+    else setStatus({ state: 'synced', lastSync: Date.now() });
   } catch (e) {
     const offline = navigator.onLine === false || e instanceof TypeError;
     setStatus({ state: offline ? 'offline' : 'error', error: offline ? null : e?.message || String(e) });
@@ -567,7 +594,8 @@ export function startAccount() {
   // trimitere) nu pornește nimic; o modificare în timpul sincronizării o reia.
   onQueueChange(() => {
     const q = readQueue();
-    if (!Object.keys(q.s).length && !Object.keys(q.a).length && !q.t) return;
+    const fresh = Object.entries(q.s).some(([id, e]) => held.s[id] !== e.at) || Object.entries(q.a).some(([k, at]) => held.a[k] !== at);
+    if (!fresh && !q.t) return;
     if (running) again = true;
     else scheduleSync(2500);
   });

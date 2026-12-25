@@ -9,6 +9,7 @@
 -- sincronizare — vezi lib/sync.js în aplicație.
 -- Partea 3 (ștergeri reale + curățenia rândurilor goale + verificarea RLS)
 -- trebuie rulată după actualizarea aplicației din 2026-11-29.
+-- Partea 4 (limite de spațiu pe cont) se rulează o dată; e sigur de rulat din nou.
 
 -- ============================== Partea 1 ==============================
 
@@ -141,3 +142,49 @@ select tablename, policyname, cmd, roles, qual, with_check
 --
 -- Coloana `deleted` din `sermons` rămâne deocamdată (o trimit versiunile vechi);
 -- aplicația nouă n-o mai folosește. Se poate scoate mai târziu.
+
+-- ============================== Partea 4 ==============================
+-- Limite de spațiu (2026-12-25). Baza de date e una singură pentru toți: fără
+-- limite, un singur cont o poate umple și nimeni nu mai poate salva.
+--   setări: 256 KB · predici: 20 MB pe cont · adnotări: 10 MB pe cont
+--   (cât ocupă pe disc, după compresie — adică mii de predici obișnuite)
+-- Se rulează o dată în SQL Editor; e sigur de rulat din nou. Nu șterge nimic.
+
+-- 4a. `not valid` = se aplică la scrierile de acum înainte, fără să verifice
+--     rândurile vechi (deci nu poate eșua din cauza lor).
+alter table public.settings drop constraint if exists settings_data_size;
+alter table public.settings add constraint settings_data_size
+  check (octet_length(data::text) <= 262144) not valid;
+
+-- 4b. Suma se verifică o dată pe comandă, DUPĂ scriere: așa se poate modifica
+--     o predică existentă cât timp totalul rămâne sub limită. (Un trigger
+--     „before insert" cu număr maxim ar bloca și editările: aplicația salvează
+--     cu upsert, care îl pornește și când rândul există deja.)
+--     Rulează cu drepturile celui conectat, deci numără doar rândurile lui.
+--     Lacătul face ca două cereri simultane ale aceluiași cont să se aștepte.
+--     Ștergerea nu e verificată: dintr-un cont plin se poate șterge oricând.
+create or replace function public.check_quota() returns trigger
+  language plpgsql set search_path = ''
+  as $$
+  declare
+    me   uuid := (select auth.uid());
+    used bigint;
+  begin
+    if me is null then return null; end if; -- administrare, nu un utilizator
+    perform pg_advisory_xact_lock(hashtextextended(me::text, 0));
+    if tg_table_name = 'sermons' then
+      select sum(pg_column_size(body) + 200) into used from public.sermons where user_id = me;
+      if used > 20 * 1024 * 1024 then raise exception 'quota_sermons'; end if;
+    else
+      select sum(coalesce(pg_column_size(note), 0) + 150) into used from public.annotations where user_id = me;
+      if used > 10 * 1024 * 1024 then raise exception 'quota_annotations'; end if;
+    end if;
+    return null;
+  end; $$;
+
+drop trigger if exists sermons_quota on public.sermons;
+create trigger sermons_quota after insert or update on public.sermons
+  for each statement execute function public.check_quota();
+drop trigger if exists annotations_quota on public.annotations;
+create trigger annotations_quota after insert or update on public.annotations
+  for each statement execute function public.check_quota();

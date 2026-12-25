@@ -12,7 +12,8 @@ import { useSyncExternalStore } from 'react';
 import { loadJSON, saveJSON } from './storage.js';
 import { norm } from './search.js';
 import { plainText } from './mdBlocks.js';
-import { markSermon } from './syncQueue.js';
+import { dropFromQueue, markSermon } from './syncQueue.js';
+import { LIMITS, readSermon, safeText } from './limits.js';
 
 const LS_KEY = 'biblia:sermons';
 const DB_NAME = 'biblia';
@@ -227,7 +228,10 @@ export function createSermon(title, body = '') {
 const saveTimers = new Map();
 const SAVE_DELAY = 600;
 
-export function updateSermon(id, patch) {
+export function updateSermon(id, change) {
+  const patch = { ...change };
+  if (patch.title != null) patch.title = safeText(patch.title, LIMITS.title);
+  if (patch.printNote != null) patch.printNote = safeText(patch.printNote, LIMITS.printNote);
   let updated = null;
   const sermons = state.sermons.map((s) => {
     if (s.id !== id) return s;
@@ -336,32 +340,29 @@ export function duplicateSermon(id) {
 
 /**
  * Importă documente dintr-un backup: cele noi se adaugă, iar la același id
- * rămâne versiunea modificată mai recent. Întoarce câte s-au adăugat/actualizat.
+ * rămâne versiunea modificată mai recent. Întoarce { changed, skipped }: câte
+ * s-au adăugat/actualizat și câte s-au sărit (nevalide sau prea mari).
  */
 export async function importSermons(list) {
   await init();
   let changed = 0;
+  let skipped = 0;
   const byId = new Map(state.sermons.map((s) => [s.id, s]));
   for (const s of list || []) {
-    if (!s || typeof s.id !== 'string' || typeof s.body !== 'string') continue;
-    const cur = byId.get(s.id);
-    if (cur && (cur.updatedAt || 0) >= (s.updatedAt || 0)) continue;
-    const doc = {
-      id: s.id,
-      title: String(s.title ?? ''),
-      body: s.body,
-      createdAt: Number(s.createdAt) || Date.now(),
-      updatedAt: Number(s.updatedAt) || Date.now(),
-      order: Number.isFinite(s.order) ? s.order : 0,
-      ...(typeof s.printNote === 'string' && s.printNote ? { printNote: s.printNote } : {}),
-    };
+    const doc = readSermon(s);
+    if (!doc) {
+      skipped++;
+      continue;
+    }
+    const cur = byId.get(doc.id);
+    if (cur && (cur.updatedAt || 0) >= doc.updatedAt) continue;
     byId.set(doc.id, doc);
     persistPut(doc);
     markSermon(doc.id);
     changed++;
   }
   setState({ ...state, sermons: [...byId.values()].sort((a, b) => a.order - b.order) });
-  return changed;
+  return { changed, skipped };
 }
 
 /** Toate documentele (pentru backup), cu salvările amânate scrise întâi. */
@@ -401,11 +402,29 @@ export async function localSermonsForSync() {
       const moved = { ...s, id: crypto.randomUUID() };
       persistDelete(s.id);
       persistPut(moved);
+      markSermon(moved.id);
       return moved;
     });
     setState({ ...state, sermons });
   }
   return state.sermons;
+}
+
+/**
+ * Gives a sermon a new id. Needed when its id already belongs to another
+ * account: the sermon came from somebody else's backup.
+ */
+export function renewSermonId(id) {
+  const old = localSermon(id);
+  if (!old) return null;
+  flushSermon(id);
+  const moved = { ...old, id: crypto.randomUUID() };
+  setState({ ...state, sermons: state.sermons.map((s) => (s.id === id ? moved : s)) });
+  persistDelete(id);
+  persistPut(moved);
+  dropFromQueue({ s: [id] });
+  markSermon(moved.id);
+  return moved.id;
 }
 
 /** Predica locală cu acest id (după încărcare), sau null. */

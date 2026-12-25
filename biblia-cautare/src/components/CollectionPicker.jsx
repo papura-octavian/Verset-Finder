@@ -1,3 +1,4 @@
+import { LIMITS } from '../lib/limits.js';
 import { useState } from 'react';
 import { useAnnotations, collectionNames, setBookmarkCollection } from '../lib/annotations.js';
 
@@ -40,6 +41,7 @@ export default function CollectionPicker({ verseKey: k, refLabel, onDone }) {
         <>
           <input
             type="text"
+            maxLength={LIMITS.collection}
             value={name}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => {
