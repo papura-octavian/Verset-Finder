@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Markdown from './Markdown.jsx';
 import {
   useSermons,
@@ -15,11 +15,14 @@ import {
   speakingMinutes,
   sermonTitle,
 } from '../lib/sermons.js';
-import { outline } from '../lib/mdBlocks.js';
+import { isSeparator, outline } from '../lib/mdBlocks.js';
 import { norm } from '../lib/search.js';
 import { loadJSON, saveJSON } from '../lib/storage.js';
 import { downloadDocx } from '../lib/exportDocx.js';
-import PrintDialog from './PrintDialog.jsx';
+import PrintDialog, { PageSettings } from './PrintDialog.jsx';
+import SermonPaper from './SermonPaper.jsx';
+import SermonToolbar, { Icon, Tool } from './SermonToolbar.jsx';
+import { usePagePrefs } from '../lib/pageSetup.js';
 import { parseReference, referenceVerses, formatVerseList } from '../lib/reference.js';
 import { useAnnotations, parseVerseKey, collectionNames, HIGHLIGHT_COLORS } from '../lib/annotations.js';
 import { getChapterVerses, bookName } from '../lib/reader.js';
@@ -34,12 +37,18 @@ const PICK_TABS = [
   { id: 'notes', label: 'Note' },
 ];
 
+// Phones: one readable column to write in, the sheet one button away.
+const NARROW = window.matchMedia('(max-width: 639px)');
+const useNarrow = () =>
+  useSyncExternalStore((fn) => {
+    NARROW.addEventListener('change', fn);
+    return () => NARROW.removeEventListener('change', fn);
+  }, () => NARROW.matches);
+
 /**
- * Pagina „Predici" (Batch 4): panoul din stânga cu documentele salvate
- * (reordonabile), editor markdown cu toolbar pentru ne-tehnici, inserare
- * rapidă de versete (după referință sau din semnele de carte / evidențieri /
- * note personale), previzualizare și mod prezentare.
- * Pe mobil: lista și editorul sunt ecrane separate (înapoi cu ‹).
+ * Pagina „Predici": în stânga documentele salvate (reordonabile), în dreapta
+ * foaia pe care scrii (SermonPaper), cu uneltele deasupra. Pe telefon lista și
+ * editorul sunt ecrane separate (înapoi cu ‹).
  */
 export default function SermonsView({ translation }) {
   const { loaded, sermons } = useSermons();
@@ -79,13 +88,13 @@ export default function SermonsView({ translation }) {
   }
 
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
+    <div className={'flex flex-col sm:h-[calc(100dvh-3.6rem)] sm:min-h-[24rem] sm:flex-row ' + (active ? 'h-[calc(100dvh-7.1rem-env(safe-area-inset-bottom))]' : '')}>
       {/* Panoul cu documente — pe mobil dispare cât e deschis un document;
-          pe desktop stă lipicios în stânga, ca sidebar-ul din Obsidian. */}
+          pe desktop stă în stânga, cu derularea lui. */}
       <aside
         className={
           (active ? 'hidden sm:flex' : 'flex') +
-          ' w-full shrink-0 flex-col gap-2 sm:sticky sm:top-20 sm:max-h-[calc(100vh-6.5rem)] sm:w-64 sm:overflow-y-auto lg:w-72'
+          ' w-full shrink-0 flex-col gap-2 px-4 pt-6 pb-10 sm:w-60 sm:overflow-y-auto sm:border-r sm:border-slate-200 sm:px-3 sm:pt-4 lg:w-64 dark:sm:border-slate-800'
         }
       >
         <div className="flex items-center justify-between gap-2">
@@ -139,6 +148,13 @@ export default function SermonsView({ translation }) {
                       {fmtDate(s.updatedAt)}
                     </span>
                   </button>
+                  <DeleteButton
+                    title={sermonTitle(s)}
+                    onDelete={() => {
+                      setDeleted(deleteSermon(s.id));
+                      if (isActive) setActiveId(null);
+                    }}
+                  />
                   {/* Reordonarea are sens doar pe lista completă, nu pe cea filtrată. */}
                   {!filter.trim() && (
                     <span className="flex flex-col">
@@ -171,7 +187,7 @@ export default function SermonsView({ translation }) {
           }}
         />
       ) : (
-        <div className="hidden flex-1 items-center justify-center rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-400 sm:flex sm:min-h-[70vh] dark:border-slate-700 dark:text-slate-500">
+        <div className="hidden flex-1 items-center justify-center bg-desk p-8 text-center text-slate-500 sm:flex dark:text-slate-400">
           Alege o predică din listă sau creează una nouă.
         </div>
       )}
@@ -199,26 +215,6 @@ export default function SermonsView({ translation }) {
   );
 }
 
-// Unde ajunge poziția `p` din textul `old` în textul `now`: rămâne pe loc dacă
-// ce e înainte n-a fost atins, se mută cu diferența dacă doar începutul s-a
-// schimbat, altfel se caută textul din jurul cursorului (cea mai apropiată apariție).
-function mapCaret(old, now, p) {
-  if (old.slice(0, p) === now.slice(0, p)) return p;
-  const after = old.slice(p);
-  if (now.endsWith(after)) return now.length - after.length;
-  for (const span of [40, 16, 6]) {
-    const before = old.slice(Math.max(0, p - span), p);
-    const needle = before + old.slice(p, p + span);
-    let best = -1;
-    for (let i = now.indexOf(needle); i !== -1; i = now.indexOf(needle, i + 1)) {
-      const at = i + before.length;
-      if (best < 0 || Math.abs(at - p) < Math.abs(best - p)) best = at;
-    }
-    if (best >= 0) return best;
-  }
-  return Math.min(p, now.length);
-}
-
 // Versetele găsite, grupate în intervale continue: [10, 13, 14] → [[10,10],[13,14]].
 function contiguous(nums) {
   const out = [];
@@ -230,56 +226,56 @@ function contiguous(nums) {
   return out;
 }
 
+const ZOOM_KEY = 'biblia:sermon-zoom';
+const ZOOMS = [0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
+
 function SermonEditor({ sermon, translation, isNew = false, onBack, onDelete, onDuplicate }) {
-  const taRef = useRef(null);
-  const titleRef = useRef(null);
-  // Document proaspăt creat: cursorul în titlu, gata de scris.
-  useEffect(() => {
-    if (isNew) titleRef.current?.focus();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const [preview, setPreview] = useState(false);
+  const paper = useRef(null);
+  const prefs = usePagePrefs();
+  const narrow = useNarrow();
+  const [state, setState] = useState({ page: 0, pages: 1 });
+  // On a phone: writing, or a look at the sheet as it will print.
+  const [lookSheet, setLookSheet] = useState(false);
+  const sheet = !narrow || lookSheet;
+  // The whole sheet at once, or its real size (when it is too small to read).
+  const [zoom, setZoom] = useState(() => loadJSON(ZOOM_KEY, null) || (window.innerHeight < 760 ? 'real' : 'fit'));
+  useEffect(() => saveJSON(ZOOM_KEY, zoom), [zoom]);
+  // The next step from what is on screen now, also when that is "the whole sheet".
+  const scale = state.scale ?? 1;
+  const smaller = ZOOMS.findLast((z) => z < scale - 0.01);
+  const larger = ZOOMS.find((z) => z > scale + 0.01);
+  const [panel, setPanel] = useState(null); // 'page' | 'outline' | 'find' | 'export'
+  const togglePanel = (id) => () => {
+    setVersePick(false);
+    setPanel((p) => (p === id ? null : id));
+  };
   const [presenting, setPresenting] = useState(false);
   const [versePick, setVersePick] = useState(false);
   const [pickTab, setPickTab] = useState('ref');
   const [pickColl, setPickColl] = useState('all');
   const [verseQuery, setVerseQuery] = useState('');
   const [verseError, setVerseError] = useState('');
-  const [confirmDel, setConfirmDel] = useState(false);
-  const [exportOpen, setExportOpen] = useState(false);
   const [printing, setPrinting] = useState(false);
-  // Ctrl+P în editor deschide tiparul predicii (nu al întregii pagini).
+  // Ctrl+P opens the print dialog of the sermon (not of the whole app), Ctrl+F
+  // the search in it: the browser's own cannot turn the pages.
   useEffect(() => {
     const onKey = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p' && !printing) {
-        e.preventDefault();
-        setPrinting(true);
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || document.querySelector('[aria-modal="true"]')) return;
+      const k = e.key.toLowerCase();
+      if (k !== 'p' && k !== 'f') return;
+      e.preventDefault();
+      if (k === 'p') setPrinting(true);
+      else {
+        setVersePick(false);
+        setPanel('find');
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [printing]);
-  const [outlineOpen, setOutlineOpen] = useState(false);
-  const previewRef = useRef(null);
-
+  }, []);
   // Cuprinsul (titlurile) și cât durează predica rostită.
   const sections = useMemo(() => outline(sermon.body), [sermon.body]);
   const words = useMemo(() => wordCount(sermon.body), [sermon.body]);
-
-  // Sare la secțiunea i: în previzualizare la titlu, în editor cu cursorul pe rândul lui.
-  function jumpTo(i) {
-    if (preview) {
-      previewRef.current?.querySelectorAll('h1,h2,h3')[i]?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      return;
-    }
-    const ta = taRef.current;
-    if (!ta) return;
-    const lines = sermon.body.split('\n');
-    const pos = lines.slice(0, sections[i].line).reduce((n, l) => n + l.length + 1, 0);
-    ta.focus();
-    ta.setSelectionRange(pos, pos);
-    ta.scrollTop = Math.max(0, caretTop(ta, pos) - 16);
-  }
 
   // Materialul personal pentru taburile din „+ Verset" (textul vine din
   // traducerea activă, ca în pagina Salvate).
@@ -311,218 +307,6 @@ function SermonEditor({ sermon, translation, isNew = false, onBack, onDelete, on
 
   // La părăsirea editorului, scrie pe disc orice salvare amânată.
   useEffect(() => () => flushSermon(sermon.id), [sermon.id]);
-
-  // Textul schimbat din afara textarea-ului (ex. o modificare venită din cont de
-  // pe alt dispozitiv): browserul mută cursorul la final și derulează acolo.
-  // Reținem cursorul și derularea dinainte (DOM-ul încă are valoarea veche la
-  // randare) și le punem la loc după commit, ajustate cu diferența de text.
-  // La tastare valoarea din DOM e deja cea nouă, deci nu se întâmplă nimic.
-  const outsideEdit = useRef(null);
-  {
-    const ta = taRef.current;
-    if (ta && ta.value !== sermon.body && !outsideEdit.current) {
-      outsideEdit.current = {
-        old: ta.value,
-        s: ta.selectionStart,
-        e: ta.selectionEnd,
-        top: ta.scrollTop,
-        y: window.scrollY,
-        focused: document.activeElement === ta,
-      };
-    }
-  }
-  useLayoutEffect(() => {
-    const snap = outsideEdit.current;
-    outsideEdit.current = null;
-    const ta = taRef.current;
-    if (!snap || !ta) return;
-    const now = ta.value;
-    if (snap.focused) ta.setSelectionRange(mapCaret(snap.old, now, snap.s), mapCaret(snap.old, now, snap.e));
-    ta.scrollTop = snap.top;
-    if (window.scrollY !== snap.y) window.scrollTo({ top: snap.y });
-  }, [sermon.body]);
-
-  // --- Istoric propriu de undo/redo (Ctrl+Z / Ctrl+Y) ---
-  // Textarea e controlată din store și toolbar-ul îi rescrie valoarea programatic,
-  // ceea ce strică istoricul nativ al browserului — așa că îl ținem noi aici.
-  // Istoricul e per document (componenta se remontează cu key={id}).
-  const history = useRef({ undo: [], redo: [], lastInput: 0 });
-
-  // Salvează starea curentă în istoric. Tastarea continuă e grupată: un pas de
-  // undo nou începe doar după o pauză (nu la un interval fix de la ultimul pas,
-  // altfel un paragraf scris dintr-o suflare se anula tot odată).
-  // Operațiile din toolbar forțează un pas separat.
-  function pushHistory(force = false) {
-    const h = history.current;
-    const now = Date.now();
-    const paused = now - h.lastInput > 600;
-    h.lastInput = now;
-    if (!force && !paused) return;
-    h.undo.push({ val: sermon.body, sel: taRef.current ? taRef.current.selectionStart : sermon.body.length });
-    if (h.undo.length > 200) h.undo.shift();
-    h.redo = [];
-  }
-
-  function applySnapshot(snap, stackForCurrent) {
-    const h = history.current;
-    stackForCurrent.push({ val: sermon.body, sel: taRef.current ? taRef.current.selectionStart : 0 });
-    h.lastInput = 0; // următoarea tastare începe un pas nou de undo
-    const scrollTop = taRef.current ? taRef.current.scrollTop : 0;
-    updateSermon(sermon.id, { body: snap.val });
-    requestAnimationFrame(() => {
-      taRef.current?.focus();
-      taRef.current?.setSelectionRange(snap.sel, snap.sel);
-      if (taRef.current) taRef.current.scrollTop = scrollTop;
-    });
-  }
-
-  function undoEdit() {
-    const snap = history.current.undo.pop();
-    if (snap) applySnapshot(snap, history.current.redo);
-  }
-
-  function redoEdit() {
-    const snap = history.current.redo.pop();
-    if (snap) applySnapshot(snap, history.current.undo);
-  }
-
-  // Aplică o transformare pe corpul documentului păstrând focusul și selecția.
-  // scrollTop trebuie salvat/restaurat manual: rescrierea valorii mută cursorul
-  // la final și focus() derulează acolo, iar setSelectionRange nu derulează înapoi.
-  function edit(fn) {
-    const ta = taRef.current;
-    if (!ta) return;
-    pushHistory(true);
-    const { text, selStart, selEnd } = fn(sermon.body, ta.selectionStart, ta.selectionEnd);
-    const scrollTop = ta.scrollTop;
-    updateSermon(sermon.id, { body: text });
-    requestAnimationFrame(() => {
-      ta.focus();
-      ta.setSelectionRange(selStart, selEnd);
-      ta.scrollTop = scrollTop;
-    });
-  }
-
-  // Învelește selecția (sau un placeholder) în marcaje inline: **bold**, *italic*.
-  function wrap(before, after = before, placeholder = 'text') {
-    edit((val, s, e) => {
-      const sel = val.slice(s, e) || placeholder;
-      const text = val.slice(0, s) + before + sel + after + val.slice(e);
-      return { text, selStart: s + before.length, selEnd: s + before.length + sel.length };
-    });
-  }
-
-  // Tab = indentare cu două spații (Shift+Tab scoate indentarea); pe selecții
-  // de mai multe linii lucrează linie cu linie, ca în VS Code / Obsidian.
-  function indentSelection(outdent) {
-    edit((val, s, e) => {
-      const multi = val.slice(s, e).includes('\n');
-      const lineStart = val.lastIndexOf('\n', s - 1) + 1;
-      // Pe un punct de listă, Tab îl face sub-punct (indentează tot rândul), ca în Word/Docs.
-      const onListItem = /^\s*([-*]|\d+[.)])\s/.test(val.slice(lineStart));
-      if (!outdent && !multi && s === e && !onListItem) {
-        const text = val.slice(0, s) + '  ' + val.slice(e);
-        return { text, selStart: s + 2, selEnd: s + 2 };
-      }
-      if (!multi && s === e && onListItem) {
-        const line = val.slice(lineStart);
-        const removed = outdent ? (line.match(/^( {1,2}|\t)/)?.[0].length ?? 0) : -2;
-        const text = outdent ? val.slice(0, lineStart) + line.slice(removed) : val.slice(0, lineStart) + '  ' + line;
-        const pos = Math.max(lineStart, s - removed);
-        return { text, selStart: pos, selEnd: pos };
-      }
-      const ls = val.lastIndexOf('\n', s - 1) + 1;
-      let le = val.indexOf('\n', e);
-      if (le === -1) le = val.length;
-      const lines = val.slice(ls, le).split('\n');
-      const changed = lines.map((l) => (outdent ? l.replace(/^( {1,2}|\t)/, '') : '  ' + l)).join('\n');
-      const text = val.slice(0, ls) + changed + val.slice(le);
-      return { text, selStart: ls, selEnd: ls + changed.length };
-    });
-  }
-
-  // Enter pe o linie de listă/citat continuă marcajul pe linia următoare
-  // (numerele cresc); Enter pe un element gol scoate marcajul (închide lista).
-  // Întoarce true dacă a gestionat tasta.
-  function continueList(e) {
-    const ta = taRef.current;
-    if (!ta || ta.selectionStart !== ta.selectionEnd) return false;
-    const s = ta.selectionStart;
-    const val = sermon.body;
-    const ls = val.lastIndexOf('\n', s - 1) + 1;
-    let le = val.indexOf('\n', s);
-    if (le === -1) le = val.length;
-    const line = val.slice(ls, le);
-    const m = line.match(/^(\s*)([-*]\s|>\s?|(\d+)([.)])\s)(.*)$/);
-    if (!m) return false;
-    e.preventDefault();
-    if (!m[5].trim()) {
-      // element gol → scoate marcajul și lasă o linie liberă
-      edit((v) => {
-        const text = v.slice(0, ls) + v.slice(ls + line.length);
-        return { text, selStart: ls, selEnd: ls };
-      });
-      return true;
-    }
-    const marker = m[3] != null ? `${parseInt(m[3], 10) + 1}${m[4]} ` : m[2].trim() + ' ';
-    edit((v, ss, ee) => {
-      const ins = '\n' + m[1] + marker;
-      const pos = ss + ins.length;
-      return { text: v.slice(0, ss) + ins + v.slice(ee), selStart: pos, selEnd: pos };
-    });
-    return true;
-  }
-
-  // „@ioan 3:16" singur pe un rând + Enter → rândul devine citatul versetului.
-  // Întoarce true dacă a gestionat tasta.
-  function expandReferenceLine(e) {
-    const ta = taRef.current;
-    if (!ta || ta.selectionStart !== ta.selectionEnd) return false;
-    const s = ta.selectionStart;
-    const val = sermon.body;
-    const ls = val.lastIndexOf('\n', s - 1) + 1;
-    let le = val.indexOf('\n', s);
-    if (le === -1) le = val.length;
-    const line = val.slice(ls, le);
-    if (!/^\s*@\S/.test(line) || s !== le) return false;
-    const md = verseMarkdown(line.trim());
-    if (!md) return false;
-    e.preventDefault();
-    edit((v) => {
-      const text = v.slice(0, ls) + md + v.slice(le);
-      const pos = ls + md.length;
-      return { text, selStart: pos, selEnd: pos };
-    });
-    return true;
-  }
-
-  // Comenzile de editor au prioritate în textarea (Tab nu mai mută focusul).
-  function handleKeyDown(e) {
-    const mod = e.ctrlKey || e.metaKey;
-    const k = e.key.toLowerCase();
-    if (mod && !e.shiftKey && k === 'z') { e.preventDefault(); undoEdit(); return; }
-    if ((mod && k === 'y') || (mod && e.shiftKey && k === 'z')) { e.preventDefault(); redoEdit(); return; }
-    if (mod && k === 'b') { e.preventDefault(); wrap('**'); return; }
-    if (mod && k === 'i') { e.preventDefault(); wrap('*'); return; }
-    if (e.key === 'Tab') { e.preventDefault(); indentSelection(e.shiftKey); return; }
-    if (e.key === 'Enter' && !mod && !e.shiftKey) {
-      if (expandReferenceLine(e)) return;
-      continueList(e);
-    }
-  }
-
-  // Prefixează liniile selectate (titluri, liste, citat); numbered = 1. 2. 3.
-  function linePrefix(prefix, numbered = false) {
-    edit((val, s, e) => {
-      const ls = val.lastIndexOf('\n', s - 1) + 1;
-      let le = val.indexOf('\n', e);
-      if (le === -1) le = val.length;
-      const lines = val.slice(ls, le).split('\n');
-      const prefixed = lines.map((l, i) => (numbered ? `${i + 1}. ` : prefix) + l).join('\n');
-      const text = val.slice(0, ls) + prefixed + val.slice(le);
-      return { text, selStart: ls, selEnd: ls + prefixed.length };
-    });
-  }
 
   // Markdown-ul (bloc-citat) pentru o referință, sau null dacă nu e validă.
   function verseMarkdown(query) {
@@ -557,12 +341,7 @@ function SermonEditor({ sermon, translation, isNew = false, onBack, onDelete, on
       setVerseError('Capitolul sau versetul nu există în această carte.');
       return;
     }
-    edit((val, s, e) => {
-      const lead = s > 0 && val[s - 1] !== '\n' ? '\n\n' : '';
-      const ins = lead + md;
-      const pos = s + ins.length;
-      return { text: val.slice(0, s) + ins + val.slice(e), selStart: pos, selEnd: pos };
-    });
+    paper.current.insertMarkdown(md);
     setVerseQuery('');
     setVerseError('');
     setVersePick(false);
@@ -574,12 +353,7 @@ function SermonEditor({ sermon, translation, isNew = false, onBack, onDelete, on
     let md = `> **${r.ref}** — „${r.text}” (${translation.attribution})\n`;
     if (r.noteText) md += `>\n> *Notă:* ${r.noteText.replace(/\n/g, '\n> ')}\n`;
     md += '\n';
-    edit((val, s, e) => {
-      const lead = s > 0 && val[s - 1] !== '\n' ? '\n\n' : '';
-      const ins = lead + md;
-      const pos = s + ins.length;
-      return { text: val.slice(0, s) + ins + val.slice(e), selStart: pos, selEnd: pos };
-    });
+    paper.current.insertMarkdown(md);
   }
 
   // Descarcă documentul ca fișier .md (titlul devine numele fișierului).
@@ -598,159 +372,84 @@ function SermonEditor({ sermon, translation, isNew = false, onBack, onDelete, on
       ? savedRows.bookmarks.filter((r) => r.collection === pickColl)
       : savedRows[pickTab] ?? [];
 
+  const ownTitle = sermon.body.trimStart().startsWith('# ');
+  const popover = 'absolute top-full z-20 mt-1 rounded-xl border border-slate-200 bg-paper shadow-xl dark:border-slate-700 dark:bg-slate-900 ';
+
   return (
-    /* Editorul umple tot spațiul rămas după sidebar — lat, cât chenarul
-       punctat al stării goale, pe orice ecran. */
-    <div className="mx-auto flex w-full min-w-0 max-w-4xl flex-1 flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onBack}
-          title="Înapoi la listă"
-          aria-label="Înapoi la lista de predici"
-          className="shrink-0 rounded-lg border border-slate-200 bg-paper p-2 text-slate-600 transition hover:bg-slate-100 sm:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
-        >
-          <ChevronLeft />
-        </button>
-        <input
-          type="text"
-          ref={titleRef}
-          value={sermon.title}
-          onChange={(e) => updateSermon(sermon.id, { title: e.target.value })}
-          onKeyDown={(e) => {
-            // Enter în titlu → treci la text.
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              taRef.current?.focus();
-            }
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-desk">
+      <div className="flex h-12 shrink-0 items-center gap-1 border-b border-slate-200 bg-slate-50 px-2 sm:hidden dark:border-slate-800 dark:bg-slate-950">
+        <Tool icon="prev" label="Înapoi la lista de predici" onClick={onBack} />
+        <span className="min-w-0 flex-1 truncate font-serif text-base font-semibold">{sermonTitle(sermon)}</span>
+        <Tool icon={lookSheet ? undefined : 'page'} label={lookSheet ? 'Înapoi la scris' : 'Vezi foaia'} onClick={() => setLookSheet((v) => !v)} active={lookSheet} className="px-2.5">
+          {lookSheet ? 'Scrie' : 'Vezi foaia'}
+        </Tool>
+      </div>
+
+      <div className="relative z-10 shrink-0">
+        <SermonToolbar
+          paper={paper}
+          state={state}
+          verseOpen={versePick}
+          onVerse={() => {
+            setPanel(null);
+            setVersePick((v) => !v);
           }}
-          placeholder="Titlul predicii…"
-          aria-label="Titlul predicii"
-          className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-1 py-1 font-serif text-2xl font-semibold tracking-tight text-slate-900 outline-none transition placeholder:text-slate-300 focus-visible:outline-none sm:text-[2rem] dark:text-slate-50 dark:placeholder:text-slate-600"
-        />
-      </div>
-
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-100/70 p-1 dark:border-slate-800 dark:bg-slate-900">
-        <TbBtn label="Subtitlu" onClick={() => linePrefix('## ')} disabled={preview}>H2</TbBtn>
-        <TbBtn label="Subtitlu mic" onClick={() => linePrefix('### ')} disabled={preview}>H3</TbBtn>
-        <TbBtn label="Îngroșat" onClick={() => wrap('**')} disabled={preview}>
-          <span className="font-bold">B</span>
-        </TbBtn>
-        <TbBtn label="Înclinat" onClick={() => wrap('*')} disabled={preview}>
-          <span className="italic">I</span>
-        </TbBtn>
-        <TbBtn label="Listă cu puncte" onClick={() => linePrefix('- ')} disabled={preview}>•—</TbBtn>
-        <TbBtn label="Listă numerotată" onClick={() => linePrefix('', true)} disabled={preview}>1.</TbBtn>
-        <TbBtn label="Citat" onClick={() => linePrefix('> ')} disabled={preview}>„”</TbBtn>
-        <TbBtn
-          label="Separator (în modul prezentare începe un slide nou)"
-          onClick={() =>
-            edit((val, s, e) => {
-              const lead = s > 0 && val[s - 1] !== '\n' ? '\n\n' : s > 0 && val[s - 2] !== '\n' ? '\n' : '';
-              const ins = lead + '---\n\n';
-              const pos = s + ins.length;
-              return { text: val.slice(0, s) + ins + val.slice(e), selStart: pos, selEnd: pos };
-            })
-          }
-          disabled={preview}
         >
-          ―
-        </TbBtn>
-        <TbBtn label="Inserează un verset (după referință sau din salvate). Sau scrie @ioan 3:16 pe un rând și apasă Enter." onClick={() => setVersePick((v) => !v)} active={versePick} disabled={preview}>
-          + Verset
-        </TbBtn>
+          <Tool icon="outline" label="Cuprins (sari la un titlu)" onClick={togglePanel('outline')} active={panel === 'outline'} disabled={!sections.length} />
+          <Tool icon="find" label="Caută și înlocuiește (Ctrl+F)" onClick={togglePanel('find')} active={panel === 'find'} />
+          <Tool icon="page" label="Cum arată pagina: format, font, spațiere" onClick={togglePanel('page')} active={panel === 'page'} className="px-2.5">
+            Pagina
+          </Tool>
+          <Tool icon="play" label="Mod prezentare (ecran întreg)" onClick={() => setPresenting(true)} />
+          <Tool icon="print" label="Tipărește / salvează ca PDF (Ctrl+P)" onClick={() => setPrinting(true)} />
+          <Tool icon="download" label="Exportă sau copiază predica" onClick={togglePanel('export')} active={panel === 'export'} />
+          <DeleteButton title={sermonTitle(sermon)} onDelete={onDelete} />
+        </SermonToolbar>
 
-        <span className="mx-1 h-5 w-px bg-slate-200 dark:bg-slate-700" />
+        {panel && panel !== 'find' && <div className="fixed inset-0 z-10" onClick={() => setPanel(null)} />}
 
-        <TbBtn label="Cuprins (sari la o secțiune)" onClick={() => setOutlineOpen((o) => !o)} active={outlineOpen} disabled={!sections.length}>
-          <ListIcon />
-        </TbBtn>
-        <TbBtn label={preview ? 'Înapoi la scriere' : 'Previzualizare'} onClick={() => setPreview((p) => !p)} active={preview}>
-          <EyeIcon />
-        </TbBtn>
-        <TbBtn label="Mod prezentare (ecran întreg)" onClick={() => setPresenting(true)}>
-          <PlayIcon />
-        </TbBtn>
-        <TbBtn label="Tipărește / salvează ca PDF (Ctrl+P)" onClick={() => setPrinting(true)}>
-          <PrinterIcon />
-        </TbBtn>
-        {/* Meniul de export: .md brut, Word sau PDF (prin tipar). */}
-        <span className="relative" onKeyDown={(e) => e.key === 'Escape' && setExportOpen(false)}>
-          <TbBtn label="Exportă predica (.md, .docx, PDF)" onClick={() => setExportOpen((o) => !o)} active={exportOpen}>
-            <DownloadIcon />
-          </TbBtn>
-          {exportOpen && (
-            <>
-              <div className="fixed inset-0 z-10" onClick={() => setExportOpen(false)} />
-              <div className="absolute left-0 top-full z-20 mt-1 w-44 rounded-lg border border-slate-200 bg-paper p-1 shadow-lg sm:left-auto sm:right-0 dark:border-slate-700 dark:bg-slate-900">
-                <ExportItem onClick={() => { downloadMd(); setExportOpen(false); }}>
-                  Fișier markdown (.md)
-                </ExportItem>
-                <ExportItem onClick={() => { downloadDocx(sermon); setExportOpen(false); }}>
-                  Word (.docx)
-                </ExportItem>
-                <ExportItem onClick={() => { setPrinting(true); setExportOpen(false); }}>
-                  PDF / tipar…
-                </ExportItem>
-              </div>
-            </>
-          )}
-        </span>
-
-        <span className="ml-auto" />
-        <TbBtn label="Fă o copie a predicii" onClick={onDuplicate}>
-          <CopyIcon />
-        </TbBtn>
-        {confirmDel ? (
-          <span className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={onDelete}
-              className="rounded-md bg-red-600 px-2 py-1 text-xs font-semibold text-white transition hover:bg-red-700"
-            >
-              Șterge definitiv
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirmDel(false)}
-              className="rounded-md border border-slate-300 px-2 py-1 text-xs text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-            >
-              Nu
-            </button>
-          </span>
-        ) : (
-          <TbBtn label="Șterge predica" onClick={() => setConfirmDel(true)}>
-            <TrashIcon />
-          </TbBtn>
-        )}
-      </div>
-
-      {/* Cuprinsul: titlurile documentului, click = salt la secțiune */}
-      {outlineOpen && sections.length > 0 && (
-        <nav aria-label="Cuprinsul predicii" className="rounded-xl border border-slate-200 bg-paper p-2 dark:border-slate-700 dark:bg-slate-900">
-          <ul className="max-h-56 space-y-0.5 overflow-y-auto">
+        {panel === 'outline' && (
+          <nav aria-label="Cuprinsul predicii" className={popover + 'right-2 max-h-[60vh] w-72 overflow-y-auto p-2 sm:right-4'}>
             {sections.map((s, i) => (
-              <li key={i}>
-                <button
-                  type="button"
-                  onClick={() => jumpTo(i)}
-                  className={
-                    'w-full truncate rounded-md px-2 py-1 text-left text-sm transition hover:bg-slate-100 dark:hover:bg-slate-800 ' +
-                    (s.level === 1 ? 'font-semibold text-slate-900 dark:text-slate-100' : s.level === 2 ? 'pl-4 text-slate-700 dark:text-slate-300' : 'pl-7 text-slate-500 dark:text-slate-400')
-                  }
-                >
-                  {s.title}
-                </button>
-              </li>
+              <button
+                key={i}
+                type="button"
+                onClick={() => {
+                  setPanel(null);
+                  paper.current.jumpTo(i);
+                }}
+                className={
+                  'block w-full truncate rounded-md px-2 py-1 text-left text-sm transition hover:bg-slate-100 dark:hover:bg-slate-800 ' +
+                  (s.level === 3 ? 'pl-6 text-slate-500 dark:text-slate-400' : 'font-semibold text-slate-900 dark:text-slate-100')
+                }
+              >
+                {s.title}
+              </button>
             ))}
-          </ul>
-        </nav>
-      )}
+          </nav>
+        )}
 
-      {/* Alegerea versetului de inserat: după referință sau din materialul personal */}
-      {versePick && !preview && (
-        <div className="space-y-2 rounded-xl border border-slate-200 bg-paper p-2 dark:border-slate-700 dark:bg-slate-900">
+        {panel === 'page' && (
+          <div role="group" aria-label="Setările paginii" className={popover + 'right-2 flex max-h-[70vh] w-72 flex-col gap-3 overflow-y-auto p-4 sm:right-4'}>
+            <PageSettings sermon={sermon} prefs={prefs} />
+          </div>
+        )}
+
+        {panel === 'export' && (
+          <div className={popover + 'right-2 w-52 p-1 sm:right-4'}>
+            <ExportItem onClick={() => { downloadDocx(sermon); setPanel(null); }}>Word (.docx)</ExportItem>
+            <ExportItem onClick={() => { setPrinting(true); setPanel(null); }}>PDF / tipar…</ExportItem>
+            <ExportItem onClick={() => { downloadMd(); setPanel(null); }}>Fișier markdown (.md)</ExportItem>
+            <div className="my-1 border-t border-slate-200 dark:border-slate-700" />
+            <ExportItem onClick={onDuplicate}>Fă o copie a predicii</ExportItem>
+          </div>
+        )}
+
+        {panel === 'find' && <FindBar className={popover + 'right-2 p-2 sm:right-4'} paper={paper} found={state.found} onClose={() => setPanel(null)} />}
+
+        {/* Alegerea versetului de inserat: după referință sau din materialul personal */}
+        {versePick && (
+        <div className={popover + 'inset-x-2 space-y-2 p-2 sm:right-auto sm:left-1/2 sm:w-[34rem] sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2'}>
           <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Sursa versetului de inserat">
             {PICK_TABS.map((t) => {
               const n = t.id === 'ref' ? null : savedRows[t.id].length;
@@ -888,34 +587,60 @@ function SermonEditor({ sermon, translation, isNew = false, onBack, onDelete, on
         </div>
       )}
 
-      {/* Corpul: scriere sau previzualizare */}
-      {preview ? (
-        <div ref={previewRef} className="scripture min-h-[55vh] rounded-lg border border-slate-200 bg-paper px-5 py-6 text-[1.06rem] leading-[1.75] text-slate-800 shadow-[0_1px_3px_rgb(31_28_24/0.05)] sm:min-h-[68vh] sm:px-12 sm:py-10 dark:border-slate-800 dark:text-slate-200">
-          <Markdown text={sermon.body} />
-        </div>
-      ) : (
-        <textarea
-          ref={taRef}
-          value={sermon.body}
-          onChange={(e) => {
-            pushHistory();
-            updateSermon(sermon.id, { body: e.target.value });
-          }}
-          onKeyDown={handleKeyDown}
-          placeholder="Scrie predica aici… Folosește toolbar-ul pentru titluri, liste și versete."
-          aria-label="Conținutul predicii"
-          className="min-h-[55vh] w-full flex-1 resize-y rounded-lg border border-slate-200 bg-paper px-5 py-6 font-serif text-[1.06rem] leading-[1.8] text-slate-900 shadow-[0_1px_3px_rgb(31_28_24/0.05)] outline-none transition placeholder:font-sans placeholder:text-slate-400 focus:border-slate-300 focus-visible:outline-none sm:min-h-[68vh] sm:px-12 sm:py-10 dark:border-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-700"
-        />
+      </div>
+
+      {/* An old document whose text starts with its own "# title" shows that one
+          on the sheet; the name in the list is edited here. */}
+      {ownTitle && (
+        <label className="flex shrink-0 items-center gap-2 border-b border-slate-200 px-4 py-1.5 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
+          Numele din listă
+          <input
+            type="text"
+            value={sermon.title}
+            onChange={(e) => updateSermon(sermon.id, { title: e.target.value })}
+            className="min-w-0 flex-1 bg-transparent font-serif text-slate-900 outline-none dark:text-slate-100"
+          />
+        </label>
       )}
 
-      <p className="flex flex-wrap gap-x-1 px-1 text-xs text-slate-400 dark:text-slate-500">
-        <span>Salvat automat · ultima modificare {fmtDate(sermon.updatedAt)}</span>
-        {words > 0 && (
-          <span title="Estimare la un ritm obișnuit de predicare (~130 de cuvinte pe minut)">
-            · {words.toLocaleString('ro-RO')} cuvinte · ~{speakingMinutes(words)} min de vorbit
+      <SermonPaper
+        ref={paper}
+        sermon={sermon}
+        prefs={prefs}
+        mode={sheet ? 'sheet' : 'text'}
+        zoom={narrow ? 'fit' : zoom}
+        readOnly={narrow && lookSheet}
+        autoFocus={isNew}
+        verseMarkdown={verseMarkdown}
+        onState={setState}
+      />
+
+      <div className="flex h-10 shrink-0 items-center justify-between gap-3 px-3 text-[0.8rem] text-slate-500 sm:px-4 dark:text-slate-400">
+        <span className="min-w-0 flex-1 truncate" title={`Ultima modificare: ${fmtDate(sermon.updatedAt)}. Durata e estimată la ~130 de cuvinte pe minut.`}>
+          <span className="hidden sm:inline">Salvat automat{words > 0 && ' · '}</span>
+          {words > 0 && `${words.toLocaleString('ro-RO')} cuvinte · ~${speakingMinutes(words)} min de vorbit`}
+        </span>
+        {sheet && (
+          <span className="flex shrink-0 items-center gap-1 text-slate-600 dark:text-slate-300">
+            <Tool icon="prev" label="Pagina anterioară (Page Up)" onClick={() => paper.current.turn(-1)} disabled={state.page === 0} />
+            <span className="tabular-nums">
+              Pagina <b className="font-semibold text-slate-900 dark:text-slate-100">{state.page + 1}</b> din {state.pages}
+            </span>
+            <Tool icon="next" label="Pagina următoare (Page Down)" onClick={() => paper.current.turn(1)} disabled={state.page >= state.pages - 1} />
           </span>
         )}
-      </p>
+        <span className="hidden min-w-0 flex-1 items-center justify-end gap-1 sm:flex">
+          <span className="mr-1 truncate">
+            {prefs.page} · {prefs.pt} pt
+          </span>
+          <Tool icon="fit" label="Vezi toată foaia" onClick={() => setZoom('fit')} active={zoom === 'fit'} />
+          <Tool icon="zoomOut" label="Micșorează foaia" onClick={() => setZoom(smaller)} disabled={!smaller} />
+          <Tool label="Mărimea reală a foii (100%)" onClick={() => setZoom(1)} className="w-12 tabular-nums">
+            {Math.round(scale * 100)}%
+          </Tool>
+          <Tool icon="zoomIn" label="Mărește foaia" onClick={() => setZoom(larger)} disabled={!larger} />
+        </span>
+      </div>
 
       {presenting && <PresentationOverlay sermon={sermon} onClose={() => setPresenting(false)} />}
       {printing && <PrintDialog sermon={sermon} onClose={() => setPrinting(false)} />}
@@ -929,7 +654,7 @@ const PRES_SIZES = [1.15, 1.35, 1.6, 2, 2.5, 3];
 
 /**
  * Împarte predica în slide-uri: unul nou la fiecare titlu „##" (sau „#" după
- * începutul documentului) și la fiecare separator „---". Fără astfel de repere
+ * începutul documentului), la fiecare separator „---" și la fiecare pagină nouă. Fără astfel de repere
  * rămâne un singur slide, care se derulează ca un text întreg.
  */
 function splitSlides(body) {
@@ -940,7 +665,7 @@ function splitSlides(body) {
     cur = [];
   };
   for (const line of (body || '').split('\n')) {
-    if (/^\s*(-{3,}|\*{3,})\s*$/.test(line)) {
+    if (isSeparator(line)) {
       flush();
       continue;
     }
@@ -1110,67 +835,76 @@ function PresentationOverlay({ sermon, onClose }) {
   );
 }
 
-/** Poziția verticală (px, în conținutul textarea-ului) a caracterului `pos`. */
-function caretTop(ta, pos) {
-  const cs = getComputedStyle(ta);
-  const m = document.createElement('div');
-  for (const p of ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'paddingTop', 'paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth', 'tabSize']) {
-    m.style[p] = cs[p];
-  }
-  Object.assign(m.style, {
-    position: 'absolute',
-    visibility: 'hidden',
-    top: '0',
-    left: '-9999px',
-    boxSizing: 'border-box',
-    width: ta.clientWidth + 'px',
-    whiteSpace: 'pre-wrap',
-    overflowWrap: 'break-word',
-  });
-  m.textContent = ta.value.slice(0, pos);
-  const mark = document.createElement('span');
-  mark.textContent = '.';
-  m.appendChild(mark);
-  document.body.appendChild(m);
-  const top = mark.offsetTop;
-  m.remove();
-  return top;
-}
-
 function fmtDate(at) {
   return new Date(at).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' }) +
     ', ' +
     new Date(at).toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' });
 }
 
-function TbBtn({ label, onClick, active = false, disabled = false, children }) {
+/** Search in the sermon, with replace. */
+function FindBar({ paper, found, onClose, className }) {
+  const [query, setQuery] = useState('');
+  const [text, setText] = useState('');
+  useEffect(() => () => paper.current?.find(''), [paper]);
+  const input =
+    'h-8 min-w-0 flex-1 rounded-md border border-slate-300 bg-paper px-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-300';
+  const count = found?.count ?? 0;
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      title={label}
-      aria-label={label}
-      aria-pressed={active || undefined}
-      className={
-        'rounded-md px-2 py-1.5 text-sm leading-none transition disabled:cursor-not-allowed disabled:opacity-40 ' +
-        (active
-          ? 'bg-paper text-slate-900 shadow-sm ring-1 ring-slate-200 dark:text-slate-50 dark:ring-slate-700'
-          : 'text-slate-600 hover:bg-paper hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-50')
-      }
-    >
-      {children}
-    </button>
+    <div role="search" className={className + ' w-[min(24rem,calc(100%-1rem))] space-y-1.5'} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+      <div className="flex items-center gap-1">
+        <input
+          autoFocus
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            paper.current.find(e.target.value);
+          }}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            paper.current.findStep(e.shiftKey ? -1 : 1);
+          }}
+          placeholder="Caută în predică…"
+          aria-label="Caută în predică"
+          className={input}
+        />
+        <span className="w-14 text-center text-xs tabular-nums text-slate-500 dark:text-slate-400" aria-live="polite">
+          {query ? `${count ? found.now + 1 : 0} / ${count}` : ''}
+        </span>
+        <Tool icon="prev" label="Cel dinainte (Shift+Enter)" onClick={() => paper.current.findStep(-1)} disabled={!count} />
+        <Tool icon="next" label="Următorul (Enter)" onClick={() => paper.current.findStep(1)} disabled={!count} />
+        <Tool icon="close" label="Închide căutarea (Esc)" onClick={onClose} />
+      </div>
+      <div className="flex items-center gap-1">
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Înlocuiește cu…" aria-label="Înlocuiește cu" className={input} />
+        <Tool label="Înlocuiește-l pe acesta" onClick={() => paper.current.replace(text, false)} disabled={!count} className="px-2.5">
+          Înlocuiește
+        </Tool>
+        <Tool label="Înlocuiește peste tot" onClick={() => paper.current.replace(text, true)} disabled={!count} className="px-2.5">
+          Toate
+        </Tool>
+      </div>
+    </div>
   );
 }
 
-function PrinterIcon() {
+/** Deletes on the second press; the first one only asks, for a few seconds. */
+function DeleteButton({ title, onDelete }) {
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) return undefined;
+    const t = setTimeout(() => setArmed(false), 4000);
+    return () => clearTimeout(t);
+  }, [armed]);
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M6 9V2h12v7" />
-      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-      <rect x="6" y="14" width="12" height="8" />
-    </svg>
+    <Tool
+      icon="trash"
+      label={armed ? `Apasă din nou ca să ștergi „${title}”` : `Șterge „${title}”`}
+      onClick={() => (armed ? onDelete() : setArmed(true))}
+      className={armed ? 'bg-red-700! px-2 text-white!' : ''}
+    >
+      {armed && 'Șterge?'}
+    </Tool>
   );
 }
 
@@ -1200,69 +934,6 @@ function ArrowBtn({ label, onClick, disabled, up = false }) {
         {up ? <path d="m18 15-6-6-6 6" /> : <path d="m6 9 6 6 6-6" />}
       </svg>
     </button>
-  );
-}
-
-function ChevronLeft() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m15 18-6-6 6-6" />
-    </svg>
-  );
-}
-
-function EyeIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
-  );
-}
-
-function PlayIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <polygon points="6 3 20 12 6 21 6 3" />
-    </svg>
-  );
-}
-
-function DownloadIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <polyline points="7 10 12 15 17 10" />
-      <line x1="12" y1="15" x2="12" y2="3" />
-    </svg>
-  );
-}
-
-function TrashIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 6h18" />
-      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-      <path d="M10 11v6M14 11v6" />
-    </svg>
-  );
-}
-
-function ListIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
-    </svg>
-  );
-}
-
-function CopyIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-    </svg>
   );
 }
 

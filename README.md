@@ -21,8 +21,17 @@ ebraică/aramaică (Westminster Leningrad Codex) și greacă koine (Nestle 1904)
 - Istoric de căutări, versetul zilei, navigare din tastatură (`/`, `↑↓`, `Enter`).
 
 ### 📖 Citire
-- Cititor de capitol în context (click pe orice rezultat) + pagină dedicată
-  **Citește**, cu navigare carte → capitol și răsfoire ◀ ▶.
+- **Biblia deschisă, ca una tipărită**: două pagini cu câte două coloane, fiecare
+  verset pe rândul lui, număr mare de capitol, despărțire în silabe, antet cu
+  cartea și capitolele. Pe telefon, o singură pagină. Originalul ebraic se
+  deschide de la dreapta la stânga.
+- **Trimiterile sub verset**, cu semnele lor în text (`*`, `**`, `†`); apeși pe una
+  și cartea se deschide acolo, cu drum înapoi.
+- **Cuvintele Domnului Isus cu roșu** (în RCCV).
+- **Foaia se întoarce** ca hârtia: tragi cu degetul, apeși marginea paginii sau
+  folosești `←` `→`; trece singură și în cartea următoare.
+- Se deschide pe pagina **Citește** sau peste orice rezultat de căutare; atinge un
+  verset pentru evidențiere, notă, trimiteri sau copiere.
 - **Comparare RCCV | ASV** vers cu vers, una lângă alta.
 - Mărime text, font cu serife, link partajabil către orice pasaj
   (ex. `#rccv/jo.3.16`).
@@ -77,21 +86,27 @@ ebraică/aramaică (Westminster Leningrad Codex) și greacă koine (Nestle 1904)
   de descărcat sau trimis direct din telefon.
 
 ### 🎤 Predici
-- **Editor de predici** cu markdown și toolbar simplu (titluri, liste cu
-  sub-puncte, citate, separatoare), comenzi de editor (Tab, Ctrl+Z/Y, Ctrl+B/I,
-  continuare automată a listelor).
+- **Scrii direct pe foaie**: editorul arată pagina A4 sau A5 așa cum iese la
+  imprimantă, cu aceleași rupturi de pagină; foaia se întoarce din margine, cu
+  butoanele sau cu Page Up / Page Down. Pe telefon scrii pe o coloană lizibilă,
+  iar „Vezi foaia" arată paginile.
+- **Unelte**: titlu și subtitlu, îngroșat, înclinat, subliniat, tăiat, evidențiat,
+  roșu, exponent, liste cu sub-puncte, aliniere, citat, separator, pagină nouă
+  (Ctrl+Enter), caută și înlocuiește (Ctrl+F), anulează / refă. Merg și
+  scurtăturile markdown (`# `, `- `, `1. `, `> `, `**text**`); documentul se
+  salvează tot ca markdown.
 - **Inserare rapidă de versete**: scrie `@ioan 3:16` pe un rând și apasă Enter,
   sau alege din referință / salvate / evidențieri / note.
-- **Tipărește / Salvează PDF**: literă mare, A4 sau A5, margine pentru notițe,
-  titlu și numere de pagină, gata pentru imprimanta alb-negru.
+- **Pagina** (format, font, mărimea literei, spațiere, margine pentru notițe,
+  numere de pagină) se alege din editor și e aceeași la **Tipărește / Salvează PDF**.
 - **Cuprins** cu salt la secțiune, număr de cuvinte și **durata estimată** a
   predicii, căutare în predici, copie a unei predici, „Anulează" după ștergere.
-- **Mod prezentare** cu **slide-uri** (unul pe secțiune `##` sau `---`; ← →,
-  Spațiu, click), text reglabil, cronometru și ecran complet — sau tot textul
+- **Mod prezentare** cu **slide-uri** (unul pe secțiune `##`, `---` sau
+  pagină nouă; ← →, Spațiu, click), text reglabil, cronometru și ecran complet — sau tot textul
   derulat.
 - Export `.md`, Word (`.docx`) și PDF.
 - Salvare automată locală (IndexedDB), inclusiv la închiderea bruscă a
-  tab-ului; pe desktop, layout tip Obsidian (lista în stânga, scrisul în centru).
+  tab-ului; pe desktop, lista în stânga și foaia în centru.
 
 ### 🌙 Altele
 - **Backup și restaurare** (.json) pentru note, evidențieri, salvate și
@@ -111,6 +126,7 @@ Aplicația e în [`biblia-cautare/`](biblia-cautare/) (React + Vite + Tailwind):
 cd biblia-cautare
 npm install
 npm run dev     # http://localhost:5173
+npm test        # paginarea, silabele, trimiterile și editorul de predici
 npm run build   # => dist/index.html (un singur fișier, offline-ready)
 ```
 
@@ -121,6 +137,7 @@ Datele biblice se generează din surse brute (locale, în `data-src/`, nu intră
   greacă (Nestle 1904) → `original.json` + lema/morfologia fiecărui cuvânt.
 - `buildLexicon.mjs` — lexiconul cuvintelor (STEPBible + sensuri în română) → `lexicon.json`.
 - `buildCrossRefs.mjs` — trimiterile din Cornilescu (export din modulul SWORD RomCor: VT text + NT TSV) → `crossrefs.json`.
+- `buildRedLetters.mjs` — cuvintele lui Isus (pozițiile din Cornilescu 1924, în `scripts/data/`) → `redletter.json`.
 - `buildPeople.mjs` — personajele din Theographic → `people.json`, cu numele
   românești deduse din RCCV.
 - `buildPlaces.mjs` — locurile, evenimentele (Theographic) și harta de fundal

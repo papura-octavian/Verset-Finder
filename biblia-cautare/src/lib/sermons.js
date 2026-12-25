@@ -11,6 +11,7 @@
 import { useSyncExternalStore } from 'react';
 import { loadJSON, saveJSON } from './storage.js';
 import { norm } from './search.js';
+import { plainText } from './mdBlocks.js';
 import { markSermon } from './syncQueue.js';
 
 const LS_KEY = 'biblia:sermons';
@@ -43,8 +44,7 @@ export function speakingMinutes(words) {
 
 /** Numărul de cuvinte din markdown, fără marcaje. */
 export function wordCount(body) {
-  const plain = (body || '').replace(/[#>*_`-]+/g, ' ').trim();
-  return plain ? plain.split(/\s+/).length : 0;
+  return plainText(body).split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 }
 
 let state = { loaded: false, sermons: [] };

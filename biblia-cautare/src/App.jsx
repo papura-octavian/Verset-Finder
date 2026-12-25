@@ -270,8 +270,11 @@ export default function App() {
   }, []);
 
   // La montare: deep-link / reload.
+  // The address is read once: React's dev mode runs effects twice, and by then
+  // the page has already rewritten it.
+  const firstHash = useRef(window.location.hash);
   useEffect(() => {
-    applyHash(window.location.hash);
+    applyHash(firstHash.current);
   }, [applyHash]);
 
   // Back/forward sau editare manuală a hash-ului (writerele noastre folosesc
@@ -485,7 +488,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+    <div className={'min-h-screen text-slate-900 transition-colors dark:text-slate-100 ' + (view === 'read' ? 'bg-desk' : 'bg-slate-50 dark:bg-slate-950')}>
       {/* Antetul: semnul + numele, paginile (de la tabletă în sus), traducerea și
           tema. Lipit sus și subțire, ca să lase conținutul în prim-plan. */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-slate-50/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/90">
@@ -507,7 +510,7 @@ export default function App() {
             className="flex shrink-0 items-center gap-2 rounded-md pr-1 text-slate-900 dark:text-slate-50"
           >
             <BrandMark className="h-7 w-7" />
-            <span className="hidden font-serif text-[1.15rem] font-semibold tracking-tight min-[400px]:inline">
+            <span className="hidden font-serif text-[1.15rem] font-semibold tracking-tight min-[400px]:inline md:max-[820px]:hidden">
               Verset Finder
             </span>
           </button>
@@ -544,23 +547,27 @@ export default function App() {
         </div>
       </header>
 
-      {/* Pagina Predici folosește toată lățimea ecranului (layout tip Obsidian);
-          restul paginilor rămân pe coloana îngustă de citit/căutat. */}
-      <div className={'mx-auto px-4 pb-28 pt-6 sm:pb-16 sm:pt-10 ' + (view === 'sermons' ? 'max-w-none sm:px-6 sm:pt-6' : view === 'places' ? 'max-w-6xl' : 'max-w-3xl')}>
+      {/* Predici (foaia de scris) și Citește (Biblia deschisă) umplu ecranul; restul paginilor rămân pe
+          coloana îngustă de căutat. */}
+      <div
+        className={
+          view === 'read' || view === 'sermons'
+            ? 'pb-14 sm:pb-0'
+            : 'mx-auto px-4 pb-28 pt-6 sm:pb-16 sm:pt-10 ' + (view === 'places' ? 'max-w-6xl' : 'max-w-3xl')
+        }
+      >
 
         {view === 'read' ? (
-          /* Pagina Citește: același renderer de capitol ca overlay-ul, în pagină. */
-          <div className="mx-auto max-w-2xl">
-            <ChapterView
-              translation={TRANSLATIONS[translation]}
-              target={readPos}
-              onNavigate={setReadPos}
-              onOpenPerson={openPerson}
-              onOpenPlace={openPlace}
-              onOpenLemma={openLemma}
-              pageMode
-            />
-          </div>
+          /* Pagina Citește: Biblia deschisă pe tot ecranul (același cititor ca overlay-ul). */
+          <ChapterView
+            translation={TRANSLATIONS[translation]}
+            target={readPos}
+            onNavigate={setReadPos}
+            onOpenPerson={openPerson}
+            onOpenPlace={openPlace}
+            onOpenLemma={openLemma}
+            pageMode
+          />
         ) : view === 'dex' ? (
           /* Pagina DEX: dicționarul cuvintelor din textul original. */
           <div className="mx-auto max-w-2xl">
@@ -688,7 +695,7 @@ export default function App() {
         )}
       </div>
 
-      {/* Bara de pagini de pe telefon, la îndemâna degetului mare (ChapterView își ridică subsolul deasupra ei). */}
+      {/* Bara de pagini de pe telefon, la îndemâna degetului mare. */}
       <nav
         aria-label="Pagini"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-slate-50/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden dark:border-slate-800 dark:bg-slate-950/95"
