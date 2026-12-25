@@ -8,6 +8,7 @@ import { bookName, getChapterVerses } from '../lib/reader.js';
 import { peopleInVerse, personName, personSubtitle } from '../lib/people.js';
 import { placesInVerse, placeName } from '../lib/places.js';
 import VerseImage from './VerseImage.jsx';
+import { LIMITS } from '../lib/limits.js';
 
 // Stiluri comune pentru butoanele-pastilă (aceeași linie ca subsolul cititorului).
 const BTN = 'inline-flex min-h-7 min-w-7 items-center justify-center gap-1 rounded-md border px-2 py-1 text-xs leading-none transition ';
@@ -194,6 +195,7 @@ export default function VerseActions({ verseKey: k, bookmarked, collection = nul
           <textarea
             ref={textareaRef}
             rows={3}
+            maxLength={LIMITS.note}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Scrie o notă pentru acest verset…"

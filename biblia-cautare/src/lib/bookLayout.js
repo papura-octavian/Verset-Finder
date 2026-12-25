@@ -39,6 +39,7 @@ export function measureBook(chaptersHtml, { className, style, lang, rtl, lineHei
     if (name.startsWith('--')) measurer.style.setProperty(name, value);
     else measurer.style[name] = value;
   }
+  // Only Bible text from this app ever comes here. Never pass anything a user wrote.
   measurer.innerHTML = chaptersHtml.join('');
   const out = [];
   for (const chapter of measurer.children) {

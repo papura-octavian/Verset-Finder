@@ -14,6 +14,7 @@
 import { useSyncExternalStore } from 'react';
 import { loadJSON, saveJSON } from './storage.js';
 import { markAnnotation } from './syncQueue.js';
+import { LIMITS, readAnnotation, safeText } from './limits.js';
 
 // Paleta de evidențiere. Clasele Tailwind stau aici ca literali (sunt scanate la build).
 export const HIGHLIGHT_COLORS = [
@@ -77,16 +78,22 @@ export function exportAnnotations() {
 /**
  * Unește adnotările dintr-un backup cu cele existente. La același verset rămâne
  * varianta mai nouă (după `at`); evidențierile din backup completează doar
- * versetele fără culoare. Întoarce numărul de intrări noi sau actualizate.
+ * versetele fără culoare. Întoarce { changed, skipped }: intrări noi sau
+ * actualizate, respectiv sărite (nevalide sau prea mari).
  */
 export function importAnnotations(data) {
   let changed = 0;
+  let skipped = 0;
   const merge = (part, isNewer) => {
     const incoming = data?.[part];
     if (!incoming || typeof incoming !== 'object') return;
     const next = { ...state[part] };
-    for (const [key, val] of Object.entries(incoming)) {
-      if (!/^[0-9a-z]+\.\d+\.\d+$/.test(key) || val == null) continue;
+    for (const [key, raw] of Object.entries(incoming)) {
+      const val = readAnnotation(part, key, raw);
+      if (!val) {
+        skipped++;
+        continue;
+      }
       if (next[key] && !isNewer(val, next[key])) continue;
       next[key] = val;
       markAnnotation(key);
@@ -95,9 +102,9 @@ export function importAnnotations(data) {
     update(part, next);
   };
   merge('bookmarks', (a, b) => (a.at || 0) > (b.at || 0));
-  merge('notes', (a, b) => typeof a.text === 'string' && (a.at || 0) > (b.at || 0));
+  merge('notes', (a, b) => a.at > (b.at || 0));
   merge('highlights', () => false);
-  return changed;
+  return { changed, skipped };
 }
 
 /** Cheia canonică a unui verset. */
@@ -132,7 +139,7 @@ export function toggleBookmark(key) {
 export function setBookmarkCollection(key, collection) {
   const cur = state.bookmarks[key];
   if (!cur) return;
-  update('bookmarks', { ...state.bookmarks, [key]: { ...cur, collection: collection || null } });
+  update('bookmarks', { ...state.bookmarks, [key]: { ...cur, collection: safeText(collection, LIMITS.collection) || null } });
   markAnnotation(key);
 }
 
@@ -160,7 +167,7 @@ export function setHighlight(key, colorId) {
 
 /** Salvează nota unui verset; text gol = ștergere. */
 export function setNote(key, text) {
-  const trimmed = (text || '').trim();
+  const trimmed = safeText(text, LIMITS.note).trim();
   const next = { ...state.notes };
   if (trimmed) next[key] = { text: trimmed, at: Date.now() };
   else delete next[key];

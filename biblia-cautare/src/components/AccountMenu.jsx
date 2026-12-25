@@ -200,7 +200,7 @@ function SignedOut({ error }) {
 function SyncLine({ acc }) {
   if (acc.state === 'syncing') return 'Se sincronizează…';
   if (acc.state === 'offline') return 'Fără internet — se sincronizează când revii online.';
-  if (acc.state === 'error') return <span className="text-rubric">Sincronizarea a eșuat: {acc.error}</span>;
+  if (acc.state === 'error') return <span className="text-rubric">{acc.partial ? 'Restul e salvat în cont. ' : 'Sincronizarea a eșuat: '}{acc.error}</span>;
   if (!acc.lastSync) return 'Sincronizat.';
   const s = Math.round((Date.now() - acc.lastSync) / 1000);
   const when = s < 60 ? 'acum' : s < 3600 ? `acum ${Math.round(s / 60)} min` : `acum ${Math.round(s / 3600)} h`;

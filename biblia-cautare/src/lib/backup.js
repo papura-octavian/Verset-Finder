@@ -6,6 +6,7 @@ import { exportAnnotations, importAnnotations } from './annotations.js';
 import { allSermons, importSermons } from './sermons.js';
 
 const FORMAT = 'versetfinder-backup';
+const MAX_BYTES = 100_000_000;
 
 /** Descarcă un fișier .json cu toate datele personale. */
 export async function downloadBackup() {
@@ -29,6 +30,7 @@ export async function downloadBackup() {
  * @returns {Promise<string>} un rezumat pentru utilizator
  */
 export async function restoreBackup(file) {
+  if (file.size > MAX_BYTES) throw new Error('Fișierul e prea mare pentru un backup Verset Finder.');
   let data;
   try {
     data = JSON.parse(await file.text());
@@ -38,6 +40,8 @@ export async function restoreBackup(file) {
   if (!data || data.format !== FORMAT) throw new Error('Fișierul nu e un backup Verset Finder valid.');
   const ann = importAnnotations(data);
   const sermons = await importSermons(Array.isArray(data.sermons) ? data.sermons : []);
-  if (!ann && !sermons) return 'Backup-ul nu conține nimic nou față de ce ai deja.';
-  return `Restaurat: ${ann} adnotări și ${sermons} predici noi sau actualizate.`;
+  const skipped = ann.skipped + sermons.skipped;
+  const note = skipped ? ` Sărite, fiindcă sunt prea mari sau nevalide: ${skipped}.` : '';
+  if (!ann.changed && !sermons.changed) return 'Backup-ul nu conține nimic nou față de ce ai deja.' + note;
+  return `Restaurat: ${ann.changed} adnotări și ${sermons.changed} predici noi sau actualizate.${note}`;
 }
