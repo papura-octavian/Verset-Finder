@@ -5,6 +5,7 @@
 // stângă + fundal amber (versetele inserate), liste reale, bold/italic.
 
 import {
+  AlignmentType,
   BorderStyle,
   Document,
   HeadingLevel,
@@ -23,52 +24,74 @@ const QUOTE_BG = 'FFFBEB';
 const HEADINGS = { 1: HeadingLevel.HEADING_1, 2: HeadingLevel.HEADING_2, 3: HeadingLevel.HEADING_3 };
 
 function runsOf(inlines) {
-  return inlines.map((r) => (r.br ? new TextRun({ break: 1 }) : new TextRun({ text: r.text, bold: r.bold, italics: r.italic })));
+  return inlines.map((r) =>
+    r.br
+      ? new TextRun({ break: 1 })
+      : new TextRun({
+          text: r.text,
+          bold: r.bold,
+          italics: r.italic,
+          underline: r.underline ? {} : undefined,
+          strike: r.strike,
+          superScript: r.sup,
+          highlight: r.mark ? 'yellow' : undefined,
+          color: r.red ? 'B3261E' : undefined,
+        })
+  );
 }
+
+const ALIGN = { center: AlignmentType.CENTER, right: AlignmentType.RIGHT };
 
 // Un rând de citat; bordura/fundalul sunt pe fiecare paragraf, iar spațierea
 // exterioară doar la marginile blocului (ca paragrafele să stea lipite).
 function quotePara(inlines, first, last) {
-  return new Paragraph({
+  return {
     children: runsOf(inlines),
     shading: { type: ShadingType.CLEAR, color: 'auto', fill: QUOTE_BG },
     border: { left: { style: BorderStyle.SINGLE, size: 24, color: QUOTE_BORDER } },
     indent: { left: 240 },
     spacing: { before: first ? 160 : 0, after: last ? 160 : 0, line: 300 },
-  });
+  };
 }
 
 /** Documentul Word complet al unei predici (fără descărcare). */
 export function sermonToDocx(sermon) {
   const children = [];
+  // A forced page: a property of the paragraph after it, so that the new page
+  // does not start with an empty line.
+  let newPage = false;
+  const add = (options) => {
+    children.push(new Paragraph(newPage ? { ...options, pageBreakBefore: true } : options));
+    newPage = false;
+  };
 
   for (const b of parseBlocks(sermonMarkdown(sermon))) {
-    if (b.type === 'h') {
-      children.push(new Paragraph({ heading: HEADINGS[b.level], children: runsOf(b.inlines) }));
+    if (b.type === 'page') {
+      newPage = true;
+    } else if (b.type === 'h') {
+      add({ heading: HEADINGS[b.level], alignment: ALIGN[b.align], children: runsOf(b.inlines) });
     } else if (b.type === 'quote') {
-      b.paras.forEach((q, i) => children.push(quotePara(q, i === 0, i === b.paras.length - 1)));
+      b.paras.forEach((q, i) => add(quotePara(q, i === 0, i === b.paras.length - 1)));
     } else if (b.type === 'list') {
       // Punctele folosesc lista Word reală; la numerotate păstrăm numărul scris
       // de autor (cu indent agățat), ca sub-punctele să arate ca în editor.
       b.items.forEach((it) => {
         const left = 720 + it.level * 432;
-        children.push(
+        add(
           it.ordered
-            ? new Paragraph({
+            ? {
                 children: [new TextRun({ text: `${it.num}.\t` }), ...runsOf(it.inlines)],
                 indent: { left, hanging: 360 },
                 tabStops: [{ type: 'left', position: left }],
                 spacing: { after: 60 },
-              })
-            : new Paragraph({ children: runsOf(it.inlines), bullet: { level: Math.min(it.level, 8) }, spacing: { after: 60 } })
+              }
+            : { children: runsOf(it.inlines), bullet: { level: Math.min(it.level, 8) }, spacing: { after: 60 } }
         );
       });
     } else if (b.type === 'hr') {
-      children.push(
-        new Paragraph({ border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: 'CBD5E1' } }, spacing: { after: 200 } })
-      );
+      add({ border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: 'CBD5E1' } }, spacing: { after: 200 } });
     } else {
-      children.push(new Paragraph({ children: runsOf(b.inlines), spacing: { after: 120 } }));
+      add({ alignment: ALIGN[b.align], children: runsOf(b.inlines), spacing: { after: 120 } });
     }
   }
 

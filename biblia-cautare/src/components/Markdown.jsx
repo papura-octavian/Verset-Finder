@@ -5,7 +5,6 @@
 // Titlurile au mărimi relative (em), ca totul să scaleze cu font-size-ul
 // containerului (previzualizare normală vs. modul prezentare).
 
-import { Fragment } from 'react';
 import { parseBlocks } from '../lib/mdBlocks.js';
 
 export default function Markdown({ text, className = '' }) {
@@ -23,7 +22,7 @@ function renderBlocks(text) {
     if (b.type === 'h') {
       const Tag = `h${b.level}`;
       return (
-        <Tag key={key} className={H_CLS[b.level]}>
+        <Tag key={key} className={H_CLS[b.level]} style={{ textAlign: b.align }}>
           {runs(b.inlines)}
         </Tag>
       );
@@ -65,24 +64,27 @@ function renderBlocks(text) {
       return <hr key={key} className="my-6 border-slate-200 dark:border-slate-700" />;
     }
 
+    // A page break only matters on paper.
+    if (b.type === 'page') return null;
+
     return (
-      <p key={key} className="my-2 leading-relaxed">
+      <p key={key} className="my-2 min-h-[1.6em] whitespace-pre-wrap leading-relaxed" style={{ textAlign: b.align }}>
         {runs(b.inlines)}
       </p>
     );
   });
 }
 
-function runs(inlines) {
-  return inlines.map((r, k) =>
-    r.br ? <br key={k} /> : styled(r, r.text, k)
-  );
-}
+const WRAP = [
+  ['sup', (c) => <sup>{c}</sup>],
+  ['italic', (c) => <em>{c}</em>],
+  ['bold', (c) => <strong>{c}</strong>],
+  ['strike', (c) => <s>{c}</s>],
+  ['underline', (c) => <u className="underline-offset-4">{c}</u>],
+  ['mark', (c) => <mark className="bg-[var(--marker)] text-inherit">{c}</mark>],
+  ['red', (c) => <span className="text-jesus">{c}</span>],
+];
 
-// Un run poate fi și bold și italic (***text***): <strong><em>…</em></strong>.
-function styled(r, content, k) {
-  if (r.bold && r.italic) return <strong key={k}><em>{content}</em></strong>;
-  if (r.bold) return <strong key={k}>{content}</strong>;
-  if (r.italic) return <em key={k}>{content}</em>;
-  return <Fragment key={k}>{content}</Fragment>;
+function runs(inlines) {
+  return inlines.map((r, k) => (r.br ? <br key={k} /> : <span key={k}>{WRAP.reduce((c, [mark, wrap]) => (r[mark] ? wrap(c) : c), r.text)}</span>));
 }
