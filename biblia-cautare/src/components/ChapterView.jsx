@@ -1,4 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
+import BookView from './BookView.jsx';
+import { RedLetterText } from './BookText.jsx';
 import VerseActions from './VerseActions.jsx';
 import WordPanel from './WordPanel.jsx';
 import { splitWords } from '../lib/lexicon.js';
@@ -23,13 +25,20 @@ const TRAIL_KEY_OVERLAY = 'biblia:trail:overlay';
 const SIZES = ['text-sm', 'text-base', 'text-lg', 'text-xl', 'text-2xl'];
 const DEFAULT_SIZE = 2; // text-lg, confortabil pentru citit
 
+// Butoanele din bara cititorului (destul de mari pentru deget) și alegerea locului.
+const TOOL =
+  'inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2 font-medium text-slate-600 transition hover:bg-slate-200/70 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-50';
+const TOOL_ON = 'text-rubric!';
+const PLACE =
+  '[field-sizing:content] max-w-full cursor-pointer truncate rounded-lg border border-transparent bg-transparent py-1 font-serif font-semibold tracking-tight text-slate-900 outline-none transition hover:bg-slate-200/70 focus:border-slate-300 dark:text-slate-50 dark:hover:bg-slate-800 dark:focus:border-slate-600 ';
+
 /**
- * Randarea unui capitol: antet (◀ carte capitol ▶ + partajare + închidere opțională),
- * corpul cu versete (eviden­țiere + comparație de traduceri), subsol cu setări de afișare.
+ * Cititorul: o bară cu cartea, capitolul și setările de afișare, iar dedesubt
+ * Biblia deschisă (`BookView`: pagini pe coloane, foaie care se întoarce) sau,
+ * când compari traduceri, versetele lor aliniate unul lângă altul.
  * Folosit ÎN AMBELE moduri:
  *  - overlay (modal): învelit de `Reader.jsx` (`pageMode=false`, primește `onClose`).
- *  - pagină (Citește): `ReadView.jsx` îl randează cu `pageMode` (fără close, antet/subsol
- *    lipicioase, derulare pe fereastră).
+ *  - pagină (Citește): randat direct de App cu `pageMode`.
  * Controlat: primește `target` { abbrev, chapter, verse|null } și raportează prin
  * `onNavigate`, ca App să sincronizeze URL-ul.
  */
@@ -42,12 +51,14 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
 
   const verseRef = useRef(null);
   const bodyRef = useRef(null);
+  const rootRef = useRef(null);
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef(null);
 
   // Adnotările personale (semne de carte, evidențieri, note) + versetul selectat
   // (atins) sub care se deschide bara de acțiuni. Selecția se pierde la navigare.
   const ann = useAnnotations();
+  // { abbrev, chapter, verse, y } — pe aceeași pagină pot fi mai multe capitole.
   const [selected, setSelected] = useState(null);
   // Cuvântul apăsat în textul Original (panoul cu sensul lui).
   const [word, setWord] = useState(null);
@@ -66,24 +77,21 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
     saveJSON(trailKey, trail);
   }, [trail, trailKey]);
   const restoreRef = useRef(null); // poziția spre care tocmai ne întoarcem
-  const [reopenRefs, setReopenRefs] = useState(null); // versetul cu trimiterile de redeschis
 
   useEffect(() => {
     const r = restoreRef.current;
     restoreRef.current = null;
     if (r && r.abbrev === abbrev && r.chapter === chapter && r.verse === verse) {
-      // Înapoi dintr-o trimitere: versetul de pornire rămâne selectat, cu lista deschisă.
-      setSelected(verse);
-      setReopenRefs(verse);
+      // Înapoi dintr-o trimitere: versetul de pornire rămâne selectat, cu trimiterile lui.
+      setSelected({ abbrev, chapter, verse });
     } else {
       setSelected(null);
-      setReopenRefs(null);
     }
     setWord(null);
   }, [abbrev, chapter, verse]);
 
-  function followCrossRef(fromVerse, pos) {
-    setTrail((t) => [...t.slice(-19), { abbrev, chapter, verse: fromVerse }]);
+  function followCrossRef(from, pos) {
+    setTrail((t) => [...t.slice(-19), { abbrev: from.abbrev, chapter: from.chapter, verse: from.verse }]);
     onNavigate(pos);
   }
 
@@ -99,7 +107,6 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
   // ca să nu fie confundat cu o evidențiere personală (galbenă, persistentă).
   const [targetFlash, setTargetFlash] = useState(true);
   useEffect(() => {
-    if (verse == null) return undefined;
     setTargetFlash(true);
     const t = setTimeout(() => setTargetFlash(false), 2500);
     return () => clearTimeout(t);
@@ -121,6 +128,7 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
     saveJSON(READER_PREFS_KEY, { ...rest, sans: !serif });
   }, [prefs]);
 
+  const [toolsOpen, setToolsOpen] = useState(false);
   const decFont = () => setPrefs((p) => ({ ...p, size: Math.max(0, p.size - 1) }));
   const incFont = () => setPrefs((p) => ({ ...p, size: Math.min(SIZES.length - 1, p.size + 1) }));
   const toggleSerif = () => setPrefs((p) => ({ ...p, serif: !p.serif }));
@@ -135,6 +143,9 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
     ? getChapterVerses(otherTranslation, abbrev, chapter)
     : null;
   const compareOn = !!otherVerses;
+  const book = !!verses && !compareOn; // cartea deschisă; altfel, versete aliniate
+
+  const isSelected = (n) => !!selected && selected.abbrev === abbrev && selected.chapter === chapter && selected.verse === n;
 
   // Stil comun pentru o celulă de verset: evidențierea personală (culoarea aleasă)
   // are prioritate la fundal; versetul țintă e marcat doar cât durează flash-ul;
@@ -147,35 +158,49 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
       'cursor-pointer rounded-md px-1.5 py-0.5 transition-colors ' +
       (hl ? hl + ' ' : isTarget ? 'bg-amber-100 dark:bg-amber-400/15 ' : '') +
       (isTarget ? 'ring-1 ring-amber-300 dark:ring-amber-400/40 ' : '') +
-      (selected === n ? 'outline-2 outline-slate-400/80 dark:outline-slate-500/80' : '')
+      (isSelected(n) ? 'outline-2 outline-slate-400/80 dark:outline-slate-500/80' : '')
     );
   };
 
-  // Atingerea unui verset deschide/închide bara de acțiuni de sub el.
-  const toggleSelected = (n) => {
-    setReopenRefs(null);
-    setSelected((s) => (s === n ? null : n));
-  };
+  // Atingerea unui verset deschide/închide acțiunile lui.
+  const toggleSelected = (n) => setSelected(isSelected(n) ? null : { abbrev, chapter, verse: n });
 
-  // Bara de acțiuni pentru versetul n (salvează / culori / notă / copiază).
-  const actionsFor = (n) => {
-    const k = verseKey(abbrev, chapter, n);
+  // Acțiunile versetului selectat (salvează / culori / notă / copiază / trimiteri).
+  const actionsFor = (sel) => {
+    const k = verseKey(sel.abbrev, sel.chapter, sel.verse);
+    const text = getChapterVerses(translation, sel.abbrev, sel.chapter)?.[sel.verse - 1] ?? '';
     return (
       <VerseActions
+        key={k}
         verseKey={k}
         bookmarked={!!ann.bookmarks[k]}
         collection={ann.bookmarks[k]?.collection || null}
         color={ann.highlights[k] || null}
         note={ann.notes[k] || null}
-        copyPayload={`${bookName(translation, abbrev)} ${chapter}:${n} — „${verses?.[n - 1] ?? ''}” (${translation.attribution})`}
+        copyPayload={`${bookName(translation, sel.abbrev)} ${sel.chapter}:${sel.verse} — „${text}” (${translation.attribution})`}
         translation={translation}
-        onGoTo={(pos) => followCrossRef(n, pos)}
+        onGoTo={(pos) => followCrossRef(sel, pos)}
         onOpenPerson={onOpenPerson}
         onOpenPlace={onOpenPlace}
-        refsInitiallyOpen={reopenRefs === n}
+        bare={book}
       />
     );
   };
+
+  // Esc închide întâi acțiunile versetului, abia apoi cititorul-overlay.
+  useEffect(() => {
+    if (!selected || word) return undefined;
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || e.target.closest?.('input, textarea, select')) return;
+      const modal = [...document.querySelectorAll('[aria-modal="true"]')].at(-1);
+      if (modal && !modal.contains(rootRef.current)) return; // ex. imaginea versetului
+      e.preventDefault();
+      e.stopPropagation();
+      setSelected(null);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [selected, word]);
 
   // Indicatorii discreți de lângă numărul versetului (semn de carte / notă).
   const marksFor = (n) => {
@@ -202,8 +227,9 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
     copyTimer.current = setTimeout(() => setCopied(false), 1800);
   }
 
-  // Derulează la versetul țintă (sau în vârf dacă nu e niciunul) la schimbarea poziției.
+  // La comparație: derulează la versetul țintă (sau în vârf). Cartea se deschide singură la el.
   useEffect(() => {
+    if (!compareOn) return;
     if (verse && verseRef.current) {
       verseRef.current.scrollIntoView({ block: 'center', behavior: 'auto' });
     } else if (pageMode) {
@@ -211,78 +237,48 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
     } else if (bodyRef.current) {
       bodyRef.current.scrollTop = 0;
     }
-  }, [abbrev, chapter, verse, pageMode]);
+  }, [abbrev, chapter, verse, pageMode, compareOn]);
 
   const prev = prevChapter(translation, abbrev, chapter);
   const next = nextChapter(translation, abbrev, chapter);
   const books = bookList(translation.books);
 
+  // Cartea umple exact ecranul rămas; comparația derulează ca o pagină obișnuită.
   const panelCls = pageMode
-    ? 'flex w-full flex-col'
-    : 'flex w-full max-w-2xl flex-col bg-slate-50 shadow-2xl sm:max-h-[90vh] sm:rounded-2xl dark:bg-slate-900';
-  const headerCls = pageMode
-    ? 'sticky top-14 z-20 flex flex-col gap-3 border-b border-slate-200 bg-slate-50/95 px-4 py-3 backdrop-blur-md sm:px-6 sm:py-4 dark:border-slate-800 dark:bg-slate-950/95'
-    : 'flex flex-col gap-3 border-b border-slate-200 p-3 sm:p-4 dark:border-slate-800';
-  const bodyCls = pageMode
-    ? 'px-4 py-4 sm:px-6'
-    : 'overflow-y-auto px-4 py-4 sm:px-6';
-  const footerCls = pageMode
-    ? 'sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-2 border-t sm:bottom-0 border-slate-200 bg-slate-50/95 px-3 py-2 backdrop-blur-md sm:px-4 dark:border-slate-800 dark:bg-slate-950/95'
-    : 'flex items-center justify-between gap-2 border-t border-slate-200 px-3 py-2 sm:px-4 dark:border-slate-800';
+    ? 'flex w-full flex-col ' +
+      (book ? 'h-[calc(100dvh-7.1rem-env(safe-area-inset-bottom))] min-h-[13rem] overflow-x-clip sm:h-[calc(100dvh-3.6rem)]' : '')
+    : 'flex h-full w-full flex-col overflow-hidden bg-desk shadow-2xl sm:h-[94vh] sm:rounded-2xl ' + (book ? 'max-w-[84rem]' : 'max-w-4xl');
+  const headerCls =
+    'flex flex-wrap items-center gap-x-1 gap-y-0.5 px-2 py-1 sm:px-4 sm:py-2 [@media(max-height:560px)]:py-0! ' +
+    (book ? 'relative z-20 mx-auto w-full max-w-[82rem]' : pageMode ? 'sticky top-14 z-20 bg-desk/95 backdrop-blur-md' : 'border-b border-slate-200 dark:border-slate-800');
+
+  const cardAt = selected && cardPlace(selected.y);
 
   return (
-    <div className={panelCls}>
+    <div ref={rootRef} className={panelCls}>
       {word && <WordPanel word={word} onClose={() => setWord(null)} onOpenLemma={onOpenLemma} />}
-      {/* Antet */}
+      {/* Bara: locul (carte, capitol) în stânga, afișarea în dreapta */}
       <div className={headerCls}>
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="truncate font-serif text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem] dark:text-slate-50">
-            {bookName(translation, abbrev)} {chapter}
-          </h2>
-          <div className="flex shrink-0 items-center gap-1">
-            {copied && (
-              <span className="mr-1 text-xs text-emerald-600 dark:text-emerald-400">Link copiat!</span>
-            )}
-            <button
-              type="button"
-              onClick={shareLink}
-              title="Copiază link-ul către acest pasaj"
-              aria-label="Copiază link-ul către acest pasaj"
-              className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-200 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-            >
-              <LinkIcon />
-            </button>
-            {onClose && (
-              <button
-                type="button"
-                onClick={onClose}
-                title="Închide (Esc)"
-                aria-label="Închide cititorul"
-                className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-200 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-              >
-                <CloseIcon />
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+        <h2 className="sr-only">
+          {bookName(translation, abbrev)} {chapter}
+        </h2>
+        <div className="flex min-w-0 grow items-center sm:grow-0">
           <button
             type="button"
             onClick={() => prev && onNavigate({ abbrev: prev.abbrev, chapter: prev.chapter, verse: null })}
             disabled={!prev}
             title="Capitolul anterior"
             aria-label="Capitolul anterior"
-            className="rounded-md border border-slate-200 bg-paper p-1.5 text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
+            className={TOOL}
           >
             <ChevronLeft />
           </button>
-
           <select
             value={abbrev}
             onChange={(e) => onNavigate({ abbrev: e.target.value, chapter: 1, verse: null })}
             aria-label="Alege cartea"
-            className="min-w-0 flex-1 rounded-md border border-slate-200 bg-paper px-2 py-1.5 text-sm text-slate-700 outline-none focus:border-slate-900 dark:border-slate-800 dark:text-slate-300 dark:focus:border-slate-300"
+            title="Alege cartea"
+            className={PLACE + 'min-w-0 shrink pl-2 text-xl sm:text-2xl'}
           >
             <optgroup label="Vechiul Testament">
               {books.filter((b) => b.testament === 'VT').map((b) => (
@@ -295,34 +291,46 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
               ))}
             </optgroup>
           </select>
-
           <select
             value={chapter}
             onChange={(e) => onNavigate({ abbrev, chapter: Number(e.target.value), verse: null })}
             aria-label="Alege capitolul"
-            className="rounded-md border border-slate-200 bg-paper px-2 py-1.5 text-sm text-slate-700 outline-none focus:border-slate-900 dark:border-slate-800 dark:text-slate-300 dark:focus:border-slate-300"
+            title="Alege capitolul"
+            className={PLACE + 'shrink-0 pl-1 text-xl sm:text-2xl'}
           >
             {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
-              <option key={n} value={n}>Cap. {n}</option>
+              <option key={n} value={n}>{n}</option>
             ))}
           </select>
-
           <button
             type="button"
             onClick={() => next && onNavigate({ abbrev: next.abbrev, chapter: next.chapter, verse: null })}
             disabled={!next}
             title="Capitolul următor"
             aria-label="Capitolul următor"
-            className="rounded-md border border-slate-200 bg-paper p-1.5 text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
+            className={TOOL}
           >
             <ChevronRight />
           </button>
+          {/* On a phone the display tools wait behind "Aa", so the bar takes one row. */}
+          <button
+            type="button"
+            onClick={() => setToolsOpen((o) => !o)}
+            aria-expanded={toolsOpen}
+            title="Mărimea textului, comparație, link"
+            aria-label="Afișare: mărimea textului, comparație, link"
+            className={TOOL + ' ml-auto font-serif text-lg sm:hidden ' + (toolsOpen ? TOOL_ON : '')}
+          >
+            Aa
+          </button>
+          {/* Pe telefon, închiderea stă sus, lângă titlu; pe ecran lat, la capătul barei. */}
+          {onClose && <CloseButton onClose={onClose} className="inline-flex sm:hidden" />}
         </div>
 
         {trail.length > 0 && (() => {
           const back = trail[trail.length - 1];
           return (
-            <div className="flex items-center gap-1">
+            <div className="order-last flex min-w-0 items-center gap-1 sm:order-none">
               <button
                 type="button"
                 onClick={goBack}
@@ -339,42 +347,99 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
                 onClick={() => setTrail([])}
                 title="Renunță la drumul înapoi"
                 aria-label="Renunță la drumul înapoi"
-                className="rounded-full p-1 text-slate-400 transition hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                className="rounded-full p-1 text-slate-500 transition hover:bg-slate-200 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               >
                 <SmallCloseIcon />
               </button>
             </div>
           );
         })()}
+
+        {toolsOpen && <div className="fixed inset-0 z-10 sm:hidden" onClick={() => setToolsOpen(false)} />}
+        <div
+          className={
+            (toolsOpen ? 'flex' : 'hidden sm:flex') +
+            ' absolute right-2 top-full z-20 flex-wrap items-center rounded-xl border border-slate-200 bg-paper p-1 shadow-xl sm:static sm:ml-auto sm:flex-nowrap sm:justify-end sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none dark:border-slate-700'
+          }
+        >
+          {copied && <span className="mr-1 text-xs text-emerald-700 dark:text-emerald-400">Link copiat!</span>}
+          <button type="button" onClick={decFont} disabled={prefs.size === 0} title="Micșorează textul" aria-label="Micșorează textul" className={TOOL + ' text-xs'}>
+            A−
+          </button>
+          <button type="button" onClick={incFont} disabled={prefs.size === SIZES.length - 1} title="Mărește textul" aria-label="Mărește textul" className={TOOL + ' text-base'}>
+            A+
+          </button>
+          <button type="button" onClick={toggleSerif} aria-pressed={prefs.serif} title="Literă cu serife, ca în cărți" className={TOOL + ' font-serif text-sm ' + (prefs.serif ? TOOL_ON : '')}>
+            Serif
+          </button>
+          {otherTranslation && (
+            <button
+              type="button"
+              onClick={toggleCompare}
+              aria-pressed={prefs.compare}
+              title={`Compară cu ${otherTranslation.attribution} (vers lângă vers)`}
+              aria-label={`Compară cu ${otherTranslation.attribution}`}
+              className={TOOL + ' text-sm ' + (prefs.compare ? TOOL_ON : '')}
+            >
+              <ColumnsIcon />
+              <span className="hidden sm:inline">Compară</span>
+            </button>
+          )}
+          {compareOn && compareChoices.length > 1 && (
+            <select
+              value={otherTranslation.id}
+              onChange={(e) => setPrefs((p) => ({ ...p, compareWith: e.target.value }))}
+              aria-label="Compară cu traducerea"
+              title="Compară cu traducerea"
+              className="rounded-md border border-slate-300 bg-paper px-1.5 py-1.5 text-sm text-slate-700 outline-none dark:border-slate-700 dark:text-slate-300"
+            >
+              {compareChoices.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.attribution}
+                </option>
+              ))}
+            </select>
+          )}
+          <button type="button" onClick={shareLink} title="Copiază link-ul către acest pasaj" aria-label="Copiază link-ul către acest pasaj" className={TOOL}>
+            <LinkIcon />
+          </button>
+          {onClose && <CloseButton onClose={onClose} className="hidden sm:inline-flex" />}
+        </div>
       </div>
 
-      {/* Corp: versetele capitolului */}
-      <div ref={bodyRef} className={bodyCls}>
-        {!verses ? (
-          <p className="py-12 text-center text-slate-500 dark:text-slate-400">
-            Capitol indisponibil.
-          </p>
-        ) : compareOn ? (
-          <div className={textCls}>
+      {!verses ? (
+        <p className="py-12 text-center text-slate-500 dark:text-slate-400">Capitol indisponibil.</p>
+      ) : book ? (
+        <BookView
+          translation={translation}
+          target={target}
+          size={prefs.size}
+          serif={prefs.serif}
+          ann={ann}
+          flash={targetFlash}
+          selected={selected}
+          onSelect={setSelected}
+          word={word}
+          onWord={setWord}
+          onNavigate={onNavigate}
+          onFollow={followCrossRef}
+        />
+      ) : (
+        <div ref={bodyRef} className={(pageMode ? '' : 'min-h-0 overflow-y-auto ') + 'px-3 pb-6 pt-2 sm:px-6'}>
+          <div className={'mx-auto max-w-4xl rounded-lg bg-paper px-3 py-5 shadow-sm sm:px-8 sm:py-7 ' + textCls}>
             {/* Antet de coloane (traducerile comparate) */}
-            <div className="mb-2 grid grid-cols-2 gap-x-3 sm:gap-x-6">
-              <div className="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
-                {sourceLabel(translation, abbrev)}
-              </div>
-              <div className="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
-                {sourceLabel(otherTranslation, abbrev)}
-              </div>
+            <div className="mb-3 grid grid-cols-2 gap-x-3 border-b border-slate-200 pb-2 text-sm font-semibold text-slate-600 sm:gap-x-8 dark:border-slate-800 dark:text-slate-400">
+              <div>{sourceLabel(translation, abbrev)}</div>
+              <div>{sourceLabel(otherTranslation, abbrev)}</div>
             </div>
             {/* Versete aliniate: stânga = traducerea curentă, dreapta = cealaltă */}
-            <div className="grid grid-cols-2 gap-x-3 gap-y-1 sm:gap-x-6">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-1 sm:gap-x-8">
               {Array.from({ length: Math.max(verses.length, otherVerses.length) }, (_, i) => {
                 const n = i + 1;
-                const isTarget = verse === n;
                 return (
                   <Fragment key={n}>
                     <p
-                      ref={isTarget ? verseRef : null}
-                      id={`v${n}`}
+                      ref={verse === n ? verseRef : null}
                       onClick={() => toggleSelected(n)}
                       className={cellCls(n)}
                       {...textAttrs(translation, abbrev)}
@@ -387,125 +452,60 @@ export default function ChapterView({ translation, target, onNavigate, onOpenPer
                       <Vsup n={n} />
                       <VerseText translation={otherTranslation} abbrev={abbrev} chapter={chapter} verse={n} text={otherVerses[i] ?? ''} activeWord={word} onWord={setWord} />
                     </p>
-                    {selected === n && <div className="col-span-2">{actionsFor(n)}</div>}
+                    {isSelected(n) && <div className="col-span-2">{actionsFor(selected)}</div>}
                   </Fragment>
                 );
               })}
             </div>
           </div>
-        ) : (
-          <div className={'space-y-1.5 ' + textCls}>
-            {verses.map((text, i) => {
-              const n = i + 1;
-              const isTarget = verse === n;
-              return (
-                <Fragment key={n}>
-                  <p
-                    ref={isTarget ? verseRef : null}
-                    id={`v${n}`}
-                    onClick={() => toggleSelected(n)}
-                    className={cellCls(n)}
-                    {...textAttrs(translation, abbrev)}
-                  >
-                    <Vsup n={n} />
-                    {marksFor(n)}
-                    <VerseText translation={translation} abbrev={abbrev} chapter={chapter} verse={n} text={text} activeWord={word} onWord={setWord} />
-                  </p>
-                  {selected === n && actionsFor(n)}
-                </Fragment>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Subsol: setări de afișare + atribuire */}
-      <div className={footerCls}>
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={decFont}
-            disabled={prefs.size === 0}
-            title="Micșorează textul"
-            aria-label="Micșorează textul"
-            className="rounded-md px-2 py-1 text-xs leading-none text-slate-600 transition hover:bg-slate-200/70 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-          >
-            A−
-          </button>
-          <button
-            type="button"
-            onClick={incFont}
-            disabled={prefs.size === SIZES.length - 1}
-            title="Mărește textul"
-            aria-label="Mărește textul"
-            className="rounded-md px-2 py-1 text-sm leading-none text-slate-600 transition hover:bg-slate-200/70 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-          >
-            A+
-          </button>
-          <button
-            type="button"
-            onClick={toggleSerif}
-            aria-pressed={prefs.serif}
-            title="Comută font cu serife"
-            className={
-              'ml-1 rounded-md border px-2 py-1 text-sm leading-none transition ' +
-              (prefs.serif
-                ? 'border-slate-900 bg-slate-900 font-serif text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
-                : 'border-transparent font-serif text-slate-600 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800')
-            }
-          >
-            Serif
-          </button>
-          {otherTranslation && (
-            <button
-              type="button"
-              onClick={toggleCompare}
-              aria-pressed={prefs.compare}
-              title={`Compară cu ${otherTranslation.attribution} (lângă lângă)`}
-              aria-label={`Compară cu ${otherTranslation.attribution}`}
-              className={
-                'ml-1 inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs leading-none transition ' +
-                (prefs.compare
-                  ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
-                  : 'border-transparent text-slate-600 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800')
-              }
-            >
-              <ColumnsIcon />
-              {compareOn && compareChoices.length > 1 ? 'Compară' : otherTranslation.attribution}
-            </button>
-          )}
-          {compareOn && compareChoices.length > 1 && (
-            <select
-              value={otherTranslation.id}
-              onChange={(e) => setPrefs((p) => ({ ...p, compareWith: e.target.value }))}
-              aria-label="Compară cu traducerea"
-              title="Compară cu traducerea"
-              className="rounded-md border border-slate-200 bg-paper px-1.5 py-1 text-xs leading-none text-slate-700 outline-none dark:border-slate-800 dark:text-slate-300"
-            >
-              {compareChoices.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.attribution}
-                </option>
-              ))}
-            </select>
-          )}
         </div>
-        {!compareOn && (
-          <span className="truncate text-xs text-slate-400 dark:text-slate-500">
-            {translation.sourceFor ? `${sourceLabel(translation, abbrev)} · atinge un cuvânt pentru sens` : translation.label}
-          </span>
-        )}
-      </div>
+      )}
+
+      {/* În carte nu e loc între rânduri: acțiunile stau pe o fișă, în partea
+          opusă versetului atins, ca să nu-l acopere. */}
+      {book && selected && (
+        <div
+          role="group"
+          aria-label={`Acțiuni pentru ${bookName(translation, selected.abbrev)} ${selected.chapter}:${selected.verse}`}
+          className={
+            'fixed inset-x-2 z-40 mx-auto max-w-xl overflow-y-auto rounded-2xl border border-slate-300 bg-paper px-3 pb-2 shadow-[0_12px_40px_rgb(31_28_24/0.28)] dark:scheme-dark dark:border-slate-700 ' +
+            (cardAt.top ? 'top-16' : 'bottom-[calc(4.25rem+env(safe-area-inset-bottom))] sm:bottom-5')
+          }
+          style={{ maxHeight: cardAt.height }}
+        >
+          <div className="sticky top-0 z-10 flex items-center justify-between bg-paper pl-1 pt-1">
+            <span className="font-serif text-lg font-semibold text-slate-900 dark:text-slate-50">
+              {bookName(translation, selected.abbrev)} {selected.chapter}:{selected.verse}
+            </span>
+            <button type="button" onClick={() => setSelected(null)} aria-label="Închide acțiunile versetului" title="Închide (Esc)" className={TOOL}>
+              <CloseIcon />
+            </button>
+          </div>
+          {actionsFor(selected)}
+        </div>
+      )}
     </div>
   );
 }
 
+/** Where the card of a verse pressed at height `y` goes: the roomier side, never over that line. */
+function cardPlace(y = 0) {
+  const h = window.innerHeight;
+  const above = y - 64 - 24;
+  const below = h - y - 24 - (window.innerWidth < 640 ? 68 : 20);
+  const top = y > 0 && above > below;
+  return { top, height: Math.round(Math.min(h * 0.4, y > 0 ? Math.max(120, top ? above : below) : h)) };
+}
+
 /**
  * Textul unui verset. La traducerea Original fiecare cuvânt se poate atinge și
- * deschide panoul cu sensul lui; la celelalte e text simplu.
+ * deschide panoul cu sensul lui; la RCCV, cuvintele lui Isus sunt roșii.
  */
 function VerseText({ translation, abbrev, chapter, verse, text, activeWord, onWord }) {
-  if (translation?.id !== 'original' || !text) return text;
+  if (!text) return text;
+  if (translation.id !== 'original') {
+    return <RedLetterText translation={translation} abbrev={abbrev} chapter={chapter} verse={verse} text={text} />;
+  }
   return splitWords(text).map((s, i) =>
     s.word == null ? (
       s.text
@@ -557,6 +557,14 @@ function NoteMini() {
       <path d="M12 20h9" />
       <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
     </svg>
+  );
+}
+
+function CloseButton({ onClose, className }) {
+  return (
+    <button type="button" onClick={onClose} title="Închide (Esc)" aria-label="Închide cititorul" className={TOOL.replace('inline-flex ', '') + ' ' + className}>
+      <CloseIcon />
+    </button>
   );
 }
 

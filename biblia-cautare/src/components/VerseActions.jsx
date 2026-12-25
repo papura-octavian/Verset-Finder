@@ -10,18 +10,19 @@ import { placesInVerse, placeName } from '../lib/places.js';
 import VerseImage from './VerseImage.jsx';
 
 // Stiluri comune pentru butoanele-pastilă (aceeași linie ca subsolul cititorului).
-const BTN = 'inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs leading-none transition ';
+const BTN = 'inline-flex min-h-7 min-w-7 items-center justify-center gap-1 rounded-md border px-2 py-1 text-xs leading-none transition ';
 const BTN_OFF = 'border-slate-300 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800';
 const BTN_AMBER = 'border-amber-500 bg-amber-500 text-white dark:border-amber-400 dark:bg-amber-400 dark:text-slate-900';
 const BTN_DARK = 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900';
 
 /**
  * Bara de acțiuni a versetului selectat în cititor: semn de carte, evidențiere
- * pe culori, notă personală, copiere. Apare sub versetul atins în ChapterView.
+ * pe culori, notă personală, copiere. Apare pe fișa versetului atins (în carte) sau sub el (la comparație).
  * Starea curentă vine ca props (părintele e abonat la store prin useAnnotations);
- * acțiunile scriu direct în store (annotations.js).
+ * acțiunile scriu direct în store (annotations.js). Trimiterile se văd de la
+ * început. `bare` = pe fișa din carte: fără chenar propriu, un singur rând de butoane.
  */
-export default function VerseActions({ verseKey: k, bookmarked, collection = null, color, note, copyPayload, translation, onGoTo, onOpenPerson = null, onOpenPlace = null, refsInitiallyOpen = false }) {
+export default function VerseActions({ verseKey: k, bookmarked, collection = null, color, note, copyPayload, translation, onGoTo, onOpenPerson = null, onOpenPlace = null, bare = false }) {
   const [imageOpen, setImageOpen] = useState(false);
   // Personajele numite în verset (fără Dumnezeu, care e aproape peste tot), cu link spre pagina lor.
   const people = onOpenPerson ? peopleInVerse(k).filter((p) => p.en !== 'God') : [];
@@ -29,8 +30,7 @@ export default function VerseActions({ verseKey: k, bookmarked, collection = nul
   const [noteOpen, setNoteOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const [copied, setCopied] = useState(false);
-  // Deschisă direct la întoarcerea dintr-o trimitere (ca să alegi următoarea).
-  const [refsOpen, setRefsOpen] = useState(refsInitiallyOpen);
+  const [refsOpen, setRefsOpen] = useState(true);
   const [collOpen, setCollOpen] = useState(false);
   const copyTimer = useRef(null);
   const textareaRef = useRef(null);
@@ -78,9 +78,12 @@ export default function VerseActions({ verseKey: k, bookmarked, collection = nul
     setNoteOpen(false);
   }
 
+  // On the narrow card three buttons are icons only (their names stay for screen readers).
+  const label = bare ? 'max-sm:sr-only' : '';
+
   return (
-    <div className="rounded-xl border border-slate-200 bg-paper p-2 shadow-sm dark:border-slate-700 dark:bg-slate-950">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+    <div className={bare ? 'px-1 pb-1' : 'rounded-xl border border-slate-200 bg-paper p-2 shadow-sm dark:border-slate-700 dark:bg-slate-950'}>
+      <div className={'flex flex-wrap items-center gap-y-2 ' + (bare ? 'gap-x-1.5 sm:gap-x-3' : 'gap-x-3')}>
         <button
           type="button"
           onClick={() => {
@@ -138,7 +141,7 @@ export default function VerseActions({ verseKey: k, bookmarked, collection = nul
           className={BTN + (note ? BTN_DARK : BTN_OFF)}
         >
           <NoteIcon />
-          Notă
+          <span className={label}>Notă</span>
         </button>
 
         <button
@@ -148,10 +151,10 @@ export default function VerseActions({ verseKey: k, bookmarked, collection = nul
           className={BTN + BTN_OFF}
         >
           <CopyIcon />
-          Copiază
+          <span className={label}>Copiază</span>
         </button>
 
-        {refs.length > 0 && (
+        {!bare && refs.length > 0 && (
           <button
             type="button"
             onClick={() => setRefsOpen((o) => !o)}
@@ -166,7 +169,7 @@ export default function VerseActions({ verseKey: k, bookmarked, collection = nul
 
         <button type="button" onClick={() => setImageOpen(true)} title="Fă o imagine cu versetul (pentru WhatsApp, Instagram…)" className={BTN + BTN_OFF}>
           <ImageIcon />
-          Imagine
+          <span className={label}>Imagine</span>
         </button>
 
         {copied && <span className="text-xs text-emerald-600 dark:text-emerald-400">Copiat!</span>}
@@ -180,44 +183,9 @@ export default function VerseActions({ verseKey: k, bookmarked, collection = nul
         />
       )}
 
-      {(people.length > 0 || places.length > 0) && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2 dark:border-slate-800">
-          {people.length > 0 && <span className="text-xs text-slate-400 dark:text-slate-500">Personaje:</span>}
-          {people.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => onOpenPerson(p.slug)}
-              title={personSubtitle(p) || 'Deschide pagina personajului'}
-              className="rounded-full border border-slate-200 px-2 py-0.5 text-xs text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-            >
-              {personName(p)}
-            </button>
-          ))}
-          {places.length > 0 && <span className="text-xs text-slate-400 dark:text-slate-500">Locuri:</span>}
-          {places.map((p) => (
-            <button
-              key={'l' + p.id}
-              type="button"
-              onClick={() => onOpenPlace(p.slug)}
-              title="Deschide pe hartă"
-              className="rounded-full border border-amber-200 px-2 py-0.5 text-xs text-amber-900 transition hover:bg-amber-50 dark:border-amber-900/60 dark:text-amber-200 dark:hover:bg-amber-950/40"
-            >
-              📍 {placeName(p)}
-            </button>
-          ))}
-        </div>
-      )}
-
       {bookmarked && collOpen && (
         <div className="mt-2">
           <CollectionPicker verseKey={k} refLabel={refLabel} onDone={() => setCollOpen(false)} />
-        </div>
-      )}
-
-      {refsOpen && refs.length > 0 && (
-        <div className="mt-2">
-          <CrossRefsList translation={translation} refs={refs} onGoTo={onGoTo} />
         </div>
       )}
 
@@ -266,6 +234,41 @@ export default function VerseActions({ verseKey: k, bookmarked, collection = nul
           </div>
         </div>
       )}
+      {refsOpen && refs.length > 0 && (
+        <div className="mt-2">
+          <CrossRefsList translation={translation} refs={refs} onGoTo={onGoTo} compact={bare} />
+        </div>
+      )}
+
+      {(people.length > 0 || places.length > 0) && (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2 dark:border-slate-800">
+          {people.length > 0 && <span className="text-xs text-slate-400 dark:text-slate-500">Personaje:</span>}
+          {people.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => onOpenPerson(p.slug)}
+              title={personSubtitle(p) || 'Deschide pagina personajului'}
+              className="rounded-full border border-slate-200 px-2 py-0.5 text-xs text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              {personName(p)}
+            </button>
+          ))}
+          {places.length > 0 && <span className="text-xs text-slate-400 dark:text-slate-500">Locuri:</span>}
+          {places.map((p) => (
+            <button
+              key={'l' + p.id}
+              type="button"
+              onClick={() => onOpenPlace(p.slug)}
+              title="Deschide pe hartă"
+              className="rounded-full border border-amber-200 px-2 py-0.5 text-xs text-amber-900 transition hover:bg-amber-50 dark:border-amber-900/60 dark:text-amber-200 dark:hover:bg-amber-950/40"
+            >
+              📍 {placeName(p)}
+            </button>
+          ))}
+        </div>
+      )}
+
     </div>
   );
 }

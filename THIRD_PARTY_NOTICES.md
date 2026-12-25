@@ -82,6 +82,17 @@ variantele convertite din `biblia-cautare/src/data/`.
 - Versiunile anterioare foloseau trimiterile OpenBible.info (CC-BY, derivate din
   Treasury of Scripture Knowledge); acestea au fost eliminate.
 
+## 3b. Cuvintele lui Isus (textul roșu)
+
+- **Sursă:** marcajele „words of Jesus" din Noul Testament Cornilescu 1924
+  publicat de eBible.org (https://ebible.org/ron1924/).
+- **Statut:** domeniu public, conform declarației de pe pagina sursei.
+- **Modificări:** păstrate doar pozițiile cuvintelor, nu și textul; potrivite
+  automat pe textul RCCV, cu marginile prinse de ghilimele.
+- **Fișiere în repository:** `biblia-cautare/scripts/data/words-of-jesus-1924.txt`
+  și `biblia-cautare/src/data/redletter.json` (generat cu
+  `biblia-cautare/scripts/buildRedLetters.mjs`).
+
 ## 4. Personajele Bibliei (pagina „Personaje")
 
 - **Sursă:** Theographic Bible Metadata — Robert Rouse / Viz.Bible

@@ -11,31 +11,31 @@ import { bookName } from './reader.js';
 const TARGET_RE = /^(.+)\.(\d+)\.(\d+)(?:-(\d+))?$/;
 
 /**
+ * The references of a verse, grouped by the word that carries the sign.
+ * @returns {Array<{ word: string, targets: Array<{abbrev, chapter, verse, verseEnd|null}> }>}
+ */
+export function getRefGroups(abbrev, chapter, verse) {
+  const packed = data[`${abbrev}.${chapter}.${verse}`];
+  if (!packed) return [];
+  return packed.split('|').map((group) => {
+    const sep = group.indexOf(':');
+    const targets = group
+      .slice(sep + 1)
+      .split(' ')
+      .map((t) => t.match(TARGET_RE))
+      .filter(Boolean)
+      .map((m) => ({ abbrev: m[1], chapter: Number(m[2]), verse: Number(m[3]), verseEnd: m[4] ? Number(m[4]) : null }));
+    return { word: group.slice(0, sep), targets };
+  });
+}
+
+/**
  * Trimiterile unui verset, în ordinea din Cornilescu.
  * @returns {Array<{abbrev, chapter, verse, verseEnd|null, word, group}>}
  *   [] dacă nu există; `word` = cuvântul marcat, `group` = indexul semnului.
  */
 export function getCrossRefs(abbrev, chapter, verse) {
-  const packed = data[`${abbrev}.${chapter}.${verse}`];
-  if (!packed) return [];
-  const out = [];
-  packed.split('|').forEach((group, gi) => {
-    const sep = group.indexOf(':');
-    const word = group.slice(0, sep);
-    for (const t of group.slice(sep + 1).split(' ')) {
-      const m = t.match(TARGET_RE);
-      if (!m) continue;
-      out.push({
-        abbrev: m[1],
-        chapter: Number(m[2]),
-        verse: Number(m[3]),
-        verseEnd: m[4] ? Number(m[4]) : null,
-        word,
-        group: gi,
-      });
-    }
-  });
-  return out;
+  return getRefGroups(abbrev, chapter, verse).flatMap((g, group) => g.targets.map((t) => ({ ...t, word: g.word, group })));
 }
 
 /** Eticheta afișabilă a unei trimiteri: „Romani 5:8", „1 Ioan 4:9-10". */

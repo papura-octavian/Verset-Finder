@@ -115,16 +115,32 @@
   --rubric: #9a2f23;
   --rubric-soft: #f6e7e1;
   --paper: #fffdf9;
+  --jesus: #b3261e;
+  --marker: #fbe7a1;
+  --desk: #e9e2d4;
+  --book-line: #d9d0bf;
+  --book-edge: #d3c8b3;
+  --book-edge-2: #f6f0e4;
+  --fold: 60 45 25;
 }
 .dark {
   --rubric: #e08a78;
   --rubric-soft: #3a221d;
   --paper: #1c1916;
+  --jesus: #f0897b;
+  --marker: #5c4a14;
+  --desk: #0e0c0a;
+  --book-line: #3a342b;
+  --book-edge: #40382e;
+  --book-edge-2: #1a1713;
+  --fold: 0 0 0;
 }
 @theme inline {
   --color-rubric: var(--rubric);
   --color-rubric-soft: var(--rubric-soft);
   --color-paper: var(--paper);
+  --color-jesus: var(--jesus);
+  --color-desk: var(--desk);
 }
 
 @layer base {
@@ -176,6 +192,343 @@
     font-size: 1.15em;
     line-height: 1.9;
   }
+}
+
+/* ================= The open Bible (BookView.jsx, BookText.jsx) =================
+   Paper pages on a darker "desk", set like a printed Cornilescu Bible: every
+   verse its own paragraph, references in small print below it, the words of
+   Jesus in red. Pagination counts rows, so a text row is always --bk-line high
+   and a reference row exactly half of that: nothing may make a line taller. */
+.bk-stage {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  touch-action: pan-y pinch-zoom;
+}
+.bk-book {
+  position: relative;
+  flex: none;
+  perspective: 3600px;
+  perspective-origin: 50% 45%;
+}
+.bk-shadow {
+  position: absolute;
+  inset: 12px -6px -5px;
+  border-radius: 10px;
+  background: rgb(var(--fold) / 0.3);
+  filter: blur(9px);
+}
+/* Edges of the other leaves: thicker on the side with more left to read. */
+.bk-edges {
+  position: absolute;
+  top: 3px;
+  bottom: -3px;
+  background: repeating-linear-gradient(to right, var(--book-edge) 0 1px, var(--book-edge-2) 1px 3px);
+}
+.bk-edges-left {
+  right: 100%;
+  border-radius: 3px 0 0 3px;
+}
+.bk-edges-right {
+  left: 100%;
+  border-radius: 0 3px 3px 0;
+}
+.bk-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.bk-page {
+  position: relative;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--color-slate-800);
+}
+.dark .bk-page {
+  color: var(--color-slate-200);
+}
+.bk-blank {
+  height: 100%;
+}
+.bk-page-left {
+  border-radius: 5px 0 0 5px;
+}
+.bk-page-right,
+.bk-page-single {
+  border-radius: 0 5px 5px 0;
+}
+/* The paper curving into the spine. */
+.bk-fold {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.bk-page-left .bk-fold {
+  background: linear-gradient(to left, rgb(var(--fold) / 0.26), rgb(var(--fold) / 0.07) 34px, transparent 90px);
+}
+.bk-page-right .bk-fold {
+  background: linear-gradient(to right, rgb(var(--fold) / 0.26), rgb(var(--fold) / 0.07) 34px, transparent 90px);
+}
+.bk-page-single .bk-fold {
+  background: linear-gradient(to right, rgb(var(--fold) / 0.16), transparent 22px);
+}
+.bk-head {
+  position: absolute;
+  top: 0;
+  padding-bottom: 6px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.35em;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-variant-numeric: lining-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.bk-folio {
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+}
+.bk-page-left .bk-folio {
+  right: auto;
+  left: 0;
+}
+.bk-title {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.bk-cols {
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+}
+.bk-rule {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 1px;
+  background: var(--book-line);
+}
+
+/* The text column. The same rules apply when measuring and when drawing. */
+.bk-col {
+  flex: none;
+  font-weight: 400;
+  font-style: normal;
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-align: start;
+  hyphens: manual;
+  overflow-wrap: break-word;
+}
+.bk-col.bk-justify {
+  text-align: justify;
+}
+.bk-col[lang='en'] {
+  hyphens: auto;
+}
+.bk-col.bk-measure {
+  position: absolute;
+  top: 0;
+  left: -9999px;
+  visibility: hidden;
+}
+.bk-chapter {
+  display: flow-root;
+}
+/* Cuts the rows outside the column, but leaves room for the marks in the margin. */
+.bk-clip {
+  display: flow-root;
+  position: relative;
+  clip-path: inset(1px -14px 0); /* 1px: tails of the small print cut off above */
+}
+.bk-chnum {
+  float: inline-start;
+  height: calc(2 * var(--bk-line));
+  padding-inline-end: 0.16em;
+  font-family: var(--font-serif);
+  font-size: calc(1.95 * var(--bk-line));
+  line-height: calc(1.94 * var(--bk-line));
+}
+.bk-p {
+  text-indent: 1em;
+}
+.bk-p-first {
+  text-indent: 0;
+}
+.bk-refs {
+  font-size: max(0.65em, 9.5px);
+  line-height: calc(var(--bk-line) / 2);
+  text-align: justify;
+  text-align-last: right;
+  color: var(--color-slate-500);
+  user-select: none; /* copying verses should not bring the references along */
+}
+.dark .bk-refs {
+  color: var(--color-slate-400);
+}
+.dark .bk-ref:hover {
+  color: var(--color-slate-50);
+}
+.bk-glue {
+  white-space: nowrap;
+}
+.bk-ref {
+  white-space: nowrap;
+  cursor: pointer;
+}
+.bk-ref:hover {
+  color: var(--color-slate-900);
+  text-decoration: underline;
+}
+/* Signs are inline-block because Chrome adds space around a bare dagger when
+   it justifies a line. */
+.bk-sign,
+.bk-ref-sign {
+  display: inline-block;
+  line-height: 0;
+  text-indent: 0;
+  user-select: none;
+}
+.bk-sign {
+  font-size: 0.8em;
+  vertical-align: 0.25em;
+}
+.bk-verse {
+  cursor: pointer;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  border-radius: 2px;
+}
+.bk-selected {
+  text-decoration: underline;
+  text-decoration-color: var(--color-slate-400);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.28em;
+}
+.bk-here {
+  animation: bk-here 2.5s ease-out;
+}
+@keyframes bk-here {
+  0%,
+  55% {
+    background: color-mix(in srgb, #fbbf24 38%, transparent);
+  }
+}
+.bk-chnum-here {
+  animation: bk-chnum-here 1.4s ease-out;
+}
+@keyframes bk-chnum-here {
+  30% {
+    color: #d97706;
+  }
+}
+.bk-marks {
+  position: absolute;
+  left: -13px;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-top: 0.35em;
+  line-height: 0;
+  text-indent: 0;
+  color: var(--color-slate-500);
+}
+[dir='rtl'] > * > .bk-chapter .bk-marks {
+  left: auto;
+  right: -13px;
+}
+
+/* The page edges you press to turn the page. */
+.bk-turn {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--color-slate-500);
+}
+.bk-turn svg {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.bk-turn:hover svg,
+.bk-turn:focus-visible svg {
+  opacity: 1;
+}
+.bk-turn:disabled {
+  visibility: hidden;
+}
+.bk-turn-left {
+  left: 0;
+}
+.bk-turn-right {
+  right: 0;
+}
+
+/* The leaf in the air (Leaf + paintLeaf). */
+.bk-leaf,
+.bk-strip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.bk-leaf {
+  transform: translateZ(0.6px);
+}
+.bk-strip {
+  transform-origin: 0 50%;
+}
+.bk-face {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  background: var(--paper);
+}
+.bk-face-back {
+  transform: rotateY(180deg);
+}
+.bk-face-page {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.bk-shade {
+  position: absolute;
+  inset: 0;
+}
+.bk-cast {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.bk-cast-right {
+  background: linear-gradient(to right, rgb(var(--fold) / 0.42), rgb(var(--fold) / 0.1) 60%, transparent);
+}
+.bk-cast-left {
+  background: linear-gradient(to left, rgb(var(--fold) / 0.42), rgb(var(--fold) / 0.1) 60%, transparent);
 }
 
 /* ---------- Tipar (PrintDialog.jsx) ----------
@@ -242,92 +595,314 @@
   vertical-align: top;
 }
 
-/* Tipografia foii: alb-negru (fără fundaluri — economie de tuș, arată bine și
-   la imprimanta alb-negru), titlurile rămân lipite de text, versetele și
-   punctele din liste nu se rup între pagini. */
+/* The typography of a sermon page (SermonPaper.jsx), the same on the sheet you
+   write on and on paper. Colours follow the text colour, so the sheet can be
+   dark in the evening while paper stays black on white. Headings stay with
+   their text; verses and list items are not cut between pages. */
 .print-doc {
-  color: #000;
-  line-height: 1.5;
-  -webkit-print-color-adjust: economy;
-  print-color-adjust: economy;
+  color: var(--color-slate-900);
+  text-rendering: geometricPrecision; /* letter widths as in print, not rounded to screen pixels */
+  font-optical-sizing: auto;
+}
+.dark .print-doc {
+  color: var(--color-slate-200);
+}
+.print-doc h1,
+.print-doc h2,
+.print-doc h3,
+.print-doc p {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.print-doc h1,
+.print-doc h2,
+.print-doc h3 {
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: normal;
+  break-after: avoid;
+  break-inside: avoid;
 }
 .print-doc h1 {
   font-size: 1.75em;
-  font-weight: 700;
   line-height: 1.2;
   margin: 0 0 0.35em;
 }
 .print-doc .print-sub {
   margin: -0.1em 0 1.1em;
   padding-bottom: 0.5em;
-  border-bottom: 0.6pt solid #888;
-  color: #444;
+  border-bottom: 0.6pt solid #8a8274;
   font-size: 0.9em;
+  opacity: 0.8;
 }
 .print-doc h1:not(:has(+ .print-sub)) {
   padding-bottom: 0.4em;
-  border-bottom: 0.6pt solid #888;
+  border-bottom: 0.6pt solid #8a8274;
   margin-bottom: 1em;
 }
 .print-doc h2 {
   font-size: 1.3em;
-  font-weight: 700;
   line-height: 1.25;
   margin: 1.2em 0 0.4em;
-  break-after: avoid;
-  page-break-after: avoid;
 }
 .print-doc h3 {
   font-size: 1.1em;
-  font-weight: 700;
   line-height: 1.3;
   margin: 1em 0 0.3em;
-  break-after: avoid;
-  page-break-after: avoid;
 }
 .print-doc p {
   margin: 0.45em 0;
   orphans: 3;
   widows: 3;
 }
-.print-doc blockquote {
-  margin: 0.7em 0 0.8em;
-  padding: 0.05em 0 0.05em 0.85em;
-  border-left: 2.2pt solid #000;
+.doc-justify .doc-body p {
+  text-align: justify;
+}
+.print-doc [data-align='center'] {
+  text-align: center !important;
+}
+.print-doc [data-align='right'] {
+  text-align: right !important;
+}
+.print-doc [data-t='quote'] {
+  margin: 0;
+  padding: 0.1em 0 0.1em 0.85em;
+  border-left: 2.2pt solid currentColor;
   break-inside: avoid;
-  page-break-inside: avoid;
 }
-.print-doc blockquote p {
-  margin: 0.2em 0;
+.print-doc [data-t='quote'][data-first] {
+  margin-top: 0.7em;
 }
-.print-doc ul {
-  margin: 0.4em 0 0.7em;
-  padding: 0;
-  list-style: none;
+.print-doc [data-t='quote'][data-last] {
+  margin-bottom: 0.8em;
 }
-.print-doc li {
-  display: flex;
-  gap: 0.45em;
-  margin: 0.2em 0;
+.print-doc [data-t='li'] {
+  position: relative;
+  margin: 0.2em 0 0.2em calc(var(--level) * 1.4em);
+  padding-left: 1.55em;
   break-inside: avoid;
-  page-break-inside: avoid;
 }
-.print-doc .print-marker {
-  flex: none;
-  min-width: 1.1em;
-  text-align: right;
+.print-doc [data-t='li'][data-first] {
+  margin-top: 0.4em;
+}
+.print-doc [data-t='li'][data-last] {
+  margin-bottom: 0.7em;
+}
+.print-doc [data-t='li']::before {
+  content: attr(data-marker);
+  position: absolute;
+  right: calc(100% - 1.1em);
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .print-doc hr {
   border: 0;
-  border-top: 0.6pt solid #888;
+  border-top: 0.6pt solid #8a8274;
   margin: 1.2em 25%;
+}
+/* "Start a new page". It takes no height, so it cannot move anything. */
+.print-doc [data-t='page'] {
+  height: 0;
+  break-after: column;
 }
 .print-doc strong {
   font-weight: 700;
 }
-/* Ebraica din versete: puțin mai mare, dar fără să depărteze rândurile. */
+.print-doc u {
+  text-underline-offset: 0.16em;
+}
+.print-doc sup {
+  font-size: 0.68em;
+  line-height: 0;
+  vertical-align: 0.5em;
+}
+.print-doc mark {
+  background: var(--marker);
+  color: inherit;
+  box-decoration-break: clone;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.print-doc .doc-red {
+  color: var(--jesus);
+}
+/* Hebrew in verses: a little larger, without pushing the lines apart. */
 .print-doc [lang='he'] {
   font-size: 1.1em;
-  line-height: inherit;
+  line-height: 0;
+}
+@media print {
+  .print-doc,
+  .dark .print-doc {
+    color: #000;
+  }
+  .print-doc [data-t='page'] {
+    break-after: page;
+  }
+  /* Paper is white, whatever the theme on screen. */
+  :root,
+  .dark {
+    --marker: #fbe7a1;
+    --jesus: #b3261e;
+  }
+}
+
+/* ---------- The sheet you write on (SermonPaper.jsx) ---------- */
+.sm-stage {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  overflow-anchor: none;
+}
+.dark .sm-stage {
+  color-scheme: dark;
+}
+.sm-desk {
+  position: relative;
+  flex: none;
+  margin: auto;
+}
+.sm-paper {
+  position: relative;
+  transform-origin: 0 0;
+  background: var(--paper);
+  border-radius: 3px;
+  perspective: 4200px;
+  perspective-origin: 50% 45%;
+  box-shadow: 0 0 0 1px rgb(var(--fold) / 0.1), 0 14px 34px rgb(var(--fold) / 0.2);
+  cursor: text;
+}
+/* The rest of the stack, under the page you see. */
+.sm-under {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: var(--book-edge-2);
+  box-shadow: 0 0 0 1px var(--book-edge);
+}
+.sm-clip {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  border-radius: 3px;
+}
+.sm-flow {
+  position: absolute;
+  column-fill: auto;
+}
+.sm-flow [contenteditable='true'] {
+  outline: none;
+  caret-color: var(--rubric);
+}
+/* Hints take no room: the pages must stay as they will print. */
+.sm-flow .doc-title:is(:empty, .is-empty)::before,
+.doc-body[data-hint] > p:first-child::before {
+  content: attr(data-hint);
+  float: left;
+  height: 0;
+  color: var(--color-slate-400);
+  pointer-events: none;
+}
+.doc-body[data-hint] > p:first-child:not([data-t='li'])::before {
+  content: 'Scrie predica aici…';
+}
+.sm-flow .doc-title:empty {
+  min-height: 1.6em;
+}
+.sm-flow [data-t='page']::after {
+  content: 'pagină nouă';
+  display: block;
+  position: relative;
+  top: 0.35em;
+  height: 0;
+  border-top: 1px dashed var(--color-slate-400);
+  font: 500 9pt/1.7 var(--font-sans);
+  text-align: right;
+  color: var(--color-slate-400);
+}
+.sm-folio {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 8.5pt;
+  line-height: 1.2;
+  color: var(--color-slate-500);
+  pointer-events: none;
+}
+.sm-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  touch-action: pan-y;
+  cursor: pointer;
+}
+.sm-edge-left {
+  left: 0;
+}
+.sm-edge-right {
+  right: 0;
+}
+.sm-edge:hover {
+  background: linear-gradient(to var(--to), rgb(var(--fold) / 0.09), transparent);
+}
+.sm-edge-left:hover {
+  --to: right;
+}
+.sm-edge-right:hover {
+  --to: left;
+}
+.sm-still {
+  position: absolute;
+  overflow: hidden;
+}
+.sm-still > * {
+  position: static;
+}
+/* On a phone: one readable column, still on paper, without page cuts. */
+.sm-stage-text {
+  display: block;
+  padding: 0.6rem 0.5rem 40vh;
+}
+.sm-stage-text .sm-paper {
+  min-height: 70dvh;
+}
+.sm-stage-text .sm-clip {
+  position: static;
+  overflow: visible;
+}
+.sm-stage-text .sm-flow {
+  position: static;
+  padding: 1.4rem 1.2rem 3rem;
+  font-size: 1.06rem;
+  line-height: 1.6;
+}
+.sm-stage-text .print-doc [data-t='page'] {
+  height: 2.2em;
+}
+::highlight(sermon-find) {
+  background: color-mix(in srgb, #fbbf24 45%, transparent);
+}
+::highlight(sermon-find-now) {
+  background: #f59e0b;
+  color: #1f1c18;
+}
+/* The preview in the print dialog shows white paper, whatever the theme. */
+.print-preview {
+  --paper: #fff;
+  --marker: #fbe7a1;
+  --jesus: #b3261e;
+}
+.print-preview .print-doc {
+  color: #000;
+}
+.print-preview .sm-flow [data-t='page']::after {
+  content: none;
+}
+.sm-tools {
+  scrollbar-width: none;
+}
+.sm-tools::-webkit-scrollbar {
+  display: none;
 }
