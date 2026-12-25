@@ -37,6 +37,9 @@
     />
     <meta name="twitter:image" content="https://versetfinder.study/og-image.png" />
     <script>
+      // Shown inside another site, the page stays blank: nobody can lay their own
+      // buttons over ours (clickjacking).
+      if (window.top !== window.self) document.documentElement.style.display = 'none';
       // Setează tema înainte de prima randare ca să nu pâlpâie (anti-FOUC).
       try {
         var d = localStorage.getItem('biblia:dark');
